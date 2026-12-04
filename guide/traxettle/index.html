@@ -332,6 +332,8 @@
             <a href="#getting-started">Getting Started</a>
             <a href="#events">Events</a>
             <a href="#expenses">Expenses</a>
+            <a href="#pooling">Pool Money</a>
+            <a href="#tour-organisers">For Tour Organisers</a>
             <a href="#settlements">Settlements</a>
             <a href="#payments">How Payments Work</a>
             <a href="#proof">Proof and Reference IDs</a>
@@ -382,8 +384,8 @@
               <span>Create an event for the trip, record shared costs (food, tickets, hotels), then generate a settlement at the end.</span>
             </li>
             <li class="item">
-              <strong>Use case: Multi-currency spending</strong>
-              <span>Track expenses across currencies and settle in a chosen settlement currency at event creation time.</span>
+              <strong>Use case: Multi-currency spending (Pro)</strong>
+              <span>Enter each cost in the currency you paid in; Traxettle converts it to the event's currency. You can also settle in another currency, chosen when you create the event.</span>
             </li>
           </ul>
         </div>
@@ -397,9 +399,99 @@
             <p>
               Add an expense with payer, amount, currency, and who participated. Traxettle calculates each member’s share and updates balances.
             </p>
+            <p>
+              When the event's organiser has Pro, anyone in the event can enter an expense in another currency, for example dollars on a rupee trip. Traxettle converts it, and each share, to the event's currency at the event's set rate or today's rate, and shows both amounts. Editing keeps the rate it was saved with.
+            </p>
           </div>
           <div class="callout">
             Tip: If a participant is invited by email and hasn’t accepted yet, they can still receive email updates about the event.
+          </div>
+        </div>
+      </div>
+
+      <div class="card section" id="pooling" style="--secA: var(--accent2); --secB: var(--accent3);">
+        <div class="hd"><h2><span class="section-icon" aria-hidden="true"></span>Pool Money</h2></div>
+        <div class="bd">
+          <div class="section">
+            <h3>Collect first, then spend from the pool</h3>
+            <p>
+              When you create an event, choose <strong>Pool money</strong> instead of splitting expenses. Money goes in first, spending comes out of it, and everyone sees the balance, who paid in, and every spend with its receipt. At the end, Traxettle works out the fewest payments to square everyone up.
+            </p>
+          </div>
+          <ul class="list">
+            <li class="item">
+              <strong>Just me (free)</strong>
+              <span>You fund a budget, for example a wedding or a family event, and choose who may spend from it. You approve their spends and claims. If someone else adds money, you pay it back at the end, unless they mark it a gift.</span>
+            </li>
+            <li class="item">
+              <strong>Several of us (Pro)</strong>
+              <span>Everyone chips in: a Kitty for a trip, a monthly Fund for a shared flat, a Treasury for club dues, or a Collection towards a target. Only the person who creates the pool needs Pro; everyone they invite joins free. If their Pro ends, the pool keeps working.</span>
+            </li>
+            <li class="item">
+              <strong>Who can spend and approve</strong>
+              <span>In a group pool everyone can spend, or you can choose who may; anyone else can still claim back money they spent, with approval. You can also name approvers, who decide other people's spends and claims and nothing else. Nobody approves their own. Whether spends need approval (never, above an amount, or always) can be changed at any time.</span>
+            </li>
+            <li class="item">
+              <strong>Spending in another currency</strong>
+              <span>When the event's organiser has Pro, anyone can enter a spend in another currency, for example a visa fee in rupees for a trip in yen. Traxettle converts it to the event's currency at the event's set rate, or today's rate, and shows both amounts.</span>
+            </li>
+            <li class="item">
+              <strong>Handing money to spenders</strong>
+              <span>The pool's holder can give cash to someone who spends, who confirms they received it. Traxettle tracks who holds what, and spenders can return what they don't use.</span>
+            </li>
+            <li class="item">
+              <strong>When the pool runs low</strong>
+              <span>Spending can go a little past zero with a warning, then pauses until more money is added. Spends already paid are always recorded.</span>
+            </li>
+            <li class="item">
+              <strong>Settling up</strong>
+              <span>Refunds, money owed back for spends that weren't approved, and unpaid claims are all combined into one set of payments, approved and confirmed like any settlement.</span>
+            </li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="card section" id="tour-organisers" style="--secA: var(--accent3); --secB: var(--accent);">
+        <div class="hd"><h2><span class="section-icon" aria-hidden="true"></span>For Tour Organisers</h2></div>
+        <div class="bd">
+          <div class="section">
+            <h3>Run each tour as an event</h3>
+            <p>
+              Tour operators and group leaders can track the money spent on a tour. Create one event for each tour departure, invite your staff and travellers, and choose how money flows: from the company, or from the travellers.
+            </p>
+          </div>
+          <ul class="list">
+            <li class="item">
+              <strong>The company funds the tour: Pool money → Just me (free)</strong>
+              <span>The company puts in the tour's float and names its guides and tour leaders as spenders, each with an optional limit. When you give a guide cash, record it in the app; they confirm receiving it, and Traxettle shows who holds what. Guides record each spend with a receipt, which you can make required, and spends above an amount you choose can need approval. A guide who pays with their own money files a claim, which you approve and pay back. At the end, guides return what they didn't spend, and the ledger and exports give your accounts a full record of the tour.</span>
+            </li>
+            <li class="item">
+              <strong>Travellers chip in: Pool money → Several of us (Pro)</strong>
+              <span>Use a Kitty for tips, entry fees and shared meals: each traveller pays in, and you confirm each payment. Choose a Collection instead if the money must be in before any spending starts. Make the guide the only spender, and decide which spends need approval. Spending pauses when the kitty runs low, until it's topped up. At the end, what's left is refunded in proportion to what each person paid in, combined with everything else into the fewest payments. Only you need Pro; travellers join free.</span>
+            </li>
+            <li class="item">
+              <strong>Optional extras</strong>
+              <span>If only some travellers take an excursion or an upgrade, add it as a split expense in the same event, shared only by those who took it. It's settled together with everything else.</span>
+            </li>
+            <li class="item">
+              <strong>Families and couples</strong>
+              <span>Add a family or couple as a group, so they count as one unit in split expenses and one person pays for them all.</span>
+            </li>
+            <li class="item">
+              <strong>Tours abroad (Pro)</strong>
+              <span>Enter each cost in the local currency; Traxettle converts it to the tour's currency and shows both amounts. You can also settle in the travellers' home currency at a rate you set.</span>
+            </li>
+            <li class="item">
+              <strong>Your team</strong>
+              <span>Make other staff admins of the event, so they can manage participants and invitations, and name a manager as an approver of spends and claims.</span>
+            </li>
+            <li class="item">
+              <strong>Many tours a year</strong>
+              <span>The free plan allows 3 events at a time. Pro gives unlimited events.</span>
+            </li>
+          </ul>
+          <div class="callout">
+            Traxettle records money; it doesn't take or send it. Travellers and staff pay by UPI, bank transfer or cash, and Traxettle records each payment and has the receiver confirm it. It isn't a booking or invoicing system: package prices, bookings and tax invoices stay in your usual tools. Everyone who pays in or spends joins the event by invitation, in the app or on the web.
           </div>
         </div>
       </div>
@@ -531,9 +623,31 @@
           <div class="section">
             <h3>What Pro unlocks</h3>
             <p>
-              Pro is designed for power users: higher limits, multi-currency settlement capabilities, and advanced workflows. Availability and pricing vary by region.
+              Pro is a yearly subscription, bought in the Traxettle app on iPhone or Android. It works on the web too, with the same account. Availability and pricing vary by region.
             </p>
           </div>
+          <ul class="list">
+            <li class="item">
+              <strong>Unlimited events</strong>
+              <span>The free plan allows up to 3 active or closed events at a time.</span>
+            </li>
+            <li class="item">
+              <strong>Multi-currency settlement</strong>
+              <span>Record expenses in one currency and settle in another, with end-of-day or fixed exchange rates.</span>
+            </li>
+            <li class="item">
+              <strong>Expenses in another currency</strong>
+              <span>Everyone in the events you create can enter a cost in the currency they paid in. It's converted to the event's currency.</span>
+            </li>
+            <li class="item">
+              <strong>Group pools</strong>
+              <span>Create "Several of us" pools: a trip kitty, shared fund, club treasury or collection, and choose who can spend and who approves. Members you invite don't need Pro.</span>
+            </li>
+            <li class="item">
+              <strong>Free trial</strong>
+              <span>New subscribers may be offered a free trial. The upgrade screen shows it when it applies to your account.</span>
+            </li>
+          </ul>
         </div>
       </div>
 
@@ -550,6 +664,10 @@
               <span>Invite them by email. They can keep receiving event notifications and view on web until they install and accept.</span>
             </li>
             <li class="item">
+              <strong>Do the people I invite need Pro?</strong>
+              <span>No. Pro features in an event, such as group pools and other currencies, depend on the organiser's plan. Everyone they invite uses them free.</span>
+            </li>
+            <li class="item">
               <strong>Is data encrypted in transit?</strong>
               <span>Traxettle uses HTTPS/TLS for network traffic. Email delivery uses SMTP with TLS where supported by your provider.</span>
             </li>
@@ -560,9 +678,9 @@
       <footer>
         <div class="brandline">
           <div><strong>KarkhanisLabs Support</strong>: <a class="mailto" href="mailto:support@karkhanislabs.com">support@karkhanislabs.com</a></div>
-          <div><strong>Brand</strong>: Karkhanis Labs</div>
+          <div><strong>Brand</strong>: KarkhanisLabs</div>
         </div>
-        <div>Last updated: 2026-03-07</div>
+        <div>Last updated: 2026-11-29</div>
       </footer>
     </div>
   </body>

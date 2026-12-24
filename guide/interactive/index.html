@@ -105,7 +105,7 @@ pnpm --filter @ki/huedown-web dev</code></pre>
           <ul class="list">
             <li class="item"><strong>Normal changes</strong><span>Branch from <code>stage</code>, open a pull request against <code>stage</code>, test it there by hand, tag it, then merge <code>stage</code> into <code>main</code>.</span></li>
             <li class="item"><strong>Hotfixes</strong><span>Branch from <code>main</code> or the latest tag, open a pull request against <code>main</code>, tag it, merge it, then merge <code>main</code> back into <code>stage</code>.</span></li>
-            <li class="item"><strong>Tests</strong><span>Unit coverage of at least 85% in every package, and the full Playwright and Maestro suites before a release.</span></li>
+            <li class="item"><strong>Tests</strong><span>Unit coverage of at least 85% in every package, and the full Playwright and Maestro suites before a release. GitHub runs the unit and Playwright tests on every pull request.</span></li>
           </ul>
           <div class="section"><p>The full steps, release checks and current gaps are in <a href="https://github.com/vkarkhanis/karkhanis-labs/blob/stage/.github/CONTRIBUTING.md">CONTRIBUTING.md</a>.</p></div>
         </div>

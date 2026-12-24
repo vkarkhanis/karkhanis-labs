@@ -68,9 +68,21 @@ pnpm --filter @ki/huedown-web test:e2e
 
 When a mobile app exists, its full Maestro suite is part of these checks.
 
+### What runs automatically
+
+GitHub runs these same commands on every pull request to `stage` or `main`, and on every push to both. The workflow is `.github/workflows/checks.yml`. It only tests and never deploys.
+
+| Check | What it runs |
+|---|---|
+| `unit` | Build, then unit tests with the 85% coverage gate |
+| `huedown-e2e` | Build, then the Huedown Playwright suite |
+
+- **When `huedown-e2e` fails**, its run page has a `huedown-e2e-report` download with the Playwright report and screenshots. It is kept for 7 days.
+- **Flaky tests** pass on the retry, so the check stays green. The run's summary page lists them. Fix them, do not ignore them.
+- **Do not rename a check.** Branch rules refer to these names.
+
 ## Current gaps
 
 - There is no mobile app yet, so there are no Maestro tests.
 - The website's static pages have no automated tests.
 - `pnpm lint` has no working configuration.
-- Nothing runs automatically on GitHub, so these checks depend on running them locally.

@@ -59,7 +59,7 @@ This document tracks all features of the Huedown card game within the **karkhani
 | F-022 | Wild card play | Wild cards can be played on any card; player chooses next color | ✅ Complete |
 | F-023 | Wild Draw Four play | WD4 can be played only if player has no cards matching current color; player chooses color; next player draws 4 and skips | ✅ Complete |
 | F-024 | Draw from pile | If no playable card, player must draw one card from the draw pile | ✅ Complete |
-| F-025 | Play after draw | If drawn card is playable, player may play it immediately | ✅ Complete |
+| F-025 | Play after draw | If drawn card is playable, player may play it immediately or pass | ✅ Complete |
 | F-026 | Turn advancement | After playing or drawing, turn passes to next player (respecting direction) | ✅ Complete |
 | F-027 | Invalid play prevention | Prevent players from playing cards that don't match | ✅ Complete |
 

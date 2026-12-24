@@ -9,7 +9,7 @@ import { RotateCw, RotateCcw } from 'lucide-react';
 const CURRENT_COLOR_MAP: Record<string, string> = CARD_COLORS;
 
 export function GameBoard() {
-  const { gameState, aiThinking, drawCard, message } = useGameStore();
+  const { gameState, aiThinking, drawCard, hasDrawn, passAction, message } = useGameStore();
 
   if (!gameState) return null;
 
@@ -21,6 +21,7 @@ export function GameBoard() {
 
   const currentPlayer = gameState.players[gameState.currentPlayerIndex];
   const isHumanTurn = currentPlayer && !currentPlayer.isAI && !aiThinking;
+  const canDraw = isHumanTurn && !hasDrawn;
 
   return (
     <div className="flex flex-col items-center gap-6">
@@ -53,14 +54,14 @@ export function GameBoard() {
         {/* Draw pile */}
         <motion.div
           className="relative"
-          whileHover={isHumanTurn ? { scale: 1.05 } : undefined}
-          whileTap={isHumanTurn ? { scale: 0.95 } : undefined}
+          whileHover={canDraw ? { scale: 1.05 } : undefined}
+          whileTap={canDraw ? { scale: 0.95 } : undefined}
         >
           <CardBack
             width={100}
             height={150}
-            onClick={isHumanTurn ? drawCard : undefined}
-            className={isHumanTurn ? 'ring-2 ring-white/30 rounded-xl cursor-pointer' : ''}
+            onClick={canDraw ? drawCard : undefined}
+            className={canDraw ? 'ring-2 ring-white/30 rounded-xl cursor-pointer' : ''}
           />
           <div className="absolute -bottom-2 left-1/2 -translate-x-1/2 bg-black/60 px-2 py-0.5 rounded text-xs text-white/60">
             {drawPileCount}
@@ -86,6 +87,12 @@ export function GameBoard() {
           </div>
         </div>
       </div>
+
+      {isHumanTurn && hasDrawn && (
+        <button className="btn-secondary" onClick={passAction}>
+          Pass
+        </button>
+      )}
 
       {/* AI thinking / action indicator */}
       <AnimatePresence mode="wait">

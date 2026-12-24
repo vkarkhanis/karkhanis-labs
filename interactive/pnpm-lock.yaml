@@ -17,12 +17,12 @@ importers:
 
   apps/huedown-web:
     dependencies:
-      '@ki/shared-utils':
-        specifier: workspace:*
-        version: link:../../packages/shared-utils
       '@ki/huedown-engine':
         specifier: workspace:*
         version: link:../../packages/huedown-engine
+      '@ki/shared-utils':
+        specifier: workspace:*
+        version: link:../../packages/shared-utils
       framer-motion:
         specifier: ^11.5.0
         version: 11.18.2(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
@@ -88,6 +88,30 @@ importers:
         specifier: ^2.0.0
         version: 2.1.9(@types/node@20.19.39)(jsdom@25.0.1)
 
+  apps/site-tests:
+    devDependencies:
+      '@ki/tsconfig':
+        specifier: workspace:*
+        version: link:../../packages/tsconfig
+      '@playwright/test':
+        specifier: ^1.59.1
+        version: 1.59.1
+      '@types/node':
+        specifier: ^20.0.0
+        version: 20.19.39
+      '@vitest/coverage-v8':
+        specifier: ^2.0.0
+        version: 2.1.9(vitest@2.1.9(@types/node@20.19.39)(jsdom@25.0.1))
+      minimatch:
+        specifier: ^10.2.5
+        version: 10.2.5
+      typescript:
+        specifier: ^5.5.0
+        version: 5.9.3
+      vitest:
+        specifier: ^2.0.0
+        version: 2.1.9(@types/node@20.19.39)(jsdom@25.0.1)
+
   packages/eslint-config:
     devDependencies:
       '@typescript-eslint/eslint-plugin':
@@ -99,6 +123,31 @@ importers:
       eslint:
         specifier: ^8.57.0
         version: 8.57.1
+
+  packages/huedown-engine:
+    dependencies:
+      '@ki/shared-utils':
+        specifier: workspace:*
+        version: link:../shared-utils
+    devDependencies:
+      '@ki/tsconfig':
+        specifier: workspace:*
+        version: link:../tsconfig
+      '@types/node':
+        specifier: ^20.0.0
+        version: 20.19.39
+      '@vitest/coverage-v8':
+        specifier: ^2.0.0
+        version: 2.1.9(vitest@2.1.9(@types/node@20.19.39)(jsdom@25.0.1))
+      tsx:
+        specifier: ^4.21.0
+        version: 4.21.0
+      typescript:
+        specifier: ^5.5.0
+        version: 5.9.3
+      vitest:
+        specifier: ^2.0.0
+        version: 2.1.9(@types/node@20.19.39)(jsdom@25.0.1)
 
   packages/shared-ui:
     devDependencies:
@@ -134,31 +183,6 @@ importers:
         version: 2.1.9(@types/node@20.19.39)(jsdom@25.0.1)
 
   packages/tsconfig: {}
-
-  packages/huedown-engine:
-    dependencies:
-      '@ki/shared-utils':
-        specifier: workspace:*
-        version: link:../shared-utils
-    devDependencies:
-      '@ki/tsconfig':
-        specifier: workspace:*
-        version: link:../tsconfig
-      '@types/node':
-        specifier: ^20.0.0
-        version: 20.19.39
-      '@vitest/coverage-v8':
-        specifier: ^2.0.0
-        version: 2.1.9(vitest@2.1.9(@types/node@20.19.39)(jsdom@25.0.1))
-      tsx:
-        specifier: ^4.21.0
-        version: 4.21.0
-      typescript:
-        specifier: ^5.5.0
-        version: 5.9.3
-      vitest:
-        specifier: ^2.0.0
-        version: 2.1.9(@types/node@20.19.39)(jsdom@25.0.1)
 
 packages:
 
@@ -540,17 +564,17 @@ packages:
     cpu: [arm64]
     os: [openharmony]
 
-  '@esbuild/shuedowns-x64@0.21.5':
+  '@esbuild/sunos-x64@0.21.5':
     resolution: {integrity: sha512-6+gjmFpfy0BHU5Tpptkuh8+uw3mnrvgs+dSPQXQOv3ekbordwnzTVEb4qnIvQcYXq6gzkyTnoZ9dZG+D4garKg==}
     engines: {node: '>=12'}
     cpu: [x64]
-    os: [shuedowns]
+    os: [sunos]
 
-  '@esbuild/shuedowns-x64@0.27.7':
+  '@esbuild/sunos-x64@0.27.7':
     resolution: {integrity: sha512-ikktIhFBzQNt/QDyOL580ti9+5mL/YZeUPKU2ivGtGjdTYoqz6jObj6nOMfhASpS4GU4Q/Clh1QtxWAvcYKamA==}
     engines: {node: '>=18'}
     cpu: [x64]
-    os: [shuedowns]
+    os: [sunos]
 
   '@esbuild/win32-arm64@0.21.5':
     resolution: {integrity: sha512-Z0gOTd75VvXqyq7nsl93zwahcTROgqvuAcYDUr+vOv8uHhNSKROyU961kgtCD1e95IqPKSQKH7tBTslnS3tA8A==}
@@ -2586,10 +2610,10 @@ snapshots:
   '@esbuild/openharmony-arm64@0.27.7':
     optional: true
 
-  '@esbuild/shuedowns-x64@0.21.5':
+  '@esbuild/sunos-x64@0.21.5':
     optional: true
 
-  '@esbuild/shuedowns-x64@0.27.7':
+  '@esbuild/sunos-x64@0.27.7':
     optional: true
 
   '@esbuild/win32-arm64@0.21.5':
@@ -3268,7 +3292,7 @@ snapshots:
       '@esbuild/linux-x64': 0.21.5
       '@esbuild/netbsd-x64': 0.21.5
       '@esbuild/openbsd-x64': 0.21.5
-      '@esbuild/shuedowns-x64': 0.21.5
+      '@esbuild/sunos-x64': 0.21.5
       '@esbuild/win32-arm64': 0.21.5
       '@esbuild/win32-ia32': 0.21.5
       '@esbuild/win32-x64': 0.21.5
@@ -3297,7 +3321,7 @@ snapshots:
       '@esbuild/openbsd-arm64': 0.27.7
       '@esbuild/openbsd-x64': 0.27.7
       '@esbuild/openharmony-arm64': 0.27.7
-      '@esbuild/shuedowns-x64': 0.27.7
+      '@esbuild/sunos-x64': 0.27.7
       '@esbuild/win32-arm64': 0.27.7
       '@esbuild/win32-ia32': 0.27.7
       '@esbuild/win32-x64': 0.27.7

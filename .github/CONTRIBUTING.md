@@ -64,6 +64,7 @@ pnpm install --frozen-lockfile
 pnpm build
 pnpm test:coverage
 pnpm --filter @ki/huedown-web test:e2e
+pnpm --filter @ki/site-tests test:e2e
 ```
 
 When a mobile app exists, its full Maestro suite is part of these checks.
@@ -71,6 +72,5 @@ When a mobile app exists, its full Maestro suite is part of these checks.
 ## Current gaps
 
 - There is no mobile app yet, so there are no Maestro tests.
-- The website's static pages have no automated tests.
 - `pnpm lint` has no working configuration.
 - Nothing runs automatically on GitHub, so these checks depend on running them locally.

@@ -25,8 +25,11 @@ export function GameScreen() {
     resetGame,
   } = useGameStore();
 
-  // Local MP turn overlay state — show overlay between human turns
-  const [turnReady, setTurnReady] = useState(true);
+  // Local MP turn overlay state — show overlay between human turns. From round 2 this screen
+  // opens with another player possibly holding the device, so it starts behind the overlay.
+  const [turnReady, setTurnReady] = useState(
+    () => !(gameState?.phase === 'PLAYING' && gameState.roundNumber > 1),
+  );
   const [prevPlayerIndex, setPrevPlayerIndex] = useState<number | null>(null);
 
   // Redirect to home if no game active

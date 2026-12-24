@@ -682,7 +682,7 @@ Approved on 2026-12-24. Not built yet.
 
 ### Phases 6 and 7: Android and iOS Apps
 
-Each step is one Jira issue, one branch and one pull request into `stage`, with at least 85% unit coverage. The first Huedown release waits for the apps.
+Each step is one Jira issue, one branch and one pull request into the base branch `feature/huedown-mobile-apps`, with at least 85% unit coverage. The base branch is tested on its own, then goes to `stage` in one pull request. The first Huedown release waits for the apps.
 
 | Step | Jira | Work | Finished when |
 |---|------|------|---------------|
@@ -696,7 +696,7 @@ Each step is one Jira issue, one branch and one pull request into `stage`, with 
 | 8 | KI-23 | Complete the Maestro suite | Every flow passes on Android and iOS |
 | 9 | KI-24 | Store preparation | Signed builds are in TestFlight and Play internal testing |
 
-KI-25 adds a How to Play screen to the web game and the apps, with the same text in both.
+KI-25 adds a How to Play screen to the web game and the apps, with the same text in both. KI-27 comes last: the release checklist for the first Huedown release.
 
 ---
 

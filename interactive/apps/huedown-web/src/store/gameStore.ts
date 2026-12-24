@@ -61,6 +61,13 @@ interface GameStore {
 const AI_TURN_DELAY_MS = 1000;
 const HUEDOWN_TIMER_MS = 4000;
 
+const NO_HUEDOWN_TIMER = {
+  huedownTimerActive: false,
+  huedownTimerDeadline: null,
+  huedownTimerPlayerIndex: null,
+  _huedownTimerHandle: null,
+};
+
 export const useGameStore = create<GameStore>((set, get) => ({
   gameState: null,
   aiThinking: false,
@@ -70,14 +77,14 @@ export const useGameStore = create<GameStore>((set, get) => ({
   message: null,
   gameMode: null,
   lastAiAction: null,
-  huedownTimerActive: false,
-  huedownTimerDeadline: null,
-  huedownTimerPlayerIndex: null,
-  _huedownTimerHandle: null,
+  ...NO_HUEDOWN_TIMER,
 
   startGame: (config: GameConfig) => {
+    const { _huedownTimerHandle } = get();
+    if (_huedownTimerHandle) clearTimeout(_huedownTimerHandle);
+
     const state = createGame(config);
-    set({ gameState: state, aiThinking: false, hasDrawn: false, message: null, gameMode: config.mode as 'SINGLE_PLAYER' | 'LOCAL_MULTIPLAYER', lastAiAction: null });
+    set({ ...NO_HUEDOWN_TIMER, gameState: state, aiThinking: false, hasDrawn: false, message: null, gameMode: config.mode as 'SINGLE_PLAYER' | 'LOCAL_MULTIPLAYER', lastAiAction: null });
     // Check if AI goes first
     scheduleAITurn(state, set, get);
   },
@@ -86,11 +93,21 @@ export const useGameStore = create<GameStore>((set, get) => ({
     const { gameState } = get();
     if (!gameState) return;
 
-    const newState = playCard(gameState, cardIndex, chosenColor);
+    let newState = playCard(gameState, cardIndex, chosenColor);
     if (!newState) {
       set({ message: 'Invalid move!' });
       setTimeout(() => set({ message: null }), 2000);
       return;
+    }
+
+    const settled = settleHuedownTimer(gameState, set, get);
+    if (settled !== gameState) {
+      newState = playCard(settled, cardIndex, chosenColor);
+      if (!newState) {
+        // After a Skip, a player's own penalty cards can make their Wild Draw Four illegal
+        set({ colorPickerOpen: false, pendingWildCardIndex: null });
+        return;
+      }
     }
 
     set({ gameState: newState, colorPickerOpen: false, pendingWildCardIndex: null, hasDrawn: false });
@@ -111,10 +128,11 @@ export const useGameStore = create<GameStore>((set, get) => ({
     const { gameState, hasDrawn } = get();
     if (!gameState || hasDrawn) return;
 
-    const result = drawCardAction(gameState);
+    const settled = settleHuedownTimer(gameState, set, get);
+    const result = drawCardAction(settled);
     if (!result) {
       // No cards to draw, pass
-      endTurn(gameState, set, get);
+      endTurn(settled, set, get);
       return;
     }
 
@@ -163,10 +181,7 @@ export const useGameStore = create<GameStore>((set, get) => ({
     if (newState) {
       set({
         gameState: newState,
-        huedownTimerActive: false,
-        huedownTimerDeadline: null,
-        huedownTimerPlayerIndex: null,
-        _huedownTimerHandle: null,
+        ...NO_HUEDOWN_TIMER,
         message: 'Huedown!',
       });
       setTimeout(() => set({ message: null }), 1500);
@@ -228,10 +243,7 @@ export const useGameStore = create<GameStore>((set, get) => ({
       message: null,
       gameMode: null,
       lastAiAction: null,
-      huedownTimerActive: false,
-      huedownTimerDeadline: null,
-      huedownTimerPlayerIndex: null,
-      _huedownTimerHandle: null,
+      ...NO_HUEDOWN_TIMER,
     });
   },
 }));
@@ -249,6 +261,37 @@ function endTurn(
   scheduleAITurn(passed, set, get);
 }
 
+/** Gives the penalty for a missed Huedown call, or returns null if none is due. */
+function applyHuedownPenalty(state: GameState, playerIndex: number): GameState | null {
+  // The engine needs a challenger, and any other player will do
+  const challengerIndex = playerIndex === 0 ? 1 : 0;
+  return challengeHuedown(state, challengerIndex, playerIndex);
+}
+
+/**
+ * Ends a running Huedown timer because someone is making a move. The player who has not called
+ * Huedown by then takes the penalty. Returns the state to make the move on.
+ */
+function settleHuedownTimer(
+  state: GameState,
+  set: (partial: Partial<GameStore>) => void,
+  get: () => GameStore,
+): GameState {
+  const { huedownTimerPlayerIndex, _huedownTimerHandle } = get();
+  if (huedownTimerPlayerIndex === null) return state;
+
+  if (_huedownTimerHandle) clearTimeout(_huedownTimerHandle);
+  set(NO_HUEDOWN_TIMER);
+
+  const penalised = applyHuedownPenalty(state, huedownTimerPlayerIndex);
+  if (!penalised) return state;
+
+  const { name } = state.players[huedownTimerPlayerIndex]!;
+  set({ gameState: penalised, message: `${name} did not call Huedown and draws 2 cards!` });
+  setTimeout(() => set({ message: null }), 2500);
+  return penalised;
+}
+
 /** Starts a 4-second Huedown timer for a human player who just dropped to 1 card. */
 function startHuedownTimer(
   playerIndex: number,
@@ -261,33 +304,19 @@ function startHuedownTimer(
     const latest = get();
     if (!latest.gameState || !latest.huedownTimerActive) return;
 
-    // Time's up — apply penalty via challengeHuedown
-    // Use the *next* player as the challenger (any non-target player works)
-    const challengers = latest.gameState.players
-      .map((_, i) => i)
-      .filter((i) => i !== playerIndex);
-    const challengerIdx = challengers[0] ?? 0;
-
-    const penalised = challengeHuedown(latest.gameState, challengerIdx, playerIndex);
+    // Time's up
+    const penalised = applyHuedownPenalty(latest.gameState, playerIndex);
     if (penalised) {
       set({
         gameState: penalised,
-        huedownTimerActive: false,
-        huedownTimerDeadline: null,
-        huedownTimerPlayerIndex: null,
-        _huedownTimerHandle: null,
+        ...NO_HUEDOWN_TIMER,
         message: 'Forgot to call Huedown! Draw 2 cards!',
       });
       setTimeout(() => set({ message: null }), 2500);
       scheduleAITurn(penalised, set, get);
     } else {
       // Challenge didn't apply (edge case) — just clear timer and continue
-      set({
-        huedownTimerActive: false,
-        huedownTimerDeadline: null,
-        huedownTimerPlayerIndex: null,
-        _huedownTimerHandle: null,
-      });
+      set(NO_HUEDOWN_TIMER);
       scheduleAITurn(latest.gameState, set, get);
     }
   }, HUEDOWN_TIMER_MS);

@@ -6,6 +6,14 @@ import type { GameMode } from '@ki/huedown-engine';
 
 type Mode = 'single' | 'local';
 
+/** The next "Player N" name that nobody in the list has. */
+function nextPlayerName(names: string[]): string {
+  const taken = new Set(names.map((n) => n.trim()));
+  let number = names.length + 1;
+  while (taken.has(`Player ${number}`)) number++;
+  return `Player ${number}`;
+}
+
 export function LobbyScreen() {
   const navigate = useNavigate();
   const { startGame } = useGameStore();
@@ -141,7 +149,7 @@ export function LobbyScreen() {
             {playerNames.length < 10 && (
               <button
                 className="text-white/50 hover:text-white text-sm flex items-center gap-1 transition-colors"
-                onClick={() => setPlayerNames([...playerNames, `Player ${playerNames.length + 1}`])}
+                onClick={() => setPlayerNames([...playerNames, nextPlayerName(playerNames)])}
               >
                 <Plus size={14} /> Add player
               </button>

@@ -1,4 +1,4 @@
-<!-- Title: <type> (<JIRA-KEY>): Summary. Base: stage (main only for releases and hotfixes). -->
+<!-- Title: <type> (<JIRA-KEY>): Summary. Base: stage, or the feature's base branch (main only for releases and hotfixes). -->
 
 ## What changed and why
 

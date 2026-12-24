@@ -92,7 +92,7 @@ pnpm --filter @ki/huedown-web dev</code></pre>
             <tbody>
               <tr><td><code>pnpm test</code></td><td>Unit and integration tests in every package.</td></tr>
               <tr><td><code>pnpm test:coverage</code></td><td>The same tests, with coverage.</td></tr>
-              <tr><td><code>pnpm --filter @ki/huedown-web test:e2e</code></td><td>The main screens in a real browser, with Playwright. Run <code>pnpm --filter @ki/huedown-web exec playwright install chromium</code> once first.</td></tr>
+              <tr><td><code>pnpm --filter @ki/huedown-web test:e2e</code></td><td>Every user flow in a real browser, with Playwright. Run <code>pnpm --filter @ki/huedown-web exec playwright install chromium</code> once first.</td></tr>
             </tbody>
           </table></div>
           <div class="callout">Known gap: <code>pnpm lint</code> does not work yet. The shared ESLint settings exist, but no package is connected to them.</div>

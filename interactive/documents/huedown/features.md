@@ -279,9 +279,9 @@ This document tracks all features of the Huedown card game within the **karkhani
 | F-136 | Engine unit tests | ≥85% branch coverage on all `@ki/huedown-engine` modules | ✅ Complete |
 | F-137 | Engine integration tests | Full game simulation, edge case scenarios | ✅ Complete |
 | F-138 | AI player tests | Deterministic AI decision tests, AI game simulation, AI never cheats | ✅ Complete |
-| F-139 | Web unit tests | 86.34% branch coverage on components and store (56 tests, 8 files) | ✅ Complete |
+| F-139 | Web unit tests | At least 85% statement, branch, function and line coverage on screens, components and store | ✅ Complete |
 | F-140 | Web integration tests | Store integration tests cover multi-action game flows | ✅ Complete |
-| F-141 | Web E2E tests (Playwright) | 8 E2E tests: home, lobby, single player, local MP, navigation, score redirect | ✅ Complete |
+| F-141 | Web E2E tests (Playwright) | Every user flow: lobby, 2 to 10 players, turns, action and wild cards, Huedown call, pass-the-device screen, scoring, game over, and a full game against the computer | ✅ Complete |
 | F-142 | Mobile unit tests | ≥85% branch coverage on components and store | ⏳ Pending |
 | F-143 | Mobile integration tests | Multi-component game flow tests | ⏳ Pending |
 | F-144 | Mobile E2E tests (Detox) | Full user journey on iOS and Android | ⏳ Pending |

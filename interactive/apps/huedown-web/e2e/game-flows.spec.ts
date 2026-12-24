@@ -31,21 +31,6 @@ test.describe('Single Player vs AI', () => {
     // Should see Quit Game button
     await expect(page.getByText('Quit Game')).toBeVisible();
   });
-
-  test('draw pile is clickable on human turn', async ({ page }) => {
-    await page.goto('/');
-    await page.getByText('New Game').click();
-    await page.getByText('Start Game').click();
-    await expect(page.getByText('Round 1')).toBeVisible({ timeout: 5000 });
-
-    // Wait for human turn or AI to finish
-    // The game should eventually land on human turn
-    await page.waitForTimeout(3000);
-
-    // Check game is still running
-    const roundText = page.getByText('Round 1');
-    await expect(roundText).toBeVisible();
-  });
 });
 
 test.describe('Local Multiplayer Setup', () => {

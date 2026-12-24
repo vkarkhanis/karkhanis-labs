@@ -2,6 +2,7 @@ import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { render, screen, fireEvent, act } from '@testing-library/react';
 import { HuedownButton } from '../../components/game/HuedownButton';
 import { useGameStore } from '../../store/gameStore';
+import { CARD_COLORS } from '../../theme/palette';
 
 describe('HuedownButton', () => {
   beforeEach(() => {
@@ -65,5 +66,20 @@ describe('HuedownButton', () => {
       vi.advanceTimersByTime(1100);
     });
     expect(screen.getByText('3s')).toBeDefined();
+  });
+
+  it('turns from green to yellow to red as time runs out', () => {
+    useGameStore.setState({
+      huedownTimerActive: true,
+      huedownTimerDeadline: Date.now() + 4000,
+      huedownTimerPlayerIndex: 0,
+    });
+    const { container } = render(<HuedownButton />);
+    const ringColor = () => container.querySelectorAll('circle')[1]!.getAttribute('stroke');
+    expect(ringColor()).toBe(CARD_COLORS.GREEN);
+    act(() => vi.advanceTimersByTime(2000));
+    expect(ringColor()).toBe(CARD_COLORS.YELLOW);
+    act(() => vi.advanceTimersByTime(1000));
+    expect(ringColor()).toBe(CARD_COLORS.RED);
   });
 });

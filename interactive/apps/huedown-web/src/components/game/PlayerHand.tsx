@@ -22,6 +22,12 @@ export function PlayerHand({ cards, isCurrentPlayer, playerIndex }: PlayerHandPr
   const handleCardClick = useCallback((card: Card, index: number) => {
     if (!isHumanTurn) return;
 
+    // A played card can still be clicked while it animates out, but its position now
+    // belongs to another card, maybe in the next player's hand
+    const latest = useGameStore.getState().gameState;
+    const latestHand = latest?.players[latest.currentPlayerIndex]?.hand;
+    if (latestHand?.[index]?.id !== card.id) return;
+
     // Invalid move — shake the card
     if (!playableIds.has(card.id)) {
       setShakingCardId(card.id);

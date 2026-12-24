@@ -64,6 +64,7 @@
               <tr><td><code>apps/huedown-web</code></td><td>The Huedown web app: React, Vite, Tailwind CSS and Zustand.</td></tr>
               <tr><td><code>apps/site-tests</code></td><td>Playwright tests for this website's own pages. It serves the repository root the way Firebase does.</td></tr>
               <tr><td><code>packages/huedown-engine</code></td><td>Huedown rules, turns, scoring and computer players. Plain TypeScript with no screen code.</td></tr>
+              <tr><td><code>packages/huedown-store</code></td><td>Huedown turn flow for every app: moves, computer turns and the Huedown countdown. No React or browser code.</td></tr>
               <tr><td><code>packages/shared-utils</code></td><td>Helpers any game can use: shuffle, seeded random numbers, typed events, deep clone and timers.</td></tr>
               <tr><td><code>packages/shared-ui</code></td><td>Shared colour, spacing and typography tokens. Huedown has its own palette and does not use them yet.</td></tr>
               <tr><td><code>packages/tsconfig</code>, <code>packages/eslint-config</code></td><td>Shared TypeScript and ESLint settings.</td></tr>
@@ -81,7 +82,7 @@
 pnpm install
 pnpm build
 pnpm --filter @ki/huedown-web dev</code></pre>
-          <div class="section"><p>The game opens at <code>http://localhost:3000</code>. Build first: the web app uses the compiled Huedown engine.</p></div>
+          <div class="section"><p>The game opens at <code>http://localhost:3000</code>. Build first: the web app uses the compiled Huedown packages.</p></div>
         </div>
       </div>
 

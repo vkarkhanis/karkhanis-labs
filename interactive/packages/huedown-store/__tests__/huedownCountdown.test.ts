@@ -1,6 +1,6 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import type { Card, CardColor, GameConfig, GameState } from '@ki/huedown-engine';
-import { useGameStore } from '../../store/gameStore';
+import { gameStore } from './store';
 
 const HUEDOWN_TIME = 4000;
 
@@ -12,7 +12,7 @@ const card = (id: string, color: string | null, face: number | string): Card =>
 const red = (id: string, value: number) => card(id, 'RED', value);
 const blues = (prefix: string) => [card(`${prefix}1`, 'BLUE', 1), card(`${prefix}2`, 'BLUE', 2)];
 
-const store = () => useGameStore.getState();
+const store = () => gameStore.getState();
 const game = () => store().gameState!;
 const handIds = (player: number) => game().players[player]!.hand.map((c) => c.id);
 
@@ -29,7 +29,7 @@ function setGame(
   drawPile = [1, 2, 3, 4, 6].map((n) => card(`g${n}`, 'GREEN', n)),
 ) {
   store().startGame(config(hands.length));
-  useGameStore.setState({
+  gameStore.setState({
     gameState: {
       ...game(),
       currentPlayerIndex: 0,

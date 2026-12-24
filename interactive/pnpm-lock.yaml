@@ -20,6 +20,9 @@ importers:
       '@ki/huedown-engine':
         specifier: workspace:*
         version: link:../../packages/huedown-engine
+      '@ki/huedown-store':
+        specifier: workspace:*
+        version: link:../../packages/huedown-store
       '@ki/shared-utils':
         specifier: workspace:*
         version: link:../../packages/shared-utils
@@ -148,6 +151,31 @@ importers:
       vitest:
         specifier: ^2.0.0
         version: 2.1.9(@types/node@20.19.39)(jsdom@25.0.1)
+
+  packages/huedown-store:
+    dependencies:
+      '@ki/huedown-engine':
+        specifier: workspace:*
+        version: link:../huedown-engine
+    devDependencies:
+      '@ki/tsconfig':
+        specifier: workspace:*
+        version: link:../tsconfig
+      '@types/node':
+        specifier: ^20.0.0
+        version: 20.19.39
+      '@vitest/coverage-v8':
+        specifier: ^2.0.0
+        version: 2.1.9(vitest@2.1.9(@types/node@20.19.39)(jsdom@25.0.1))
+      typescript:
+        specifier: ^5.5.0
+        version: 5.9.3
+      vitest:
+        specifier: ^2.0.0
+        version: 2.1.9(@types/node@20.19.39)(jsdom@25.0.1)
+      zustand:
+        specifier: ^4.5.0
+        version: 4.5.7(@types/react@18.3.28)(react@18.3.1)
 
   packages/shared-ui:
     devDependencies:

@@ -17,6 +17,7 @@
   "dependencies": {
     "@ki/shared-utils": "workspace:*",
     "@ki/huedown-engine": "workspace:*",
+    "@ki/huedown-store": "workspace:*",
     "framer-motion": "^11.5.0",
     "lucide-react": "^0.441.0",
     "react": "^18.3.0",

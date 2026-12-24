@@ -461,8 +461,7 @@ export function endRound(state: GameState): GameState | null {
  * @returns Fresh game state for the new round, or null if game is over
  */
 export function startNewRound(state: GameState): GameState | null {
-  // Can only start new round if we're in RoundEnd (scores applied) and game is not over
-  if (state.phase === GamePhase.GameOver || state.phase === GamePhase.Setup) {
+  if (state.phase !== GamePhase.RoundEnd) {
     return null;
   }
 

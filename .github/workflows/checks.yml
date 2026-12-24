@@ -81,3 +81,37 @@ jobs:
             interactive/apps/huedown-web/test-results/
           if-no-files-found: ignore
           retention-days: 7
+
+  site-e2e:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+        with:
+          package_json_file: interactive/package.json
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          cache: pnpm
+          cache-dependency-path: interactive/pnpm-lock.yaml
+      - run: pnpm install --frozen-lockfile
+      - name: Install Chromium
+        run: pnpm --filter @ki/site-tests exec playwright install --with-deps chromium
+      - name: Static page tests
+        timeout-minutes: 5
+        run: pnpm --filter @ki/site-tests test:e2e --reporter=list,github,html
+        env:
+          PLAYWRIGHT_HTML_OPEN: never
+      - name: Keep the report and screenshots
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: site-e2e-report
+          path: |
+            interactive/apps/site-tests/playwright-report/
+            interactive/apps/site-tests/test-results/
+          if-no-files-found: ignore
+          retention-days: 7

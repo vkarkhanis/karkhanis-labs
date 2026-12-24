@@ -15,19 +15,20 @@ export function LobbyScreen() {
   const [playerNames, setPlayerNames] = useState<string[]>(['Player 1', 'Player 2']);
   const [aiCount, setAiCount] = useState(1);
 
+  const localNames = playerNames.map((n) => n.trim()).filter((n) => n !== '');
+  const needsMoreNames = mode === 'local' && localNames.length < 2;
+
   const handleStart = () => {
     if (mode === 'single') {
       startGame({
         mode: 'SINGLE_PLAYER' as GameMode,
-        playerNames: [playerName || 'Player 1'],
+        playerNames: [playerName.trim() || 'Player 1'],
         aiPlayerCount: aiCount,
       });
     } else {
-      const names = playerNames.filter((n) => n.trim() !== '');
-      if (names.length < 2) return;
       startGame({
         mode: 'LOCAL_MULTIPLAYER' as GameMode,
-        playerNames: names,
+        playerNames: localNames,
         aiPlayerCount: 0,
       });
     }
@@ -148,10 +149,17 @@ export function LobbyScreen() {
           </div>
         )}
 
+        {needsMoreNames && (
+          <p role="alert" className="text-sm text-huedown-yellow mb-3">
+            Enter at least 2 player names to start.
+          </p>
+        )}
+
         {/* Start button */}
         <button
-          className="btn-primary w-full text-center"
+          className="btn-primary w-full text-center disabled:opacity-40 disabled:cursor-not-allowed"
           onClick={handleStart}
+          disabled={needsMoreNames}
         >
           Start Game
         </button>

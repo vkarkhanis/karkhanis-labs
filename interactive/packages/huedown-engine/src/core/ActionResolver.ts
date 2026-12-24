@@ -300,31 +300,30 @@ export function resolveFirstDiscardAction(
   deck: DeckState,
   direction: PlayDirection,
   randomFn?: () => number,
+  startingPlayerIndex: number = 0,
 ): ActionResult {
-  // The "current player" is conceptually the dealer (before player 0)
-  // So we resolve as if the dealer played the card, and player 0 is next
-  // For first discard, we treat it as if index -1 (dealer) played it,
-  // so the first player (index 0) is the one affected.
+  // Resolve as if the dealer, who sits just before the starting player, played the card.
+  // The starting player is the one affected.
 
   switch (card.type) {
     case CardType.Number:
-      // No effect, player 0 goes first
+      // No effect, the starting player goes first
       return {
         players: [...players],
         deck,
         direction,
-        nextPlayerIndex: 0,
+        nextPlayerIndex: startingPlayerIndex,
         skipNextPlayer: false,
         cardsDrawn: 0,
       };
 
     case CardType.Skip:
-      // Player 0 is skipped
+      // The starting player is skipped
       return {
         players: [...players],
         deck,
         direction,
-        nextPlayerIndex: getNextPlayerIndex(0, direction, players.length),
+        nextPlayerIndex: getNextPlayerIndex(startingPlayerIndex, direction, players.length),
         skipNextPlayer: true,
         cardsDrawn: 0,
       };
@@ -332,35 +331,33 @@ export function resolveFirstDiscardAction(
     case CardType.Reverse: {
       const newDirection = reverseDirection(direction);
       if (players.length === 2) {
-        // In 2-player, Reverse as first card acts like Skip: player 0 is skipped
+        // In 2-player, Reverse as first card acts like Skip: the starting player is skipped
         return {
           players: [...players],
           deck,
           direction: newDirection,
-          nextPlayerIndex: getNextPlayerIndex(0, newDirection, players.length),
+          nextPlayerIndex: getNextPlayerIndex(startingPlayerIndex, newDirection, players.length),
           skipNextPlayer: true,
           cardsDrawn: 0,
         };
       }
-      // Direction reverses; last player (in new direction from "dealer") goes first
-      // Per the classic rules, the player to dealer's right goes first
-      const lastPlayerIndex = players.length - 1;
+      // Direction reverses, so the player before the starting player (the dealer) goes first
       return {
         players: [...players],
         deck,
         direction: newDirection,
-        nextPlayerIndex: lastPlayerIndex,
+        nextPlayerIndex: getNextPlayerIndex(startingPlayerIndex, newDirection, players.length),
         skipNextPlayer: false,
         cardsDrawn: 0,
       };
     }
 
     case CardType.DrawTwo: {
-      // Player 0 draws 2 and is skipped
+      // The starting player draws 2 and is skipped
       const { updatedPlayers, updatedDeck, cardsDrawn } = drawCardsForPlayer(
         players,
         deck,
-        0,
+        startingPlayerIndex,
         2,
         randomFn,
       );
@@ -368,7 +365,7 @@ export function resolveFirstDiscardAction(
         players: updatedPlayers,
         deck: updatedDeck,
         direction,
-        nextPlayerIndex: getNextPlayerIndex(0, direction, players.length),
+        nextPlayerIndex: getNextPlayerIndex(startingPlayerIndex, direction, players.length),
         skipNextPlayer: true,
         cardsDrawn,
       };
@@ -380,7 +377,7 @@ export function resolveFirstDiscardAction(
         players: [...players],
         deck,
         direction,
-        nextPlayerIndex: 0,
+        nextPlayerIndex: startingPlayerIndex,
         skipNextPlayer: false,
         cardsDrawn: 0,
       };

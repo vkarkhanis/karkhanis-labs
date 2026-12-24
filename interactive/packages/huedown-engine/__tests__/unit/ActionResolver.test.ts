@@ -271,4 +271,27 @@ describe('ActionResolver — resolveFirstDiscardAction', () => {
     expect(result.cardsDrawn).toBe(2);
     expect(result.players[0]!.hand).toHaveLength(2);
   });
+
+  it.each([
+    { type: CardType.Skip, next: 3, direction: PlayDirection.Clockwise, starterDraws: 0 },
+    { type: CardType.DrawTwo, next: 3, direction: PlayDirection.Clockwise, starterDraws: 2 },
+    { type: CardType.Reverse, next: 1, direction: PlayDirection.CounterClockwise, starterDraws: 0 },
+  ] as const)('$type acts on player 2 when player 2 starts', ({ type, next, direction, starterDraws }) => {
+    const deck = makeDeckWithCards([
+      makeNumberCard(CardColor.Red, 1, 'd1'),
+      makeNumberCard(CardColor.Blue, 2, 'd2'),
+    ]);
+    const result = resolveFirstDiscardAction(
+      makeActionCard(type, CardColor.Red),
+      makePlayers(4),
+      deck,
+      PlayDirection.Clockwise,
+      undefined,
+      2,
+    );
+
+    expect(result.nextPlayerIndex).toBe(next);
+    expect(result.direction).toBe(direction);
+    expect(result.players.map((p) => p.hand.length)).toEqual([0, 0, starterDraws, 0]);
+  });
 });

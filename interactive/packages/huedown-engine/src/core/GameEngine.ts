@@ -502,8 +502,8 @@ export function startNewRound(state: GameState): GameState | null {
 
   const currentColor = firstCard.color;
 
-  // Rotate starting player: advance from the previous round's first player
-  const startingPlayerIndex = newRoundNumber % state.players.length;
+  // Rotate starting player: player 0 starts round 1, player 1 starts round 2, and so on
+  const startingPlayerIndex = (newRoundNumber - 1) % state.players.length;
 
   let newState: GameState = {
     ...state,
@@ -526,9 +526,9 @@ export function startNewRound(state: GameState): GameState | null {
       newState.deck,
       newState.direction,
       randomFn,
+      startingPlayerIndex,
     );
 
-    // Adjust the resolved indices relative to the starting player
     newState = {
       ...newState,
       players: result.players,

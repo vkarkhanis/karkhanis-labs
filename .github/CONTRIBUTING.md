@@ -64,6 +64,7 @@ pnpm install --frozen-lockfile
 pnpm build
 pnpm test:coverage
 pnpm --filter @ki/huedown-web test:e2e
+pnpm --filter @ki/site-tests test:e2e
 ```
 
 When a mobile app exists, its full Maestro suite is part of these checks.
@@ -76,13 +77,13 @@ GitHub runs these same commands on every pull request to `stage` or `main`, and 
 |---|---|
 | `unit` | Build, then unit tests with the 85% coverage gate |
 | `huedown-e2e` | Build, then the Huedown Playwright suite |
+| `site-e2e` | The static page Playwright suite |
 
-- **When `huedown-e2e` fails**, its run page has a `huedown-e2e-report` download with the Playwright report and screenshots. It is kept for 7 days.
+- **When `huedown-e2e` or `site-e2e` fails**, its run page has a `huedown-e2e-report` or `site-e2e-report` download with the Playwright report and screenshots. It is kept for 7 days.
 - **Flaky tests** pass on the retry, so the check stays green. The run's summary page lists them. Fix them, do not ignore them.
 - **Do not rename a check.** Branch rules refer to these names.
 
 ## Current gaps
 
 - There is no mobile app yet, so there are no Maestro tests.
-- The website's static pages have no automated tests.
 - `pnpm lint` has no working configuration.

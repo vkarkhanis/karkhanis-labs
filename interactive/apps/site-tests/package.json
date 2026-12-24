@@ -1,0 +1,23 @@
+{
+  "name": "@ki/site-tests",
+  "version": "0.0.1",
+  "private": true,
+  "type": "module",
+  "description": "Playwright regression tests for the static website in the repository root",
+  "scripts": {
+    "build": "tsc",
+    "test": "vitest run",
+    "test:coverage": "vitest run --coverage",
+    "test:e2e": "playwright test",
+    "clean": "rm -rf coverage test-results playwright-report"
+  },
+  "devDependencies": {
+    "@ki/tsconfig": "workspace:*",
+    "@playwright/test": "^1.59.1",
+    "@types/node": "^20.0.0",
+    "@vitest/coverage-v8": "^2.0.0",
+    "minimatch": "^10.2.5",
+    "typescript": "^5.5.0",
+    "vitest": "^2.0.0"
+  }
+}

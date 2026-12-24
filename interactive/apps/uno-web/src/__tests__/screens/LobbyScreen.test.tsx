@@ -1,0 +1,88 @@
+import { describe, it, expect, vi, beforeEach } from 'vitest';
+import { render, screen, fireEvent } from '@testing-library/react';
+import { MemoryRouter } from 'react-router-dom';
+import { LobbyScreen } from '../../screens/LobbyScreen';
+
+const mockNavigate = vi.fn();
+
+vi.mock('react-router-dom', async () => {
+  const actual = await vi.importActual('react-router-dom');
+  return {
+    ...actual,
+    useNavigate: () => mockNavigate,
+  };
+});
+
+describe('LobbyScreen', () => {
+  beforeEach(() => {
+    mockNavigate.mockClear();
+  });
+
+  it('renders Game Setup heading', () => {
+    render(
+      <MemoryRouter>
+        <LobbyScreen />
+      </MemoryRouter>,
+    );
+    expect(screen.getByText('Game Setup')).toBeDefined();
+  });
+
+  it('renders mode selection buttons', () => {
+    render(
+      <MemoryRouter>
+        <LobbyScreen />
+      </MemoryRouter>,
+    );
+    expect(screen.getByText('vs AI')).toBeDefined();
+    expect(screen.getByText('Local MP')).toBeDefined();
+  });
+
+  it('shows single player config by default', () => {
+    render(
+      <MemoryRouter>
+        <LobbyScreen />
+      </MemoryRouter>,
+    );
+    expect(screen.getByText('Your Name')).toBeDefined();
+    expect(screen.getByText('AI Opponents')).toBeDefined();
+  });
+
+  it('shows local multiplayer config when Local MP selected', () => {
+    render(
+      <MemoryRouter>
+        <LobbyScreen />
+      </MemoryRouter>,
+    );
+    fireEvent.click(screen.getByText('Local MP'));
+    expect(screen.getByText('Player Names')).toBeDefined();
+  });
+
+  it('renders Start Game button', () => {
+    render(
+      <MemoryRouter>
+        <LobbyScreen />
+      </MemoryRouter>,
+    );
+    expect(screen.getByText('Start Game')).toBeDefined();
+  });
+
+  it('navigates to /game on Start Game click', () => {
+    render(
+      <MemoryRouter>
+        <LobbyScreen />
+      </MemoryRouter>,
+    );
+    fireEvent.click(screen.getByText('Start Game'));
+    expect(mockNavigate).toHaveBeenCalledWith('/game');
+  });
+
+  it('navigates back to / on back button', () => {
+    render(
+      <MemoryRouter>
+        <LobbyScreen />
+      </MemoryRouter>,
+    );
+    fireEvent.click(screen.getByLabelText('Back'));
+    expect(mockNavigate).toHaveBeenCalledWith('/');
+  });
+});

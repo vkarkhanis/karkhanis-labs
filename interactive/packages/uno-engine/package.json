@@ -1,0 +1,28 @@
+{
+  "name": "@ki/uno-engine",
+  "version": "0.0.1",
+  "private": true,
+  "description": "UNO game engine — pure TypeScript, platform-agnostic",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "scripts": {
+    "build": "tsc",
+    "test": "vitest run",
+    "test:coverage": "vitest run --coverage",
+    "test:watch": "vitest",
+    "clean": "rm -rf dist coverage",
+    "lint": "eslint src/",
+    "simulate": "tsx src/simulation.ts"
+  },
+  "dependencies": {
+    "@ki/shared-utils": "workspace:*"
+  },
+  "devDependencies": {
+    "@ki/tsconfig": "workspace:*",
+    "@types/node": "^20.0.0",
+    "@vitest/coverage-v8": "^2.0.0",
+    "tsx": "^4.21.0",
+    "typescript": "^5.5.0",
+    "vitest": "^2.0.0"
+  }
+}

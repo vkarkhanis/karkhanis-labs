@@ -1,0 +1,39 @@
+import { describe, it, expect, vi } from 'vitest';
+import { render, screen, fireEvent } from '@testing-library/react';
+import { CardBack } from '../../components/cards/CardBack';
+
+describe('CardBack', () => {
+  it('renders an SVG with UNO text', () => {
+    const { container } = render(<CardBack />);
+    const texts = container.querySelectorAll('text');
+    const labels = Array.from(texts).map((t) => t.textContent);
+    expect(labels).toContain('UNO');
+  });
+
+  it('fires onClick when clicked', () => {
+    const onClick = vi.fn();
+    render(<CardBack onClick={onClick} />);
+    const svg = screen.getByRole('button');
+    fireEvent.click(svg);
+    expect(onClick).toHaveBeenCalledOnce();
+  });
+
+  it('does not render role=button without onClick', () => {
+    const { container } = render(<CardBack />);
+    const svg = container.querySelector('svg');
+    expect(svg?.getAttribute('role')).toBeNull();
+  });
+
+  it('respects custom width and height', () => {
+    const { container } = render(<CardBack width={120} height={180} />);
+    const svg = container.querySelector('svg');
+    expect(svg?.getAttribute('width')).toBe('120');
+    expect(svg?.getAttribute('height')).toBe('180');
+  });
+
+  it('has decorative corner dots', () => {
+    const { container } = render(<CardBack />);
+    const circles = container.querySelectorAll('circle');
+    expect(circles.length).toBe(4);
+  });
+});

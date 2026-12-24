@@ -1,0 +1,12 @@
+{
+  "name": "@ki/tsconfig",
+  "version": "0.0.1",
+  "private": true,
+  "description": "Shared TypeScript configurations for karkhanis-interactive",
+  "files": [
+    "base.json",
+    "react.json",
+    "react-native.json",
+    "library.json"
+  ]
+}

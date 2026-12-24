@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="color-scheme" content="dark" />
+    <title>Karkhanis Interactive | Knowledgebase</title>
+    <meta name="description" content="Knowledgebase for Karkhanis Interactive: the games, how the code is organised, and how to run, test and add a game." />
+    <link rel="stylesheet" href="/guide/interactive/guide.css" />
+  </head>
+  <body>
+    <div class="wrap">
+      <nav class="crumbs" aria-label="Breadcrumb"><a href="/guide">Guides</a> / Interactive</nav>
+      <div class="top">
+        <div class="brand">
+          <div class="logo">
+            <div class="mark" aria-hidden="true"></div>
+            <div>
+              <h1>Karkhanis Interactive: Knowledgebase</h1>
+              <div class="meta">By KarkhanisLabs: the games we build, and the code they share.</div>
+            </div>
+          </div>
+          <div class="pillbar" aria-label="Key highlights">
+            <span class="pill">Web games</span>
+            <span class="pill">Shared game engines</span>
+            <span class="pill">TypeScript monorepo</span>
+          </div>
+        </div>
+        <div class="meta">Start here for anything about our games. Each game has its own page; this page covers what they have in common.</div>
+      </div>
+
+      <div class="card section">
+        <div class="hd">
+          <h2>Contents</h2>
+          <div class="meta">Jump to the section you need.</div>
+        </div>
+        <div class="bd toc">
+            <a href="#games">Games</a>
+            <a href="#code-map">Where Things Live</a>
+            <a href="#run">Run It Locally</a>
+            <a href="#test">Test It</a>
+            <a href="#add-game">Add a New Game</a>
+            <a href="#hosting">Hosting</a>
+        </div>
+      </div>
+
+      <div class="card section" id="games" style="--secA: var(--accent); --secB: var(--accent2);">
+        <div class="hd"><h2><span class="section-icon" aria-hidden="true"></span>Games</h2></div>
+        <div class="bd">
+          <ul class="list">
+            <li class="item"><strong><a href="/guide/interactive/uno">UNO</a></strong><span>A card game for 2 to 10 players, against computer opponents or on one shared device. The web version runs locally and is not hosted online yet. A mobile version is planned.</span></li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="card section" id="code-map" style="--secA: var(--accent2); --secB: var(--accent3);">
+        <div class="hd"><h2><span class="section-icon" aria-hidden="true"></span>Where Things Live</h2></div>
+        <div class="bd">
+          <div class="section"><p>All game code is in the <a href="https://github.com/vkarkhanis/karkhanis-labs/tree/main/interactive"><code>interactive/</code></a> folder of the karkhanis-labs repository. It is one pnpm workspace, built with Turborepo.</p></div>
+          <div class="tableWrap"><table>
+            <thead><tr><th scope="col">Folder</th><th scope="col">What it holds</th></tr></thead>
+            <tbody>
+              <tr><td><code>apps/uno-web</code></td><td>The UNO web app: React, Vite, Tailwind CSS and Zustand.</td></tr>
+              <tr><td><code>packages/uno-engine</code></td><td>UNO rules, turns, scoring and computer players. Plain TypeScript with no screen code.</td></tr>
+              <tr><td><code>packages/shared-utils</code></td><td>Helpers any game can use: shuffle, seeded random numbers, typed events, deep clone and timers.</td></tr>
+              <tr><td><code>packages/shared-ui</code></td><td>Shared colour, spacing and typography tokens. UNO does not use them yet.</td></tr>
+              <tr><td><code>packages/tsconfig</code>, <code>packages/eslint-config</code></td><td>Shared TypeScript and ESLint settings.</td></tr>
+              <tr><td><code>documents/uno</code></td><td>The UNO feature list, implementation plan and card preview.</td></tr>
+            </tbody>
+          </table></div>
+        </div>
+      </div>
+
+      <div class="card section" id="run" style="--secA: var(--accent3); --secB: var(--accent);">
+        <div class="hd"><h2><span class="section-icon" aria-hidden="true"></span>Run It Locally</h2></div>
+        <div class="bd">
+          <div class="section"><p>You need Node.js 18 or later and pnpm 9. From the repository root:</p></div>
+          <pre><code>cd interactive
+pnpm install
+pnpm build
+pnpm --filter @ki/uno-web dev</code></pre>
+          <div class="section"><p>The game opens at <code>http://localhost:3000</code>. Build first: the web app uses the compiled UNO engine.</p></div>
+        </div>
+      </div>
+
+      <div class="card section" id="test" style="--secA: var(--accent); --secB: var(--accent2);">
+        <div class="hd"><h2><span class="section-icon" aria-hidden="true"></span>Test It</h2></div>
+        <div class="bd">
+          <div class="tableWrap"><table>
+            <thead><tr><th scope="col">Command, from <code>interactive/</code></th><th scope="col">What it checks</th></tr></thead>
+            <tbody>
+              <tr><td><code>pnpm test</code></td><td>Unit and integration tests in every package.</td></tr>
+              <tr><td><code>pnpm test:coverage</code></td><td>The same tests, with coverage.</td></tr>
+              <tr><td><code>pnpm --filter @ki/uno-web test:e2e</code></td><td>The main screens in a real browser, with Playwright. Run <code>pnpm --filter @ki/uno-web exec playwright install chromium</code> once first.</td></tr>
+            </tbody>
+          </table></div>
+          <div class="callout">Known gap: <code>pnpm lint</code> does not work yet. The shared ESLint settings exist, but no package is connected to them.</div>
+        </div>
+      </div>
+
+      <div class="card section" id="add-game" style="--secA: var(--accent2); --secB: var(--accent3);">
+        <div class="hd"><h2><span class="section-icon" aria-hidden="true"></span>Add a New Game</h2></div>
+        <div class="bd">
+          <ul class="list">
+            <li class="item"><strong>1. Put the rules in an engine package</strong><span>Create <code>packages/&lt;game&gt;-engine</code>. Keep it free of screen code so web and mobile can share it.</span></li>
+            <li class="item"><strong>2. Put each app in its own folder</strong><span>Create <code>apps/&lt;game&gt;-web</code> or <code>apps/&lt;game&gt;-mobile</code>. The workspace picks up new folders in <code>apps/</code> and <code>packages/</code> automatically.</span></li>
+            <li class="item"><strong>3. Reuse the shared packages</strong><span>Look in <code>shared-utils</code> and <code>shared-ui</code> before writing a helper. Name new packages <code>@ki/&lt;name&gt;</code>.</span></li>
+            <li class="item"><strong>4. Add its knowledgebase page</strong><span>Create <code>guide/interactive/&lt;game&gt;/index.html</code>, link it under Games on this page, and update it whenever the game changes.</span></li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="card section" id="hosting" style="--secA: var(--accent3); --secB: var(--accent);">
+        <div class="hd"><h2><span class="section-icon" aria-hidden="true"></span>Hosting</h2></div>
+        <div class="bd">
+          <div class="section"><p>The website is served from the root of the same repository. <code>firebase.json</code> leaves out <code>interactive/</code>, so deploying the site does not publish game source code. It also means no game is playable on the website until a hosting step is added for its built files.</p></div>
+        </div>
+      </div>
+
+      <footer>
+        <div class="brandline">
+          <div><strong>KarkhanisLabs Support</strong>: <a class="mailto" href="mailto:support@karkhanislabs.com">support@karkhanislabs.com</a></div>
+          <div><strong>Brand</strong>: KarkhanisLabs</div>
+        </div>
+        <div>Last updated: 2026-12-24</div>
+      </footer>
+    </div>
+  </body>
+</html>

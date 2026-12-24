@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>UNO Card Preview</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      background: #1a472a;
+      background-image: 
+        radial-gradient(ellipse at center, #1a5c32 0%, #1a472a 60%, #0f2e1a 100%);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 40px 20px;
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      color: #fff;
+    }
+    h1 {
+      font-size: 28px;
+      font-weight: 700;
+      margin-bottom: 8px;
+      text-shadow: 0 2px 4px rgba(0,0,0,0.3);
+    }
+    h2 {
+      font-size: 16px;
+      font-weight: 400;
+      opacity: 0.7;
+      margin-bottom: 40px;
+    }
+    .card-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 32px;
+      justify-content: center;
+      max-width: 1200px;
+    }
+    .card-group {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+    }
+    .card-label {
+      font-size: 13px;
+      opacity: 0.6;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+    .card-wrapper {
+      filter: drop-shadow(0 8px 24px rgba(0,0,0,0.4));
+      transition: transform 0.2s ease, filter 0.2s ease;
+      cursor: pointer;
+    }
+    .card-wrapper:hover {
+      transform: translateY(-12px) scale(1.04);
+      filter: drop-shadow(0 16px 32px rgba(0,0,0,0.5));
+    }
+  </style>
+</head>
+<body>
+  <h1>UNO Card Design Preview</h1>
+  <h2>SVG-based realistic card rendering — hover to interact</h2>
+
+  <div class="card-grid">
+
+    <!-- RED 7 -->
+    <div class="card-group">
+      <div class="card-wrapper">
+        <svg width="180" height="270" viewBox="0 0 180 270" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="redGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" style="stop-color:#FF2D2D;stop-opacity:1" />
+              <stop offset="100%" style="stop-color:#C41E1E;stop-opacity:1" />
+            </linearGradient>
+            <filter id="innerShadow">
+              <feGaussianBlur in="SourceAlpha" stdDeviation="2" result="blur"/>
+              <feOffset dx="0" dy="1" result="offsetBlur"/>
+              <feComposite in="SourceGraphic" in2="offsetBlur" operator="over"/>
+            </filter>
+          </defs>
+          <!-- Card outer -->
+          <rect x="0" y="0" width="180" height="270" rx="12" ry="12" fill="url(#redGrad)" />
+          <!-- Card inner white body -->
+          <rect x="10" y="10" width="160" height="250" rx="8" ry="8" fill="#FFFFFF" />
+          <!-- Central colored oval -->
+          <ellipse cx="90" cy="135" rx="55" ry="85" fill="url(#redGrad)" transform="rotate(-20, 90, 135)" />
+          <!-- UNO watermark text (subtle) -->
+          <text x="90" y="195" text-anchor="middle" font-family="Arial Black, Arial, sans-serif" font-size="30" font-weight="900" fill="rgba(255,255,255,0.12)" transform="rotate(-20, 90, 175)" letter-spacing="2">UNO</text>
+          <!-- Central number -->
+          <text x="90" y="155" text-anchor="middle" font-family="Arial Black, Arial, sans-serif" font-size="88" font-weight="900" fill="#FFFFFF" stroke="#1a1a1a" stroke-width="1.5" paint-order="stroke">7</text>
+          <!-- Top-left index -->
+          <text x="22" y="42" font-family="Arial Black, Arial, sans-serif" font-size="24" font-weight="900" fill="url(#redGrad)">7</text>
+          <!-- Bottom-right index (rotated 180) -->
+          <text x="158" y="248" text-anchor="end" font-family="Arial Black, Arial, sans-serif" font-size="24" font-weight="900" fill="url(#redGrad)" transform="rotate(180, 158, 238)">7</text>
+        </svg>
+      </div>
+      <span class="card-label">Red 7</span>
+    </div>
+
+    <!-- BLUE 3 -->
+    <div class="card-group">
+      <div class="card-wrapper">
+        <svg width="180" height="270" viewBox="0 0 180 270" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="blueGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" style="stop-color:#1E90FF;stop-opacity:1" />
+              <stop offset="100%" style="stop-color:#0956BF;stop-opacity:1" />
+            </linearGradient>
+          </defs>
+          <rect x="0" y="0" width="180" height="270" rx="12" ry="12" fill="url(#blueGrad)" />
+          <rect x="10" y="10" width="160" height="250" rx="8" ry="8" fill="#FFFFFF" />
+          <ellipse cx="90" cy="135" rx="55" ry="85" fill="url(#blueGrad)" transform="rotate(-20, 90, 135)" />
+          <text x="90" y="195" text-anchor="middle" font-family="Arial Black, Arial, sans-serif" font-size="30" font-weight="900" fill="rgba(255,255,255,0.12)" transform="rotate(-20, 90, 175)" letter-spacing="2">UNO</text>
+          <text x="90" y="155" text-anchor="middle" font-family="Arial Black, Arial, sans-serif" font-size="88" font-weight="900" fill="#FFFFFF" stroke="#1a1a1a" stroke-width="1.5" paint-order="stroke">3</text>
+          <text x="22" y="42" font-family="Arial Black, Arial, sans-serif" font-size="24" font-weight="900" fill="url(#blueGrad)">3</text>
+          <text x="158" y="248" text-anchor="end" font-family="Arial Black, Arial, sans-serif" font-size="24" font-weight="900" fill="url(#blueGrad)" transform="rotate(180, 158, 238)">3</text>
+        </svg>
+      </div>
+      <span class="card-label">Blue 3</span>
+    </div>
+
+    <!-- GREEN 0 -->
+    <div class="card-group">
+      <div class="card-wrapper">
+        <svg width="180" height="270" viewBox="0 0 180 270" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="greenGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" style="stop-color:#44B514;stop-opacity:1" />
+              <stop offset="100%" style="stop-color:#379711;stop-opacity:1" />
+            </linearGradient>
+          </defs>
+          <rect x="0" y="0" width="180" height="270" rx="12" ry="12" fill="url(#greenGrad)" />
+          <rect x="10" y="10" width="160" height="250" rx="8" ry="8" fill="#FFFFFF" />
+          <ellipse cx="90" cy="135" rx="55" ry="85" fill="url(#greenGrad)" transform="rotate(-20, 90, 135)" />
+          <text x="90" y="195" text-anchor="middle" font-family="Arial Black, Arial, sans-serif" font-size="30" font-weight="900" fill="rgba(255,255,255,0.12)" transform="rotate(-20, 90, 175)" letter-spacing="2">UNO</text>
+          <text x="90" y="155" text-anchor="middle" font-family="Arial Black, Arial, sans-serif" font-size="88" font-weight="900" fill="#FFFFFF" stroke="#1a1a1a" stroke-width="1.5" paint-order="stroke">0</text>
+          <text x="22" y="42" font-family="Arial Black, Arial, sans-serif" font-size="24" font-weight="900" fill="url(#greenGrad)">0</text>
+          <text x="158" y="248" text-anchor="end" font-family="Arial Black, Arial, sans-serif" font-size="24" font-weight="900" fill="url(#greenGrad)" transform="rotate(180, 158, 238)">0</text>
+        </svg>
+      </div>
+      <span class="card-label">Green 0</span>
+    </div>
+
+    <!-- YELLOW 9 -->
+    <div class="card-group">
+      <div class="card-wrapper">
+        <svg width="180" height="270" viewBox="0 0 180 270" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="yellowGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" style="stop-color:#FFE033;stop-opacity:1" />
+              <stop offset="100%" style="stop-color:#FFD700;stop-opacity:1" />
+            </linearGradient>
+          </defs>
+          <rect x="0" y="0" width="180" height="270" rx="12" ry="12" fill="url(#yellowGrad)" />
+          <rect x="10" y="10" width="160" height="250" rx="8" ry="8" fill="#FFFFFF" />
+          <ellipse cx="90" cy="135" rx="55" ry="85" fill="url(#yellowGrad)" transform="rotate(-20, 90, 135)" />
+          <text x="90" y="195" text-anchor="middle" font-family="Arial Black, Arial, sans-serif" font-size="30" font-weight="900" fill="rgba(255,255,255,0.12)" transform="rotate(-20, 90, 175)" letter-spacing="2">UNO</text>
+          <text x="90" y="155" text-anchor="middle" font-family="Arial Black, Arial, sans-serif" font-size="88" font-weight="900" fill="#FFFFFF" stroke="#1a1a1a" stroke-width="1.5" paint-order="stroke">9</text>
+          <text x="22" y="42" font-family="Arial Black, Arial, sans-serif" font-size="24" font-weight="900" fill="#8B7300">9</text>
+          <text x="158" y="248" text-anchor="end" font-family="Arial Black, Arial, sans-serif" font-size="24" font-weight="900" fill="#8B7300" transform="rotate(180, 158, 238)">9</text>
+        </svg>
+      </div>
+      <span class="card-label">Yellow 9</span>
+    </div>
+
+    <!-- SKIP (Red) -->
+    <div class="card-group">
+      <div class="card-wrapper">
+        <svg width="180" height="270" viewBox="0 0 180 270" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="redGrad2" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" style="stop-color:#FF2D2D;stop-opacity:1" />
+              <stop offset="100%" style="stop-color:#C41E1E;stop-opacity:1" />
+            </linearGradient>
+          </defs>
+          <rect x="0" y="0" width="180" height="270" rx="12" ry="12" fill="url(#redGrad2)" />
+          <rect x="10" y="10" width="160" height="250" rx="8" ry="8" fill="#FFFFFF" />
+          <ellipse cx="90" cy="135" rx="55" ry="85" fill="url(#redGrad2)" transform="rotate(-20, 90, 135)" />
+          <text x="90" y="195" text-anchor="middle" font-family="Arial Black, Arial, sans-serif" font-size="30" font-weight="900" fill="rgba(255,255,255,0.12)" transform="rotate(-20, 90, 175)" letter-spacing="2">UNO</text>
+          <!-- Skip symbol: circle with diagonal line -->
+          <circle cx="90" cy="130" r="32" fill="none" stroke="#FFFFFF" stroke-width="6" />
+          <line x1="67" y1="153" x2="113" y2="107" stroke="#FFFFFF" stroke-width="6" stroke-linecap="round" />
+          <!-- Top-left index -->
+          <g transform="translate(18, 24)">
+            <circle cx="10" cy="10" r="8" fill="none" stroke="url(#redGrad2)" stroke-width="2.5" />
+            <line x1="4" y1="16" x2="16" y2="4" stroke="url(#redGrad2)" stroke-width="2.5" stroke-linecap="round" />
+          </g>
+          <!-- Bottom-right index -->
+          <g transform="translate(148, 226) rotate(180, 10, 10)">
+            <circle cx="10" cy="10" r="8" fill="none" stroke="url(#redGrad2)" stroke-width="2.5" />
+            <line x1="4" y1="16" x2="16" y2="4" stroke="url(#redGrad2)" stroke-width="2.5" stroke-linecap="round" />
+          </g>
+        </svg>
+      </div>
+      <span class="card-label">Red Skip</span>
+    </div>
+
+    <!-- REVERSE (Blue) -->
+    <div class="card-group">
+      <div class="card-wrapper">
+        <svg width="180" height="270" viewBox="0 0 180 270" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="blueGrad2" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" style="stop-color:#1E90FF;stop-opacity:1" />
+              <stop offset="100%" style="stop-color:#0956BF;stop-opacity:1" />
+            </linearGradient>
+          </defs>
+          <rect x="0" y="0" width="180" height="270" rx="12" ry="12" fill="url(#blueGrad2)" />
+          <rect x="10" y="10" width="160" height="250" rx="8" ry="8" fill="#FFFFFF" />
+          <ellipse cx="90" cy="135" rx="55" ry="85" fill="url(#blueGrad2)" transform="rotate(-20, 90, 135)" />
+          <text x="90" y="195" text-anchor="middle" font-family="Arial Black, Arial, sans-serif" font-size="30" font-weight="900" fill="rgba(255,255,255,0.12)" transform="rotate(-20, 90, 175)" letter-spacing="2">UNO</text>
+          <!-- Reverse symbol: two curved arrows -->
+          <g transform="translate(90, 128)">
+            <!-- Arrow 1: top-right pointing right -->
+            <path d="M -18,-16 C -18,-16 18,-16 18,-16 L 12,-24 M 18,-16 L 12,-8" fill="none" stroke="#FFFFFF" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+            <!-- Arrow 2: bottom-left pointing left -->
+            <path d="M 18,12 C 18,12 -18,12 -18,12 L -12,4 M -18,12 L -12,20" fill="none" stroke="#FFFFFF" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+          </g>
+          <!-- Top-left mini reverse -->
+          <g transform="translate(20, 28) scale(0.5)">
+            <path d="M -14,-12 C -14,-12 14,-12 14,-12 L 8,-20 M 14,-12 L 8,-4" fill="none" stroke="url(#blueGrad2)" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M 14,8 C 14,8 -14,8 -14,8 L -8,0 M -14,8 L -8,16" fill="none" stroke="url(#blueGrad2)" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+          </g>
+          <!-- Bottom-right mini reverse -->
+          <g transform="translate(158, 240) scale(0.5) rotate(180)">
+            <path d="M -14,-12 C -14,-12 14,-12 14,-12 L 8,-20 M 14,-12 L 8,-4" fill="none" stroke="url(#blueGrad2)" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M 14,8 C 14,8 -14,8 -14,8 L -8,0 M -14,8 L -8,16" fill="none" stroke="url(#blueGrad2)" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+          </g>
+        </svg>
+      </div>
+      <span class="card-label">Blue Reverse</span>
+    </div>
+
+    <!-- DRAW TWO (Green) -->
+    <div class="card-group">
+      <div class="card-wrapper">
+        <svg width="180" height="270" viewBox="0 0 180 270" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="greenGrad2" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" style="stop-color:#44B514;stop-opacity:1" />
+              <stop offset="100%" style="stop-color:#379711;stop-opacity:1" />
+            </linearGradient>
+          </defs>
+          <rect x="0" y="0" width="180" height="270" rx="12" ry="12" fill="url(#greenGrad2)" />
+          <rect x="10" y="10" width="160" height="250" rx="8" ry="8" fill="#FFFFFF" />
+          <ellipse cx="90" cy="135" rx="55" ry="85" fill="url(#greenGrad2)" transform="rotate(-20, 90, 135)" />
+          <text x="90" y="195" text-anchor="middle" font-family="Arial Black, Arial, sans-serif" font-size="30" font-weight="900" fill="rgba(255,255,255,0.12)" transform="rotate(-20, 90, 175)" letter-spacing="2">UNO</text>
+          <!-- Draw Two: two stacked mini cards + "+2" -->
+          <g transform="translate(90, 120)">
+            <!-- Back card -->
+            <rect x="-20" y="-24" width="28" height="40" rx="4" ry="4" fill="none" stroke="rgba(255,255,255,0.6)" stroke-width="2.5" transform="rotate(-8)"/>
+            <!-- Front card -->
+            <rect x="-10" y="-20" width="28" height="40" rx="4" ry="4" fill="none" stroke="#FFFFFF" stroke-width="3" transform="rotate(8)"/>
+          </g>
+          <text x="90" y="170" text-anchor="middle" font-family="Arial Black, Arial, sans-serif" font-size="28" font-weight="900" fill="#FFFFFF" stroke="#1a1a1a" stroke-width="0.5" paint-order="stroke">+2</text>
+          <!-- Top-left index -->
+          <text x="22" y="42" font-family="Arial Black, Arial, sans-serif" font-size="20" font-weight="900" fill="url(#greenGrad2)">+2</text>
+          <!-- Bottom-right index -->
+          <text x="160" y="248" text-anchor="end" font-family="Arial Black, Arial, sans-serif" font-size="20" font-weight="900" fill="url(#greenGrad2)" transform="rotate(180, 152, 238)">+2</text>
+        </svg>
+      </div>
+      <span class="card-label">Green Draw Two</span>
+    </div>
+
+    <!-- WILD -->
+    <div class="card-group">
+      <div class="card-wrapper">
+        <svg width="180" height="270" viewBox="0 0 180 270" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="darkGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" style="stop-color:#2D2D2D;stop-opacity:1" />
+              <stop offset="100%" style="stop-color:#1A1A1A;stop-opacity:1" />
+            </linearGradient>
+          </defs>
+          <rect x="0" y="0" width="180" height="270" rx="12" ry="12" fill="url(#darkGrad)" />
+          <rect x="10" y="10" width="160" height="250" rx="8" ry="8" fill="#FFFFFF" />
+          <ellipse cx="90" cy="135" rx="55" ry="85" fill="url(#darkGrad)" transform="rotate(-20, 90, 135)" />
+          <!-- Quartered color diamond -->
+          <g transform="translate(90, 128)">
+            <!-- Top quarter (Red) -->
+            <path d="M 0,-30 L 26,0 L 0,0 Z" fill="#ED1C24"/>
+            <!-- Right quarter (Blue) - actually bottom-right -->
+            <path d="M 0,0 L 26,0 L 0,30 Z" fill="#0956BF"/>
+            <!-- Bottom quarter (Green) -->
+            <path d="M 0,0 L -26,0 L 0,30 Z" fill="#379711"/>
+            <!-- Left quarter (Yellow) -->
+            <path d="M 0,-30 L -26,0 L 0,0 Z" fill="#FFD700"/>
+            <!-- Thin divider lines -->
+            <line x1="-26" y1="0" x2="26" y2="0" stroke="rgba(255,255,255,0.4)" stroke-width="1"/>
+            <line x1="0" y1="-30" x2="0" y2="30" stroke="rgba(255,255,255,0.4)" stroke-width="1"/>
+          </g>
+          <!-- UNO watermark -->
+          <text x="90" y="195" text-anchor="middle" font-family="Arial Black, Arial, sans-serif" font-size="30" font-weight="900" fill="rgba(255,255,255,0.08)" transform="rotate(-20, 90, 175)" letter-spacing="2">UNO</text>
+          <!-- Top-left mini diamond -->
+          <g transform="translate(24, 30) scale(0.35)">
+            <path d="M 0,-30 L 26,0 L 0,0 Z" fill="#ED1C24"/>
+            <path d="M 0,0 L 26,0 L 0,30 Z" fill="#0956BF"/>
+            <path d="M 0,0 L -26,0 L 0,30 Z" fill="#379711"/>
+            <path d="M 0,-30 L -26,0 L 0,0 Z" fill="#FFD700"/>
+          </g>
+          <!-- Bottom-right mini diamond -->
+          <g transform="translate(156, 240) scale(0.35) rotate(180)">
+            <path d="M 0,-30 L 26,0 L 0,0 Z" fill="#ED1C24"/>
+            <path d="M 0,0 L 26,0 L 0,30 Z" fill="#0956BF"/>
+            <path d="M 0,0 L -26,0 L 0,30 Z" fill="#379711"/>
+            <path d="M 0,-30 L -26,0 L 0,0 Z" fill="#FFD700"/>
+          </g>
+        </svg>
+      </div>
+      <span class="card-label">Wild</span>
+    </div>
+
+    <!-- WILD DRAW FOUR -->
+    <div class="card-group">
+      <div class="card-wrapper">
+        <svg width="180" height="270" viewBox="0 0 180 270" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="darkGrad2" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" style="stop-color:#2D2D2D;stop-opacity:1" />
+              <stop offset="100%" style="stop-color:#1A1A1A;stop-opacity:1" />
+            </linearGradient>
+          </defs>
+          <rect x="0" y="0" width="180" height="270" rx="12" ry="12" fill="url(#darkGrad2)" />
+          <rect x="10" y="10" width="160" height="250" rx="8" ry="8" fill="#FFFFFF" />
+          <ellipse cx="90" cy="135" rx="55" ry="85" fill="url(#darkGrad2)" transform="rotate(-20, 90, 135)" />
+          <!-- Four stacked mini cards in different colors -->
+          <g transform="translate(90, 110)">
+            <!-- Yellow card (back) -->
+            <rect x="-18" y="-14" width="22" height="32" rx="3" fill="#FFD700" transform="rotate(-15)" stroke="#fff" stroke-width="1"/>
+            <!-- Green card -->
+            <rect x="-12" y="-12" width="22" height="32" rx="3" fill="#379711" transform="rotate(-5)" stroke="#fff" stroke-width="1"/>
+            <!-- Blue card -->
+            <rect x="-6" y="-10" width="22" height="32" rx="3" fill="#0956BF" transform="rotate(5)" stroke="#fff" stroke-width="1"/>
+            <!-- Red card (front) -->
+            <rect x="0" y="-8" width="22" height="32" rx="3" fill="#ED1C24" transform="rotate(15)" stroke="#fff" stroke-width="1"/>
+          </g>
+          <!-- +4 text -->
+          <text x="90" y="172" text-anchor="middle" font-family="Arial Black, Arial, sans-serif" font-size="30" font-weight="900" fill="#FFFFFF" stroke="#1a1a1a" stroke-width="1" paint-order="stroke">+4</text>
+          <!-- UNO watermark -->
+          <text x="90" y="200" text-anchor="middle" font-family="Arial Black, Arial, sans-serif" font-size="24" font-weight="900" fill="rgba(255,255,255,0.08)" transform="rotate(-20, 90, 180)" letter-spacing="2">UNO</text>
+          <!-- Top-left index -->
+          <text x="22" y="42" font-family="Arial Black, Arial, sans-serif" font-size="18" font-weight="900" fill="#888">+4</text>
+          <!-- Bottom-right index -->
+          <text x="160" y="248" text-anchor="end" font-family="Arial Black, Arial, sans-serif" font-size="18" font-weight="900" fill="#888" transform="rotate(180, 152, 238)">+4</text>
+        </svg>
+      </div>
+      <span class="card-label">Wild Draw Four</span>
+    </div>
+
+    <!-- CARD BACK -->
+    <div class="card-group">
+      <div class="card-wrapper">
+        <svg width="180" height="270" viewBox="0 0 180 270" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="backGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" style="stop-color:#1A1A2E;stop-opacity:1" />
+              <stop offset="100%" style="stop-color:#0F0F1E;stop-opacity:1" />
+            </linearGradient>
+            <pattern id="crosshatch" patternUnits="userSpaceOnUse" width="12" height="12" patternTransform="rotate(45)">
+              <line x1="0" y1="0" x2="0" y2="12" stroke="rgba(255,255,255,0.04)" stroke-width="1"/>
+            </pattern>
+          </defs>
+          <!-- Dark outer -->
+          <rect x="0" y="0" width="180" height="270" rx="12" ry="12" fill="url(#backGrad)" />
+          <!-- Decorative border -->
+          <rect x="6" y="6" width="168" height="258" rx="10" ry="10" fill="none" stroke="rgba(255,255,255,0.1)" stroke-width="1.5"/>
+          <!-- Crosshatch pattern -->
+          <rect x="6" y="6" width="168" height="258" rx="10" ry="10" fill="url(#crosshatch)" />
+          <!-- Central red oval -->
+          <ellipse cx="90" cy="135" rx="52" ry="42" fill="#ED1C24" />
+          <ellipse cx="90" cy="135" rx="48" ry="38" fill="none" stroke="#FFD700" stroke-width="2"/>
+          <!-- UNO text -->
+          <text x="90" y="148" text-anchor="middle" font-family="Arial Black, Arial, sans-serif" font-size="36" font-weight="900" fill="#FFFFFF" letter-spacing="3" transform="rotate(-8, 90, 140)">UNO</text>
+          <!-- Decorative dots in corners -->
+          <circle cx="24" cy="24" r="4" fill="rgba(237,28,36,0.3)"/>
+          <circle cx="156" cy="24" r="4" fill="rgba(237,28,36,0.3)"/>
+          <circle cx="24" cy="246" r="4" fill="rgba(237,28,36,0.3)"/>
+          <circle cx="156" cy="246" r="4" fill="rgba(237,28,36,0.3)"/>
+        </svg>
+      </div>
+      <span class="card-label">Card Back</span>
+    </div>
+
+  </div>
+</body>
+</html>

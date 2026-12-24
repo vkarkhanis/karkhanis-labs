@@ -573,6 +573,12 @@ describe('GameEngine — startNewRound', () => {
     expect(startNewRound(state)).toBeNull();
   });
 
+  it('returns null while a round is being played', () => {
+    const state = createGame(makeConfig({ seed: 100 }));
+    expect(state.phase).toBe(GamePhase.Playing);
+    expect(startNewRound(state)).toBeNull();
+  });
+
   it('returns null when phase is Setup', () => {
     let state = createGame(makeConfig({ seed: 100 }));
     state = { ...state, phase: GamePhase.Setup };

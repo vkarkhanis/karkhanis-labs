@@ -25,6 +25,8 @@ interface GameStore {
   colorPickerOpen: boolean;
   /** Card index waiting for color selection */
   pendingWildCardIndex: number | null;
+  /** Whether the current player has drawn a playable card and may play or pass */
+  hasDrawn: boolean;
   /** Message to show temporarily */
   message: string | null;
   /** Game mode for turn enforcement */
@@ -44,6 +46,7 @@ interface GameStore {
   startGame: (config: GameConfig) => void;
   playCardAction: (cardIndex: number, chosenColor?: CardColor) => void;
   drawCard: () => void;
+  passAction: () => void;
   callHuedownAction: () => void;
   pressHuedownButton: () => void;
   challengeHuedownAction: (targetIndex: number) => void;
@@ -63,6 +66,7 @@ export const useGameStore = create<GameStore>((set, get) => ({
   aiThinking: false,
   colorPickerOpen: false,
   pendingWildCardIndex: null,
+  hasDrawn: false,
   message: null,
   gameMode: null,
   lastAiAction: null,
@@ -73,7 +77,7 @@ export const useGameStore = create<GameStore>((set, get) => ({
 
   startGame: (config: GameConfig) => {
     const state = createGame(config);
-    set({ gameState: state, aiThinking: false, message: null, gameMode: config.mode as 'SINGLE_PLAYER' | 'LOCAL_MULTIPLAYER', lastAiAction: null });
+    set({ gameState: state, aiThinking: false, hasDrawn: false, message: null, gameMode: config.mode as 'SINGLE_PLAYER' | 'LOCAL_MULTIPLAYER', lastAiAction: null });
     // Check if AI goes first
     scheduleAITurn(state, set, get);
   },
@@ -89,7 +93,7 @@ export const useGameStore = create<GameStore>((set, get) => ({
       return;
     }
 
-    set({ gameState: newState, colorPickerOpen: false, pendingWildCardIndex: null });
+    set({ gameState: newState, colorPickerOpen: false, pendingWildCardIndex: null, hasDrawn: false });
 
     // Check if human just dropped to 1 card and didn't call Huedown yet → start timer
     if (newState.huedownPenaltyTarget !== null) {
@@ -104,17 +108,13 @@ export const useGameStore = create<GameStore>((set, get) => ({
   },
 
   drawCard: () => {
-    const { gameState } = get();
-    if (!gameState) return;
+    const { gameState, hasDrawn } = get();
+    if (!gameState || hasDrawn) return;
 
     const result = drawCardAction(gameState);
     if (!result) {
       // No cards to draw, pass
-      const passed = passTurn(gameState);
-      if (passed) {
-        set({ gameState: passed });
-        scheduleAITurn(passed, set, get);
-      }
+      endTurn(gameState, set, get);
       return;
     }
 
@@ -124,14 +124,19 @@ export const useGameStore = create<GameStore>((set, get) => ({
     const playable = getCurrentPlayerPlayableCards(result.state);
     const drawnIsPlayable = playable.some((c) => c.id === result.drawnCard.id);
 
-    if (!drawnIsPlayable) {
-      const passed = passTurn(result.state);
-      if (passed) {
-        set({ gameState: passed });
-        scheduleAITurn(passed, set, get);
-      }
+    if (drawnIsPlayable) {
+      // The player can now play a card or pass
+      set({ hasDrawn: true });
+    } else {
+      endTurn(result.state, set, get);
     }
-    // If drawn card is playable, human can click it to play
+  },
+
+  passAction: () => {
+    const { gameState, hasDrawn } = get();
+    if (!gameState || !hasDrawn) return;
+
+    endTurn(gameState, set, get);
   },
 
   callHuedownAction: () => {
@@ -196,7 +201,7 @@ export const useGameStore = create<GameStore>((set, get) => ({
 
     const newRound = startNewRound(gameState);
     if (newRound) {
-      set({ gameState: newRound });
+      set({ gameState: newRound, hasDrawn: false });
       scheduleAITurn(newRound, set, get);
     }
   },
@@ -219,6 +224,7 @@ export const useGameStore = create<GameStore>((set, get) => ({
       aiThinking: false,
       colorPickerOpen: false,
       pendingWildCardIndex: null,
+      hasDrawn: false,
       message: null,
       gameMode: null,
       lastAiAction: null,
@@ -229,6 +235,19 @@ export const useGameStore = create<GameStore>((set, get) => ({
     });
   },
 }));
+
+/** Ends the current player's turn without playing a card. */
+function endTurn(
+  state: GameState,
+  set: (partial: Partial<GameStore>) => void,
+  get: () => GameStore,
+): void {
+  const passed = passTurn(state);
+  if (!passed) return;
+
+  set({ gameState: passed, hasDrawn: false, colorPickerOpen: false, pendingWildCardIndex: null });
+  scheduleAITurn(passed, set, get);
+}
 
 /** Starts a 4-second Huedown timer for a human player who just dropped to 1 card. */
 function startHuedownTimer(

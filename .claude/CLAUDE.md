@@ -1,6 +1,6 @@
 # karkhanis-labs
 
-- `stage` is the integration branch. Branch from it and open pull requests against it. Only releases and hotfixes go to `main`.
+- `stage` is the integration branch. Branch from it and open pull requests against it. Work on a large feature goes to its `feature/<slug>` base branch instead. Only releases and hotfixes go to `main`.
 - Jira project: `KI`.
 - The knowledgebase is in `guide/`. Game code is in `interactive/`.
 - This repository is public, and Firebase serves its root as the website. Do not add files that should not be public.

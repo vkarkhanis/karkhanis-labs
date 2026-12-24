@@ -6,14 +6,14 @@ name: Checks
 
 on:
   pull_request:
-    branches: [stage, main]
+    branches: [stage, main, 'feature/**']
   push:
-    branches: [stage, main]
+    branches: [stage, main, 'feature/**']
 
 permissions:
   contents: read
 
-# A new push to a pull request cancels its older run. Runs on stage and main always finish.
+# A new push to a pull request cancels its older run. Runs on pushes always finish.
 concurrency:
   group: checks-${{ github.event.pull_request.number || github.run_id }}
   cancel-in-progress: true

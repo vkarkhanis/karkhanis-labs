@@ -22,8 +22,15 @@ export function ScoreScreen() {
   // Calculate round scores for display
   const scoreResult = gameState.phase === 'ROUND_END' ? calculateRoundScore(gameState) : null;
 
+  // The round is scored when Next Round is clicked, so until then add its points for display only
   const sortedScores = gameState.players
-    .map((p) => ({ name: p.name, score: gameState.scores[p.id] ?? 0, id: p.id, isAI: p.isAI }))
+    .map((p, i) => ({
+      name: p.name,
+      score:
+        (gameState.scores[p.id] ?? 0) + (i === scoreResult?.winnerIndex ? scoreResult.roundPoints : 0),
+      id: p.id,
+      isAI: p.isAI,
+    }))
     .sort((a, b) => b.score - a.score);
 
   const handleNextRound = () => {

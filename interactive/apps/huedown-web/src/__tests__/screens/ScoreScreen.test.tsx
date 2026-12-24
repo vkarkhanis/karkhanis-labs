@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { render, screen, fireEvent } from '@testing-library/react';
+import { act, render, screen, fireEvent } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import type { Card, GameConfig, GameState } from '@ki/huedown-engine';
 import { ScoreScreen } from '../../screens/ScoreScreen';
@@ -65,5 +65,25 @@ describe('ScoreScreen', () => {
     expect(game.phase).toBe('GAME_OVER');
     expect(game.gameWinner).toBe(0);
     expect(game.roundNumber).toBe(1);
+  });
+
+  it('adds the points just won to the scoreboard without scoring the round yet', () => {
+    finishRound(500);
+    const game = useGameStore.getState().gameState!;
+    const [asha, ben] = game.players;
+    act(() =>
+      useGameStore.setState({ gameState: { ...game, scores: { [asha!.id]: 3, [ben!.id]: 5 } } }),
+    );
+
+    const scoreboard = screen.getByText('Scoreboard').parentElement!;
+    expect(scoreboard.textContent).toBe('Scoreboard#1Asha12#2Ben5');
+    expect(useGameStore.getState().gameState!.scores[asha!.id]).toBe(3);
+  });
+
+  it('does not add the points again once the game is over', () => {
+    fireEvent.click(finishRound(9));
+
+    const scoreboard = screen.getByText('Scoreboard').parentElement!;
+    expect(scoreboard.textContent).toBe('Scoreboard#1Asha9#2Ben0');
   });
 });

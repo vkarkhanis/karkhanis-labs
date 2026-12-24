@@ -40,7 +40,7 @@ pnpm test:coverage --filter @ki/huedown-engine
 
 ### Coverage Targets
 
-All modules target **≥ 80% branch coverage**. Current coverage:
+All modules target **≥85% branch coverage**. Current coverage:
 
 | Module | Statements | Branches | Functions | Lines |
 |--------|-----------|----------|-----------|-------|

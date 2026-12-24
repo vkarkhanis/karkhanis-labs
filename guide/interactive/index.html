@@ -39,6 +39,7 @@
             <a href="#code-map">Where Things Live</a>
             <a href="#run">Run It Locally</a>
             <a href="#test">Test It</a>
+            <a href="#release">How Changes Ship</a>
             <a href="#add-game">Add a New Game</a>
             <a href="#hosting">Hosting</a>
         </div>
@@ -95,6 +96,18 @@ pnpm --filter @ki/huedown-web dev</code></pre>
             </tbody>
           </table></div>
           <div class="callout">Known gap: <code>pnpm lint</code> does not work yet. The shared ESLint settings exist, but no package is connected to them.</div>
+        </div>
+      </div>
+
+      <div class="card section" id="release" style="--secA: var(--accent2); --secB: var(--accent3);">
+        <div class="hd"><h2><span class="section-icon" aria-hidden="true"></span>How Changes Ship</h2></div>
+        <div class="bd">
+          <ul class="list">
+            <li class="item"><strong>Normal changes</strong><span>Branch from <code>stage</code>, open a pull request against <code>stage</code>, test it there by hand, tag it, then merge <code>stage</code> into <code>main</code>.</span></li>
+            <li class="item"><strong>Hotfixes</strong><span>Branch from <code>main</code> or the latest tag, open a pull request against <code>main</code>, tag it, merge it, then merge <code>main</code> back into <code>stage</code>.</span></li>
+            <li class="item"><strong>Tests</strong><span>Unit coverage of at least 85% in every package, and the full Playwright and Maestro suites before a release.</span></li>
+          </ul>
+          <div class="section"><p>The full steps, release checks and current gaps are in <a href="https://github.com/vkarkhanis/karkhanis-labs/blob/stage/.github/CONTRIBUTING.md">CONTRIBUTING.md</a>.</p></div>
         </div>
       </div>
 

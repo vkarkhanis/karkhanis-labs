@@ -589,4 +589,36 @@ describe('GameEngine — startNewRound', () => {
       expect(newRound!.roundNumber).toBe(4);
     }
   });
+
+  it('rotates the starter each round and applies the first card to them', () => {
+    const playerCount = 3;
+    const seen = new Set<CardType>();
+
+    for (let seed = 1; seed <= 150; seed++) {
+      for (let previousRound = 1; previousRound <= 3; previousRound++) {
+        const game = createGame(makeMultiplayerConfig(playerCount, seed));
+        const round = startNewRound({
+          ...game,
+          phase: GamePhase.RoundEnd,
+          roundNumber: previousRound,
+        })!;
+        const starter = previousRound % playerCount;
+        const next = (starter + 1) % playerCount;
+        const previous = (starter + playerCount - 1) % playerCount;
+        const { type } = getTopDiscard(round)!;
+        seen.add(type);
+
+        const expectedPlayer =
+          type === CardType.Number ? starter : type === CardType.Reverse ? previous : next;
+        expect(round.currentPlayerIndex).toBe(expectedPlayer);
+        expect(round.players.map((p) => p.hand.length)).toEqual(
+          round.players.map((_, i) => (type === CardType.DrawTwo && i === starter ? 9 : 7)),
+        );
+      }
+    }
+
+    expect(seen).toEqual(
+      new Set([CardType.Number, CardType.Skip, CardType.Reverse, CardType.DrawTwo]),
+    );
+  });
 });

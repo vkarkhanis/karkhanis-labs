@@ -48,7 +48,7 @@
         <div class="hd"><h2><span class="section-icon" aria-hidden="true"></span>Games</h2></div>
         <div class="bd">
           <ul class="list">
-            <li class="item"><strong><a href="/guide/interactive/uno">UNO</a></strong><span>A card game for 2 to 10 players, against computer opponents or on one shared device. The web version runs locally and is not hosted online yet. A mobile version is planned.</span></li>
+            <li class="item"><strong><a href="/guide/interactive/huedown">Huedown</a></strong><span>A colour-matching card game for 2 to 10 players, against computer opponents or on one shared device. The web version runs locally and is not hosted online yet. A mobile version is planned.</span></li>
           </ul>
         </div>
       </div>
@@ -60,12 +60,12 @@
           <div class="tableWrap"><table>
             <thead><tr><th scope="col">Folder</th><th scope="col">What it holds</th></tr></thead>
             <tbody>
-              <tr><td><code>apps/uno-web</code></td><td>The UNO web app: React, Vite, Tailwind CSS and Zustand.</td></tr>
-              <tr><td><code>packages/uno-engine</code></td><td>UNO rules, turns, scoring and computer players. Plain TypeScript with no screen code.</td></tr>
+              <tr><td><code>apps/huedown-web</code></td><td>The Huedown web app: React, Vite, Tailwind CSS and Zustand.</td></tr>
+              <tr><td><code>packages/huedown-engine</code></td><td>Huedown rules, turns, scoring and computer players. Plain TypeScript with no screen code.</td></tr>
               <tr><td><code>packages/shared-utils</code></td><td>Helpers any game can use: shuffle, seeded random numbers, typed events, deep clone and timers.</td></tr>
-              <tr><td><code>packages/shared-ui</code></td><td>Shared colour, spacing and typography tokens. UNO does not use them yet.</td></tr>
+              <tr><td><code>packages/shared-ui</code></td><td>Shared colour, spacing and typography tokens. Huedown has its own palette and does not use them yet.</td></tr>
               <tr><td><code>packages/tsconfig</code>, <code>packages/eslint-config</code></td><td>Shared TypeScript and ESLint settings.</td></tr>
-              <tr><td><code>documents/uno</code></td><td>The UNO feature list, implementation plan and card preview.</td></tr>
+              <tr><td><code>documents/huedown</code></td><td>The Huedown feature list, implementation plan and card preview.</td></tr>
             </tbody>
           </table></div>
         </div>
@@ -78,8 +78,8 @@
           <pre><code>cd interactive
 pnpm install
 pnpm build
-pnpm --filter @ki/uno-web dev</code></pre>
-          <div class="section"><p>The game opens at <code>http://localhost:3000</code>. Build first: the web app uses the compiled UNO engine.</p></div>
+pnpm --filter @ki/huedown-web dev</code></pre>
+          <div class="section"><p>The game opens at <code>http://localhost:3000</code>. Build first: the web app uses the compiled Huedown engine.</p></div>
         </div>
       </div>
 
@@ -91,7 +91,7 @@ pnpm --filter @ki/uno-web dev</code></pre>
             <tbody>
               <tr><td><code>pnpm test</code></td><td>Unit and integration tests in every package.</td></tr>
               <tr><td><code>pnpm test:coverage</code></td><td>The same tests, with coverage.</td></tr>
-              <tr><td><code>pnpm --filter @ki/uno-web test:e2e</code></td><td>The main screens in a real browser, with Playwright. Run <code>pnpm --filter @ki/uno-web exec playwright install chromium</code> once first.</td></tr>
+              <tr><td><code>pnpm --filter @ki/huedown-web test:e2e</code></td><td>The main screens in a real browser, with Playwright. Run <code>pnpm --filter @ki/huedown-web exec playwright install chromium</code> once first.</td></tr>
             </tbody>
           </table></div>
           <div class="callout">Known gap: <code>pnpm lint</code> does not work yet. The shared ESLint settings exist, but no package is connected to them.</div>

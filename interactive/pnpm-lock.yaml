@@ -15,14 +15,14 @@ importers:
         specifier: ^2.1.0
         version: 2.9.6
 
-  apps/uno-web:
+  apps/huedown-web:
     dependencies:
       '@ki/shared-utils':
         specifier: workspace:*
         version: link:../../packages/shared-utils
-      '@ki/uno-engine':
+      '@ki/huedown-engine':
         specifier: workspace:*
-        version: link:../../packages/uno-engine
+        version: link:../../packages/huedown-engine
       framer-motion:
         specifier: ^11.5.0
         version: 11.18.2(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
@@ -135,7 +135,7 @@ importers:
 
   packages/tsconfig: {}
 
-  packages/uno-engine:
+  packages/huedown-engine:
     dependencies:
       '@ki/shared-utils':
         specifier: workspace:*
@@ -540,17 +540,17 @@ packages:
     cpu: [arm64]
     os: [openharmony]
 
-  '@esbuild/sunos-x64@0.21.5':
+  '@esbuild/shuedowns-x64@0.21.5':
     resolution: {integrity: sha512-6+gjmFpfy0BHU5Tpptkuh8+uw3mnrvgs+dSPQXQOv3ekbordwnzTVEb4qnIvQcYXq6gzkyTnoZ9dZG+D4garKg==}
     engines: {node: '>=12'}
     cpu: [x64]
-    os: [sunos]
+    os: [shuedowns]
 
-  '@esbuild/sunos-x64@0.27.7':
+  '@esbuild/shuedowns-x64@0.27.7':
     resolution: {integrity: sha512-ikktIhFBzQNt/QDyOL580ti9+5mL/YZeUPKU2ivGtGjdTYoqz6jObj6nOMfhASpS4GU4Q/Clh1QtxWAvcYKamA==}
     engines: {node: '>=18'}
     cpu: [x64]
-    os: [sunos]
+    os: [shuedowns]
 
   '@esbuild/win32-arm64@0.21.5':
     resolution: {integrity: sha512-Z0gOTd75VvXqyq7nsl93zwahcTROgqvuAcYDUr+vOv8uHhNSKROyU961kgtCD1e95IqPKSQKH7tBTslnS3tA8A==}
@@ -2586,10 +2586,10 @@ snapshots:
   '@esbuild/openharmony-arm64@0.27.7':
     optional: true
 
-  '@esbuild/sunos-x64@0.21.5':
+  '@esbuild/shuedowns-x64@0.21.5':
     optional: true
 
-  '@esbuild/sunos-x64@0.27.7':
+  '@esbuild/shuedowns-x64@0.27.7':
     optional: true
 
   '@esbuild/win32-arm64@0.21.5':
@@ -3268,7 +3268,7 @@ snapshots:
       '@esbuild/linux-x64': 0.21.5
       '@esbuild/netbsd-x64': 0.21.5
       '@esbuild/openbsd-x64': 0.21.5
-      '@esbuild/sunos-x64': 0.21.5
+      '@esbuild/shuedowns-x64': 0.21.5
       '@esbuild/win32-arm64': 0.21.5
       '@esbuild/win32-ia32': 0.21.5
       '@esbuild/win32-x64': 0.21.5
@@ -3297,7 +3297,7 @@ snapshots:
       '@esbuild/openbsd-arm64': 0.27.7
       '@esbuild/openbsd-x64': 0.27.7
       '@esbuild/openharmony-arm64': 0.27.7
-      '@esbuild/sunos-x64': 0.27.7
+      '@esbuild/shuedowns-x64': 0.27.7
       '@esbuild/win32-arm64': 0.27.7
       '@esbuild/win32-ia32': 0.27.7
       '@esbuild/win32-x64': 0.27.7

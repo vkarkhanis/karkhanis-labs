@@ -1,6 +1,6 @@
 /**
  * Brand and game-agnostic color tokens.
- * Game-specific colors (e.g., UNO card colors) live in their respective app themes.
+ * Game-specific colors (e.g., Huedown card colors) live in their respective app themes.
  */
 export const colors = {
   // Neutrals

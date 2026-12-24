@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="color-scheme" content="dark" />
+    <title>Huedown by Karkhanis Interactive | Guide</title>
+    <meta name="description" content="How to play Huedown by Karkhanis Interactive: game modes, card effects, calling Huedown, scoring, and how the game engine works." />
+    <link rel="stylesheet" href="/guide/interactive/guide.css" />
+  </head>
+  <body>
+    <div class="wrap">
+      <nav class="crumbs" aria-label="Breadcrumb"><a href="/guide">Guides</a> / <a href="/guide/interactive">Interactive</a> / Huedown</nav>
+      <div class="top">
+        <div class="brand">
+          <div class="logo">
+            <div class="mark" aria-hidden="true"></div>
+            <div>
+              <h1>Huedown: How To Play and How It Works</h1>
+              <div class="meta">By Karkhanis Interactive: play against the computer, or pass one device around.</div>
+            </div>
+          </div>
+          <div class="pillbar" aria-label="Key highlights">
+            <span class="pill">2 to 10 players</span>
+            <span class="pill">1 to 9 computer opponents</span>
+            <span class="pill">First to 500 wins</span>
+          </div>
+        </div>
+        <div class="meta">The first half is for players. The second half, from How the Game Is Built, is for anyone working on the code.</div>
+      </div>
+
+      <div class="card section">
+        <div class="hd">
+          <h2>Contents</h2>
+          <div class="meta">Jump to the section you need.</div>
+        </div>
+        <div class="bd toc">
+            <a href="#start">Start a Game</a>
+            <a href="#turn">Your Turn</a>
+            <a href="#cards">Card Effects and Points</a>
+            <a href="#huedown">Calling Huedown</a>
+            <a href="#scoring">Scoring and Winning</a>
+            <a href="#built">How the Game Is Built</a>
+            <a href="#ai">How Computer Players Decide</a>
+            <a href="#simulate">Watch a Simulated Game</a>
+            <a href="#gaps">Status and Known Gaps</a>
+        </div>
+      </div>
+
+      <div class="card section" id="start" style="--secA: var(--accent); --secB: var(--accent2);">
+        <div class="hd"><h2><span class="section-icon" aria-hidden="true"></span>Start a Game</h2></div>
+        <div class="bd">
+          <ul class="list">
+            <li class="item"><strong>vs AI</strong><span>Enter your name and choose 1 to 9 computer opponents.</span></li>
+            <li class="item"><strong>Local MP</strong><span>Add 2 to 10 player names and share one device. Between turns, a screen asks you to pass the device, so nobody sees another hand.</span></li>
+          </ul>
+          <div class="section"><p>Everyone starts with 7 cards. Games are not saved: refreshing the page or quitting ends the game.</p></div>
+        </div>
+      </div>
+
+      <div class="card section" id="turn" style="--secA: var(--accent2); --secB: var(--accent3);">
+        <div class="hd"><h2><span class="section-icon" aria-hidden="true"></span>Your Turn</h2></div>
+        <div class="bd">
+          <ul class="list">
+            <li class="item"><strong>Play a card</strong><span>Match the current colour, the number or the symbol. A card that cannot be played shakes when you click it.</span></li>
+            <li class="item"><strong>Or draw one</strong><span>Click the draw pile. If the card you drew cannot be played, your turn ends. If it can, it is still your turn.</span></li>
+            <li class="item"><strong>Running out</strong><span>When the draw pile is empty, the discard pile is reshuffled into it, except for the top card.</span></li>
+          </ul>
+          <div class="callout">Known gap: there is no Pass button. If you draw a playable card and want to keep it, you can only play a card or draw again.</div>
+        </div>
+      </div>
+
+      <div class="card section" id="cards" style="--secA: var(--accent3); --secB: var(--accent);">
+        <div class="hd"><h2><span class="section-icon" aria-hidden="true"></span>Card Effects and Points</h2></div>
+        <div class="bd">
+          <div class="tableWrap"><table>
+            <thead><tr><th scope="col">Card</th><th scope="col">In the deck</th><th scope="col">Effect</th><th scope="col">Points</th></tr></thead>
+            <tbody>
+              <tr><td>0 to 9</td><td>76</td><td>None</td><td>Face value</td></tr>
+              <tr><td>Skip</td><td>8</td><td>The next player loses their turn.</td><td>20</td></tr>
+              <tr><td>Reverse</td><td>8</td><td>Play changes direction. With 2 players it works as a Skip.</td><td>20</td></tr>
+              <tr><td>Draw Two</td><td>8</td><td>The next player draws 2 and loses their turn.</td><td>20</td></tr>
+              <tr><td>Wild</td><td>4</td><td>You choose the colour.</td><td>50</td></tr>
+              <tr><td>Wild Draw Four</td><td>4</td><td>You choose the colour. The next player draws 4 and loses their turn.</td><td>50</td></tr>
+            </tbody>
+          </table></div>
+          <div class="section"><p>You can play a Wild Draw Four only when you have no card of the current colour. Draw cards do not stack: you cannot answer a Draw Two with another one.</p></div>
+        </div>
+      </div>
+
+      <div class="card section" id="huedown" style="--secA: var(--accent); --secB: var(--accent2);">
+        <div class="hd"><h2><span class="section-icon" aria-hidden="true"></span>Calling Huedown</h2></div>
+        <div class="bd">
+          <div class="section"><p>When you are down to one card, a large Huedown! button appears with a 4-second countdown. Press it in time, or you draw 2 cards. Computer players always call it.</p></div>
+        </div>
+      </div>
+
+      <div class="card section" id="scoring" style="--secA: var(--accent2); --secB: var(--accent3);">
+        <div class="hd"><h2><span class="section-icon" aria-hidden="true"></span>Scoring and Winning</h2></div>
+        <div class="bd">
+          <div class="section"><p>The first player to empty their hand wins the round and scores the points left in every other hand. The first to reach 500 points wins the game. Until then, each round starts with a fresh deck.</p></div>
+        </div>
+      </div>
+
+      <div class="card section" id="built" style="--secA: var(--accent3); --secB: var(--accent);">
+        <div class="hd"><h2><span class="section-icon" aria-hidden="true"></span>How the Game Is Built</h2></div>
+        <div class="bd">
+          <div class="tableWrap"><table>
+            <thead><tr><th scope="col">Part</th><th scope="col">Where</th><th scope="col">Job</th></tr></thead>
+            <tbody>
+              <tr><td>Engine</td><td><code>packages/huedown-engine/src/core</code></td><td><code>GameEngine</code> runs turns and rounds, <code>RuleEngine</code> decides what can be played, <code>ActionResolver</code> applies card effects, <code>ScoreEngine</code> counts points and <code>AIPlayer</code> picks computer moves.</td></tr>
+              <tr><td>Store</td><td><code>apps/huedown-web/src/store/gameStore.ts</code></td><td>Holds the current game, takes the computer turns after a 1-second pause, and runs the Huedown countdown.</td></tr>
+              <tr><td>Screens</td><td><code>apps/huedown-web/src/screens</code></td><td>Home (<code>/</code>), Lobby (<code>/lobby</code>), Game (<code>/game</code>) and Score (<code>/score</code>). Game and Score return to Home when no game is running.</td></tr>
+              <tr><td>Look</td><td><code>apps/huedown-web/src/theme/palette.ts</code></td><td>The colours for every card and screen. <code>CardFace</code> and <code>CardBack</code> draw the cards.</td></tr>
+            </tbody>
+          </table></div>
+          <div class="section"><p>Engine functions never change the state they are given. They return a new state, or nothing if the move is not allowed. Give <code>createGame</code> a <code>seed</code> and it shuffles the same way every time, which makes games repeatable in tests.</p></div>
+        </div>
+      </div>
+
+      <div class="card section" id="ai" style="--secA: var(--accent); --secB: var(--accent2);">
+        <div class="hd"><h2><span class="section-icon" aria-hidden="true"></span>How Computer Players Decide</h2></div>
+        <div class="bd">
+          <div class="section"><p>They use the same engine as people and score each playable card. Highest first: Draw Two, Skip, Reverse, number cards, Wild, then Wild Draw Four. When they choose a colour, they pick the one they hold most of.</p></div>
+        </div>
+      </div>
+
+      <div class="card section" id="simulate" style="--secA: var(--accent2); --secB: var(--accent3);">
+        <div class="hd"><h2><span class="section-icon" aria-hidden="true"></span>Watch a Simulated Game</h2></div>
+        <div class="bd">
+          <div class="section"><p>From <code>interactive/</code>, this plays a full game in the terminal. The numbers are the seed, the number of players and the winning score:</p></div>
+          <pre><code>pnpm --filter @ki/huedown-engine simulate 42 4 200</code></pre>
+        </div>
+      </div>
+
+      <div class="card section" id="gaps" style="--secA: var(--accent3); --secB: var(--accent);">
+        <div class="hd"><h2><span class="section-icon" aria-hidden="true"></span>Status and Known Gaps</h2></div>
+        <div class="bd">
+          <ul class="list">
+            <li class="item"><strong>Web</strong><span>Every web feature in the feature list is marked complete. It is not hosted online yet.</span></li>
+            <li class="item"><strong>Mobile</strong><span>Planned, not started.</span></li>
+            <li class="item"><strong>First card from round 2</strong><span>If the first card turned over is a Skip, Reverse or Draw Two, the game treats the first player in the list as the starter, even when it is someone else's turn to start.</span></li>
+            <li class="item"><strong>Full lists</strong><span>See <code>documents/huedown/features.md</code> for every feature and its status.</span></li>
+          </ul>
+        </div>
+      </div>
+
+      <footer>
+        <div class="brandline">
+          <div><strong>KarkhanisLabs Support</strong>: <a class="mailto" href="mailto:support@karkhanislabs.com">support@karkhanislabs.com</a></div>
+          <div><strong>Brand</strong>: KarkhanisLabs</div>
+        </div>
+        <div>Last updated: 2026-12-24</div>
+      </footer>
+    </div>
+  </body>
+</html>

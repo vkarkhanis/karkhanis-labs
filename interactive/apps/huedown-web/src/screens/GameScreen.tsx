@@ -1,4 +1,4 @@
-import { useEffect, useState, useCallback } from 'react';
+import { useEffect, useState, useCallback, type MouseEvent } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useGameStore } from '../store/gameStore';
@@ -73,12 +73,21 @@ export function GameScreen() {
     }
   };
 
+  // The first click of a double-click can move something else under the pointer,
+  // so the repeat click must not reach it
+  const ignoreRepeatClick = (e: MouseEvent) => {
+    if (e.detail > 1) e.stopPropagation();
+  };
+
   // Game over state
   const isGameOver = gameState.phase === 'GAME_OVER';
   const gameWinner = gameState.gameWinner !== null ? gameState.players[gameState.gameWinner] : null;
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-board-feltDark via-board-felt to-board-feltDark flex">
+    <div
+      className="min-h-screen bg-gradient-to-br from-board-feltDark via-board-felt to-board-feltDark flex"
+      onClickCapture={ignoreRepeatClick}
+    >
       {/* Left sidebar — player list */}
       <div className="w-48 lg:w-64 p-3 lg:p-4 flex flex-col gap-3 lg:gap-4 shrink-0">
         <PlayerList

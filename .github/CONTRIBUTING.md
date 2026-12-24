@@ -23,7 +23,18 @@ git switch -c fix/KI-7-score-total origin/stage
 gh pr create --base stage
 ```
 
-GitHub suggests `main` as the base for new pull requests, so always choose `stage`.
+GitHub suggests `main` as the base for new pull requests, so always choose `stage`, or the feature's base branch.
+
+## Large features
+
+Use this when a feature needs several Jira issues and should be tested on its own before it reaches `stage`.
+
+1. **Create a base branch from `stage`**, named `feature/<short-slug>`, for example `feature/huedown-mobile-apps`.
+2. **Do each Jira issue on its own branch**, cut from the base branch. Open its pull request against the base branch, squash-merge it when the checks pass, then delete its branch.
+3. **Bring in `stage` regularly:** merge `stage` into the base branch through a pull request, with a merge commit.
+4. **Make the last issue the release checklist**, if the feature needs a deployment.
+5. **Test the base branch as a whole**, including UAT.
+6. **Open one pull request from the base branch to `stage`** and use a merge commit, so each issue keeps its own commit. Then carry on from step 5 of the normal flow.
 
 ## Hotfixes
 
@@ -71,7 +82,7 @@ When a mobile app exists, its full Maestro suite is part of these checks.
 
 ### What runs automatically
 
-GitHub runs these same commands on every pull request to `stage` or `main`, and on every push to both. The workflow is `.github/workflows/checks.yml`. It only tests and never deploys.
+GitHub runs these same commands on every pull request to `stage`, `main` or a `feature/` branch, and on every push to them. The workflow is `.github/workflows/checks.yml`. It only tests and never deploys.
 
 | Check | What it runs |
 |---|---|

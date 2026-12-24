@@ -1,0 +1,36 @@
+{
+  "name": "@ki/huedown-store",
+  "version": "0.0.1",
+  "private": true,
+  "description": "Huedown turn flow for every app: moves, computer turns and the Huedown countdown. No React or browser code",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./testing": {
+      "types": "./dist/testing.d.ts",
+      "default": "./dist/testing.js"
+    }
+  },
+  "scripts": {
+    "build": "tsc",
+    "test": "vitest run",
+    "test:coverage": "vitest run --coverage",
+    "clean": "rm -rf dist coverage",
+    "lint": "eslint src/"
+  },
+  "dependencies": {
+    "@ki/huedown-engine": "workspace:*"
+  },
+  "devDependencies": {
+    "@ki/tsconfig": "workspace:*",
+    "@types/node": "^20.0.0",
+    "@vitest/coverage-v8": "^2.0.0",
+    "typescript": "^5.5.0",
+    "vitest": "^2.0.0",
+    "zustand": "^4.5.0"
+  }
+}

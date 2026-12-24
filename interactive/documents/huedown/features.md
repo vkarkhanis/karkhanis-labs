@@ -224,9 +224,9 @@ This document tracks all features of the Huedown card game within the **karkhani
 | F-107 | Card animations (RN) | React Native Reanimated: deal, play, draw animations at 60fps | ⏳ Pending |
 | F-108 | Touch target sizing | Minimum 44pt touch targets per Apple/Google guidelines | ⏳ Pending |
 | F-109 | Safe area handling | Proper insets for notched devices | ⏳ Pending |
-| F-110 | Portrait + landscape | Support both orientations | ⏳ Pending |
-| F-111 | styled-components/native theming | Dynamic theme consistent with web | ⏳ Pending |
-| F-112 | React Native Paper components | Consistent Material Design UI elements | ⏳ Pending |
+| F-110 | Screen rotation | Portrait on phones, both directions on tablets | ⏳ Pending |
+| F-111 | Save and resume | The current game is kept on the device and can be continued after the app closes | ⏳ Pending |
+| F-112 | Countdown pauses in the background | An interruption such as a phone call does not cost the Huedown penalty | ⏳ Pending |
 
 ---
 
@@ -284,7 +284,7 @@ This document tracks all features of the Huedown card game within the **karkhani
 | F-141 | Web E2E tests (Playwright) | Every user flow: lobby, 2 to 10 players, turns, action and wild cards, Huedown call, pass-the-device screen, scoring, game over, and a full game against the computer | ✅ Complete |
 | F-142 | Mobile unit tests | ≥85% branch coverage on components and store | ⏳ Pending |
 | F-143 | Mobile integration tests | Multi-component game flow tests | ⏳ Pending |
-| F-144 | Mobile E2E tests (Detox) | Full user journey on iOS and Android | ⏳ Pending |
+| F-144 | Mobile E2E tests (Maestro) | Every user flow on iOS and Android | ⏳ Pending |
 | F-145 | Regression suite | Consolidated test suite across all packages via Turborepo | ⏳ Pending |
 | F-146 | CI pipeline | GitHub Actions on pull requests and pushes to `stage` and `main`: build, unit tests with the coverage gate, and the Huedown Playwright suite. Lint is not included because it has no working configuration | ✅ Complete |
 

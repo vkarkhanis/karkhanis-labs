@@ -39,20 +39,20 @@ All game logic strictly follows the **classic color-matching rules**. Key clarif
 | **Web App** | React 18 + TypeScript + Vite | Fast dev experience, large ecosystem, Vite for speed |
 | **Web Styling** | styled-components | CSS-in-JS with dynamic theming per card color; scoped styles, no class conflicts |
 | **Card Rendering** | SVG (web) / React Native SVG | Vector-based Huedown card design, scalable at any resolution |
-| **Mobile App** | React Native 0.73+ + TypeScript | Single codebase for Android & iOS |
-| **Mobile Navigation** | React Navigation 6 | Industry-standard RN navigation |
-| **Mobile UI** | React Native Paper + styled-components/native | Material Design + CSS-in-JS for RN |
-| **State Management** | Zustand (web) / Zustand (mobile) | Lightweight, works in both environments |
+| **Mobile App** | Expo 58 + React Native 0.88 + TypeScript | Single codebase for Android & iOS, on the versions Traxettle already ships |
+| **Mobile Navigation** | React Navigation 7 | Industry-standard RN navigation |
+| **Mobile UI** | Plain React Native components | The cards and board are custom, so a component library adds little |
+| **State Management** | Zustand, with the turn flow in `@ki/huedown-store` | One copy of the turn flow for web and mobile |
 | **Testing — Unit** | Vitest (web + engine) / Jest (mobile) | Fast, TypeScript-native |
 | **Testing — E2E Web** | Playwright | Cross-browser, reliable |
-| **Testing — E2E Mobile** | Detox | Industry-standard RN E2E testing |
+| **Testing — E2E Mobile** | Maestro | Required by `.github/CONTRIBUTING.md`, and already used for Traxettle |
 | **Testing — Coverage** | Istanbul / v8 (via Vitest/Jest) | 85%+ coverage target |
 | **Monorepo Tooling** | Turborepo + pnpm workspaces | Fast builds, caching, dependency hoisting |
 | **Linting / Formatting** | ESLint + Prettier | Consistency across packages |
 | **CI** | GitHub Actions (recommended) | Automated test + lint on every PR |
 | **Icons** | Lucide React (web) / Lucide React Native | Consistent iconography |
 | **Animations (Web)** | Framer Motion | Smooth card dealing, playing, drawing animations |
-| **Animations (Mobile)** | React Native Reanimated 3 | 60fps native-thread animations |
+| **Animations (Mobile)** | React Native Reanimated | 60fps native-thread animations |
 
 ---
 
@@ -95,6 +95,7 @@ apps/
 
 packages/
   ├── huedown-engine/        ← Current scope
+  ├── huedown-store/         ← Current scope
   ├── chess-engine/      ← Future
   ├── bow-arrow-engine/  ← Future
   ├── shared-ui/         ← Current scope (grows with each game)
@@ -143,7 +144,7 @@ interactive/
 │   │   │   │   ├── GameScreen.tsx          # Main gameplay
 │   │   │   │   └── ScoreScreen.tsx         # Round/game results
 │   │   │   ├── store/
-│   │   │   │   └── gameStore.ts            # Zustand store
+│   │   │   │   └── gameStore.ts            # Zustand store, from @ki/huedown-store
 │   │   │   ├── hooks/
 │   │   │   │   ├── useGame.ts
 │   │   │   │   └── useAnimations.ts
@@ -170,64 +171,12 @@ interactive/
 │   │   ├── vite.config.ts
 │   │   └── playwright.config.ts
 │   │
-│   └── huedown-mobile/                         # Huedown Mobile Application (React Native)
-│       ├── src/
-│       │   ├── components/
-│       │   │   ├── Card/
-│       │   │   │   ├── CardFace.tsx        # SVG card via react-native-svg
-│       │   │   │   ├── CardBack.tsx
-│       │   │   │   └── CardSvg.tsx
-│       │   │   ├── Hand/
-│       │   │   │   └── PlayerHand.tsx
-│       │   │   ├── Board/
-│       │   │   │   ├── GameBoard.tsx
-│       │   │   │   ├── DiscardPile.tsx
-│       │   │   │   ├── DrawPile.tsx
-│       │   │   │   └── DirectionIndicator.tsx
-│       │   │   ├── Players/
-│       │   │   │   ├── PlayerInfo.tsx
-│       │   │   │   └── PlayerList.tsx
-│       │   │   └── Dialogs/
-│       │   │       ├── ColorPicker.tsx
-│       │   │       ├── HuedownCallDialog.tsx
-│       │   │       └── GameOverDialog.tsx
-│       │   ├── screens/
-│       │   │   ├── HomeScreen.tsx
-│       │   │   ├── LobbyScreen.tsx
-│       │   │   ├── GameScreen.tsx
-│       │   │   └── ScoreScreen.tsx
-│       │   ├── navigation/
-│       │   │   └── AppNavigator.tsx
-│       │   ├── store/
-│       │   │   └── gameStore.ts
-│       │   ├── hooks/
-│       │   │   ├── useGame.ts
-│       │   │   └── useAnimations.ts
-│       │   └── styles/
-│       │       ├── theme.ts               # styled-components/native theme
-│       │       ├── cardDesign.ts          # SVG path data for RN
-│       │       └── GlobalStyles.ts
-│       ├── __tests__/
-│       │   ├── unit/
-│       │   │   ├── components/
-│       │   │   └── store/
-│       │   ├── integration/
-│       │   │   └── gameFlow.test.tsx
-│       │   └── e2e/
-│       │       ├── newGame.e2e.ts          # Detox
-│       │       ├── gameplay.e2e.ts
-│       │       ├── aiGame.e2e.ts
-│       │       └── scoring.e2e.ts
-│       ├── android/
-│       ├── ios/
-│       ├── App.tsx
-│       ├── app.json
-│       ├── package.json                    # name: "@ki/huedown-mobile"
-│       ├── tsconfig.json                   # extends @ki/tsconfig
-│       ├── jest.config.js
-│       ├── metro.config.js
-│       ├── babel.config.js
-│       └── .detoxrc.js
+│   └── huedown-mobile/                         # Huedown for Android and iOS (Expo), planned: see 5.4
+│       ├── src/                            # components, screens, navigation, store
+│       ├── __tests__/                      # Jest
+│       ├── maestro/                        # Maestro flows
+│       ├── app.json                        # app ID com.interactive.huedown
+│       └── package.json                    # name: "@ki/huedown-mobile"
 │
 ├── packages/
 │   ├── huedown-engine/                         # Huedown Game Engine (pure TS, no UI)
@@ -265,6 +214,14 @@ interactive/
 │   │   ├── package.json                   # name: "@ki/huedown-engine"
 │   │   ├── tsconfig.json                  # extends @ki/tsconfig
 │   │   └── vitest.config.ts
+│   │
+│   ├── huedown-store/                          # Turn flow for every Huedown app (no React, no browser code)
+│   │   ├── src/
+│   │   │   ├── gameStore.ts               # Moves, computer turns, Huedown countdown
+│   │   │   ├── testing.ts                 # Test helpers, from @ki/huedown-store/testing
+│   │   │   └── index.ts
+│   │   ├── __tests__/
+│   │   └── package.json                   # name: "@ki/huedown-store"
 │   │
 │   ├── shared-ui/                          # Shared UI components (cross-game)
 │   │   ├── src/
@@ -348,6 +305,7 @@ All packages use the `@ki/` scope (short for **Karkhanis Interactive**):
 | Package | npm name | Purpose |
 |---------|----------|---------|
 | `packages/huedown-engine` | `@ki/huedown-engine` | Huedown game logic, AI, scoring |
+| `packages/huedown-store` | `@ki/huedown-store` | Huedown turn flow, shared by the web and mobile apps |
 | `packages/shared-ui` | `@ki/shared-ui` | Reusable UI components (web + native) |
 | `packages/shared-utils` | `@ki/shared-utils` | Cross-game utilities (shuffle, RNG, events) |
 | `packages/eslint-config` | `@ki/eslint-config` | Shared lint rules |
@@ -359,16 +317,18 @@ All packages use the `@ki/` scope (short for **Karkhanis Interactive**):
 
 ```
 apps/huedown-web ──────┬──▶ @ki/huedown-engine
+                   ├──▶ @ki/huedown-store
                    ├──▶ @ki/shared-ui (web)
                    ├──▶ @ki/shared-utils
                    ├──▶ @ki/eslint-config
                    └──▶ @ki/tsconfig
 
 apps/huedown-mobile ───┬──▶ @ki/huedown-engine
-                   ├──▶ @ki/shared-ui (native)
-                   ├──▶ @ki/shared-utils
-                   ├──▶ @ki/eslint-config
+                   ├──▶ @ki/huedown-store
                    └──▶ @ki/tsconfig
+
+packages/huedown-store ─┬──▶ @ki/huedown-engine
+                    └──▶ @ki/tsconfig
 
 packages/huedown-engine ┬──▶ @ki/shared-utils
                     ├──▶ @ki/eslint-config
@@ -496,7 +456,7 @@ AIPlayer.chooseAction(gameState, playerIndex)
 ```
 
 - **Routing**: React Router v6 (Home → Lobby → Game → Score)
-- **State**: Zustand store wraps the engine's `GameState` and dispatches actions
+- **State**: `useGameStore` is a Zustand store made from `createGameStore` in `@ki/huedown-store`, which wraps the engine's `GameState`
 - **Styling**: styled-components `ThemeProvider` with dynamic card-color themes; `GlobalStyles` for resets
 - **Shared UI**: Buttons, modals, toasts from `@ki/shared-ui/web`
 - **Rendering**: SVG-based card components
@@ -505,30 +465,17 @@ AIPlayer.chooseAction(gameState, playerIndex)
 
 ### 5.4 Mobile Architecture (`apps/huedown-mobile`)
 
-```
-┌────────────────────────────────────────────────────────────┐
-│                    @ki/huedown-mobile                           │
-│  ┌────────┐  ┌──────────┐  ┌──────────────────────┐       │
-│  │Screens │──│Components│──│    Zustand Store      │       │
-│  └────────┘  └──────────┘  └──────────┬───────────┘       │
-│       │           │                   │                    │
-│  styled-comp.  @ki/shared-ui     ┌────▼─────────┐         │
-│  /native       (native)         │@ki/huedown-engine │         │
-│       │                         │ (+ AIPlayer)  │         │
-│       ▼                         └───────┬───────┘         │
-│  react-native-svg                       │                  │
-│  Card Rendering                  @ki/shared-utils          │
-└────────────────────────────────────────────────────────────┘
-```
+Approved on 2026-12-24. Not built yet.
 
-- **Navigation**: React Navigation 6 (Stack navigator)
-- **State**: Same Zustand pattern as web, importing `@ki/huedown-engine`
-- **Styling**: styled-components/native with shared theme tokens
-- **Shared UI**: Buttons, modals, toasts from `@ki/shared-ui/native`
-- **UI**: React Native Paper + react-native-svg for card rendering
-- **Animations**: React Native Reanimated 3 for smooth card animations
-- **Platform**: Supports both Android and iOS via React Native
-- **Game Modes**: Single Player (vs AI) and Local Multiplayer (hot-seat) selectable from lobby
+- **App**: one Expo app for Android and iOS, free and fully offline, with no accounts, ads or tracking
+- **App ID**: `com.interactive.huedown` on both platforms. It cannot change after the first store upload
+- **Navigation**: React Navigation (Home → Lobby → Game → Score)
+- **State**: Zustand with `createGameStore` from `@ki/huedown-store`, the same turn flow as web. The package does not use React, because web is on React 18 and mobile on React 19
+- **Cards**: `react-native-svg`, with the web design. **Animations**: React Native Reanimated
+- **Save and resume**: the current game is kept on the device
+- **In the background**: the 4-second Huedown countdown pauses
+- **Rotation**: portrait on phones, both directions on tablets
+- **Phones in a browser**: not supported by the web game, which is for desktop and tablet. Phones use the app
 
 ### 5.5 Shared Packages Architecture
 
@@ -733,63 +680,23 @@ AIPlayer.chooseAction(gameState, playerIndex)
 
 ---
 
-### Phase 6: Mobile App — UI Shell, Styled Theme & Cards
-**Duration**: ~6 days
-**Goal**: Functional React Native app with styled-components/native, SVG cards, game setup
+### Phases 6 and 7: Android and iOS Apps
 
-| # | Task | Details |
-|---|------|---------|
-| 6.1 | Scaffold `apps/huedown-mobile` | React Native CLI or Expo, TypeScript, styled-components/native, react-native-svg, React Native Paper, depends on `@ki/huedown-engine`, `@ki/shared-ui`, `@ki/shared-utils` |
-| 6.2 | Build `@ki/shared-ui` native components | Button, Modal, Toast, LoadingSpinner — styled-components/native, exported from `@ki/shared-ui/native` |
-| 6.3 | Create theme & styles | styled-components/native theme tokens (same palette as web), card design constants |
-| 6.4 | Implement navigation | React Navigation: Home → Lobby → Game → Score (Stack navigator) |
-| 6.5 | Implement `HomeScreen` | Title, "New Game" button with Huedown branding |
-| 6.6 | Implement `LobbyScreen` | Game mode selection, player name input, AI count |
-| 6.7 | Implement SVG card components | `CardSvg.tsx` (react-native-svg), `CardFace.tsx`, `CardBack.tsx` — same design as web |
-| 6.8 | Implement `GameBoard` | Touch-friendly discard/draw piles, direction indicator |
-| 6.9 | Implement `PlayerHand` | Horizontal scrollable hand, tap to play, playable glow |
-| 6.10 | Implement `PlayerList` | Player names/avatars with card count, AI badge |
-| 6.11 | Implement Zustand store | Same pattern as web, reusing `@ki/huedown-engine`, AI orchestration |
-| 6.12 | Unit tests for Phase 6 | Component render tests (React Native Testing Library), store tests, shared-ui native tests. **Target: ≥80% branch coverage** |
+Each step is one Jira issue, one branch and one pull request into `stage`, with at least 85% unit coverage. The first Huedown release waits for the apps.
 
-**Completion criteria:**
-- Mobile app builds and runs on iOS simulator and Android emulator
-- All screens navigate correctly
-- Cards render as Huedown cards via react-native-svg
-- Game board renders with touch interactions
-- Engine + AI integration works
-- Unit tests pass with ≥80% branch coverage
+| Step | Jira | Work | Finished when |
+|---|------|------|---------------|
+| 1 | KI-16 | Share the turn flow between web and mobile | The web game behaves the same and all its tests pass |
+| 2 | KI-17 | Create the app with a Home screen | It opens on both platforms, with a first Maestro flow and unit tests on GitHub |
+| 3 | KI-18 | Draw the cards | Every card matches the web design and is readable on a small phone |
+| 4 | KI-19 | Setup screen and playing against the computer | A full round works, with large hands and 10 players |
+| 5 | KI-20 | Local multiplayer, Huedown call, scores and game over | A full game to 500 works in both modes |
+| 6 | KI-21 | Save and resume | Closing the app does not lose the game |
+| 7 | KI-22 | Animations, vibration, tablets, screen readers, icon | It works on small phones, large phones and tablets |
+| 8 | KI-23 | Complete the Maestro suite | Every flow passes on Android and iOS |
+| 9 | KI-24 | Store preparation | Signed builds are in TestFlight and Play internal testing |
 
----
-
-### Phase 7: Mobile App — Full Gameplay, AI Integration & Polish
-**Duration**: ~5 days
-**Goal**: Complete playable mobile Huedown game
-
-| # | Task | Details |
-|---|------|---------|
-| 7.1 | Implement `ColorPicker` | Bottom sheet with 4 large color tap targets |
-| 7.2 | Implement Huedown call | Tap "Huedown!" button, challenge button for opponents |
-| 7.3 | Implement turn enforcement (Local MP) | Pass-device overlay with "Ready" tap to reveal hand |
-| 7.4 | Implement AI turn visualization | "Thinking" indicator, animated card play, AI Huedown call display |
-| 7.5 | Implement `ScoreScreen` | Round results, cumulative scores, next round |
-| 7.6 | Implement `GameOverDialog` | Winner announcement, celebration, play again |
-| 7.7 | Card animations | React Native Reanimated: deal, play, draw, shuffle animations |
-| 7.8 | Mobile polish | Touch target sizing (min 44pt), safe area handling, landscape/portrait, haptic feedback |
-| 7.9 | Invalid move feedback | Haptic buzz + styled toast for invalid plays |
-| 7.10 | Unit tests for Phase 7 | Dialog, Huedown call, AI turn, turn enforcement tests. **Target: ≥80% branch coverage** |
-| 7.11 | E2E tests (Detox) | Full game flows on iOS and Android (single player + local MP) |
-| 7.12 | Mobile regression suite | Full test run: unit + integration + e2e |
-
-**Completion criteria:**
-- Complete Huedown game playable on iOS and Android in both game modes
-- AI opponents play intelligently and automatically
-- All action cards, Huedown call, scoring, multi-round play working
-- Cards look professional, touch-optimized
-- Smooth 60fps animations
-- Works in portrait and landscape
-- Detox E2E tests pass on both platforms
-- Overall mobile test coverage ≥80% branch
+KI-25 adds a How to Play screen to the web game and the apps, with the same text in both.
 
 ---
 
@@ -826,7 +733,7 @@ AIPlayer.chooseAction(gameState, playerIndex)
 
 ```
         ┌──────────┐
-        │   E2E    │   Playwright (web) + Detox (mobile)
+        │   E2E    │   Playwright (web) + Maestro (mobile)
         │  Tests   │   Full user journeys (both game modes)
         ├──────────┤
         │Integration│   Multi-component, engine simulations
@@ -841,11 +748,12 @@ AIPlayer.chooseAction(gameState, playerIndex)
 
 | Package | Unit Coverage (Branch) | Integration | E2E |
 |---------|----------------------|-------------|-----|
-| `@ki/shared-utils` | ≥80% | N/A | N/A |
-| `@ki/shared-ui` | ≥80% | N/A | N/A |
-| `@ki/huedown-engine` | ≥80% | Full game sim + AI game sim | N/A |
-| `@ki/huedown-web` | ≥80% | Component integration | 5+ scenarios |
-| `@ki/huedown-mobile` | ≥80% | Component integration | 5+ scenarios |
+| `@ki/shared-utils` | ≥85% | N/A | N/A |
+| `@ki/shared-ui` | ≥85% | N/A | N/A |
+| `@ki/huedown-engine` | ≥85% | Full game sim + AI game sim | N/A |
+| `@ki/huedown-store` | ≥85% | Turn flow with fake timers | N/A |
+| `@ki/huedown-web` | ≥85% | Component integration | Every user flow |
+| `@ki/huedown-mobile` | ≥85% | Component integration | Every user flow |
 
 ### 7.3 Regression Policy
 
@@ -865,8 +773,7 @@ AIPlayer.chooseAction(gameState, playerIndex)
 | 3 ✅ | Scoring + AI player | **DONE** — 92.52% branch, 253 tests passing, multi-round AI simulation working |
 | 4 ✅ | Web UI shell + SVG cards | **DONE** — Vite+React+TailwindCSS app, 4 screens, SVG cards, Zustand store, 47 unit tests passing |
 | 5 ✅ | Web full gameplay | **DONE** — 86.34% branch, 65 unit tests + 8 Playwright E2E, both game modes, Framer Motion animations, confetti, turn overlay |
-| 6 | Mobile UI shell + SVG cards | ≥80% branch, builds on iOS + Android, Huedown cards |
-| 7 | Mobile full gameplay | ≥80% branch, Detox E2E passes, both game modes |
+| 6 and 7 | Android and iOS apps, steps 1 to 9 | ≥85% coverage, every Maestro flow passes, both game modes |
 | 8 | CI + polish + docs | All tests green, CI enforced, README done, visual parity, repo ready for next game |
 
 ---

@@ -1,9 +1,9 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import type { CardColor } from '@ki/huedown-engine';
-import { useGameStore } from '../../store/gameStore';
-import { card, currentGame, handIds, setGame } from '../../test/gameFixtures';
+import { currentGame, gameStore, handIds, setGame } from './store';
+import { card } from '../src/testing';
 
-const store = () => useGameStore.getState();
+const store = () => gameStore.getState();
 const AI_TURN = 1000;
 const HUEDOWN_TIME = 4000;
 
@@ -63,7 +63,7 @@ describe('computer turns', () => {
   it('passes when there is no card left to draw', () => {
     humanPlaysRedNine(blues('a'), { drawPile: [], discardPile: [card('top', 'RED', 5)] });
     // Only the red 9 is left on the discard pile, so nothing can be reshuffled
-    useGameStore.setState({
+    gameStore.setState({
       gameState: { ...currentGame(), deck: { drawPile: [], discardPile: [card('r9', 'RED', 9)] } },
     });
     vi.advanceTimersByTime(AI_TURN);
@@ -131,7 +131,7 @@ describe('computer turns', () => {
 
   it("does nothing if it is a person's turn when the pause ends", () => {
     humanPlaysRedNine([card('r3', 'RED', 3), ...blues('a')]);
-    useGameStore.setState({ gameState: { ...currentGame(), currentPlayerIndex: 0 } });
+    gameStore.setState({ gameState: { ...currentGame(), currentPlayerIndex: 0 } });
     vi.advanceTimersByTime(AI_TURN);
     expect(handIds(1)).toEqual(['r3', 'a1', 'a2']);
     expect(store().aiThinking).toBe(false);
@@ -258,7 +258,7 @@ describe('Huedown countdown', () => {
 
   it('gives no penalty when the round ended first', () => {
     dropToOneCard();
-    useGameStore.setState({ gameState: { ...currentGame(), phase: 'ROUND_END' as never } });
+    gameStore.setState({ gameState: { ...currentGame(), phase: 'ROUND_END' as never } });
     vi.advanceTimersByTime(HUEDOWN_TIME);
     expect(handIds(0)).toEqual(['h1']);
     expect(store().huedownTimerActive).toBe(false);

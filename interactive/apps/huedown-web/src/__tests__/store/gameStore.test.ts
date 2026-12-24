@@ -1,6 +1,6 @@
 import { describe, it, expect, beforeEach, vi, afterEach } from 'vitest';
 import { useGameStore } from '../../store/gameStore';
-import type { GameConfig } from '@ki/huedown-engine';
+import type { Card, GameConfig, GameState } from '@ki/huedown-engine';
 
 const SINGLE_PLAYER_CONFIG: GameConfig = {
   mode: 'SINGLE_PLAYER' as GameConfig['mode'],
@@ -123,6 +123,72 @@ describe('gameStore', () => {
       // Just verify it doesn't crash
       useGameStore.getState().callHuedownAction();
       expect(useGameStore.getState().gameState).not.toBeNull();
+    });
+  });
+
+  describe('drawing and passing', () => {
+    const card = (id: string, color: string, value: number) =>
+      ({ id, type: 'NUMBER', color, value }) as Card;
+
+    /** Alice holds only a blue 1, red is in play, and `drawn` is on top of the draw pile. */
+    function setUpDraw(drawn: Card) {
+      useGameStore.getState().startGame(LOCAL_MP_CONFIG);
+      const game = useGameStore.getState().gameState!;
+      useGameStore.setState({
+        gameState: {
+          ...game,
+          currentPlayerIndex: 0,
+          currentColor: 'RED' as GameState['currentColor'],
+          players: game.players.map((p, i) =>
+            i === 0 ? { ...p, hand: [card('b1', 'BLUE', 1), card('b2', 'BLUE', 2)] } : p,
+          ),
+          deck: {
+            drawPile: [drawn, card('extra', 'RED', 8)],
+            discardPile: [card('top', 'RED', 5)],
+          },
+        },
+      });
+    }
+
+    it('lets the player keep a playable drawn card and pass', () => {
+      setUpDraw(card('r7', 'RED', 7));
+      useGameStore.getState().drawCard();
+      expect(useGameStore.getState().hasDrawn).toBe(true);
+      expect(useGameStore.getState().gameState!.currentPlayerIndex).toBe(0);
+
+      useGameStore.getState().passAction();
+      const { gameState, hasDrawn } = useGameStore.getState();
+      expect(gameState!.currentPlayerIndex).toBe(1);
+      expect(gameState!.players[0]!.hand.map((c) => c.id)).toEqual(['b1', 'b2', 'r7']);
+      expect(hasDrawn).toBe(false);
+    });
+
+    it('allows only one draw per turn', () => {
+      setUpDraw(card('r7', 'RED', 7));
+      useGameStore.getState().drawCard();
+      useGameStore.getState().drawCard();
+      expect(useGameStore.getState().gameState!.players[0]!.hand).toHaveLength(3);
+    });
+
+    it('clears the pass option when the drawn card is played', () => {
+      setUpDraw(card('r7', 'RED', 7));
+      useGameStore.getState().drawCard();
+      useGameStore.getState().playCardAction(2);
+      expect(useGameStore.getState().gameState!.currentPlayerIndex).toBe(1);
+      expect(useGameStore.getState().hasDrawn).toBe(false);
+    });
+
+    it('ends the turn by itself when the drawn card cannot be played', () => {
+      setUpDraw(card('g9', 'GREEN', 9));
+      useGameStore.getState().drawCard();
+      expect(useGameStore.getState().gameState!.currentPlayerIndex).toBe(1);
+      expect(useGameStore.getState().hasDrawn).toBe(false);
+    });
+
+    it('does not allow passing before drawing', () => {
+      setUpDraw(card('r7', 'RED', 7));
+      useGameStore.getState().passAction();
+      expect(useGameStore.getState().gameState!.currentPlayerIndex).toBe(0);
     });
   });
 

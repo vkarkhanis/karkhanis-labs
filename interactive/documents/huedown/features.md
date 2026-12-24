@@ -286,7 +286,7 @@ This document tracks all features of the Huedown card game within the **karkhani
 | F-143 | Mobile integration tests | Multi-component game flow tests | ⏳ Pending |
 | F-144 | Mobile E2E tests (Detox) | Full user journey on iOS and Android | ⏳ Pending |
 | F-145 | Regression suite | Consolidated test suite across all packages via Turborepo | ⏳ Pending |
-| F-146 | CI pipeline | GitHub Actions: lint → test → build → coverage for all packages | ⏳ Pending |
+| F-146 | CI pipeline | GitHub Actions on pull requests and pushes to `stage` and `main`: build, unit tests with the coverage gate, and the Huedown Playwright suite. Lint is not included because it has no working configuration | ✅ Complete |
 
 ---
 

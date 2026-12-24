@@ -27,11 +27,10 @@ export function ScoreScreen() {
     .sort((a, b) => b.score - a.score);
 
   const handleNextRound = () => {
+    // Score and restart in one step, so a second click finds no finished round to score again
     endRoundAction();
-    setTimeout(() => {
-      startNewRoundAction();
-      navigate('/game');
-    }, 100);
+    startNewRoundAction();
+    navigate('/game');
   };
 
   const handlePlayAgain = () => {

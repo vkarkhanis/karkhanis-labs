@@ -70,8 +70,6 @@ When a mobile app exists, its full Maestro suite is part of these checks.
 
 ## Current gaps
 
-- `huedown-web` is below the 85% minimum, so its threshold is not raised yet.
-- Playwright does not cover every Huedown flow yet.
 - There is no mobile app yet, so there are no Maestro tests.
 - The website's static pages have no automated tests.
 - `pnpm lint` has no working configuration.

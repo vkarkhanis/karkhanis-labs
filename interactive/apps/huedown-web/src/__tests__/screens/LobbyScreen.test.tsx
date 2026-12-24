@@ -123,4 +123,47 @@ describe('LobbyScreen', () => {
       'Ben',
     ]);
   });
+
+  it('offers 1 to 9 computer opponents', () => {
+    render(
+      <MemoryRouter>
+        <LobbyScreen />
+      </MemoryRouter>,
+    );
+    const [fewer, more] = screen.getByText('1').parentElement!.querySelectorAll('button');
+    expect(fewer).toBeDisabled();
+    for (let i = 0; i < 8; i++) fireEvent.click(more!);
+    expect(screen.getByText('9')).toBeInTheDocument();
+    expect(more).toBeDisabled();
+    fireEvent.click(fewer!);
+
+    fireEvent.change(screen.getByPlaceholderText('Enter your name'), { target: { value: 'Asha' } });
+    fireEvent.click(screen.getByText('Start Game'));
+    const { players } = useGameStore.getState().gameState!;
+    expect(players[0]!.name).toBe('Asha');
+    expect(players.filter((p) => p.isAI)).toHaveLength(8);
+  });
+
+  it('adds up to 10 local players and removes down to 2', () => {
+    render(
+      <MemoryRouter>
+        <LobbyScreen />
+      </MemoryRouter>,
+    );
+    fireEvent.click(screen.getByText('Local MP'));
+    const removeButtons = () => screen.getAllByRole('textbox').map((box) => box.nextElementSibling);
+    expect(removeButtons()).toEqual([null, null]);
+
+    for (let i = 0; i < 8; i++) fireEvent.click(screen.getByText('Add player'));
+    expect(screen.getAllByRole('textbox')).toHaveLength(10);
+    expect(screen.queryByText('Add player')).toBeNull();
+
+    fireEvent.click(removeButtons()[1]!);
+    expect(
+      screen.getAllByRole('textbox').map((box) => (box as HTMLInputElement).value),
+    ).not.toContain('Player 2');
+
+    fireEvent.click(screen.getByText('vs AI'));
+    expect(screen.getByText('AI Opponents')).toBeInTheDocument();
+  });
 });

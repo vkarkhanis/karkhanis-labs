@@ -1,0 +1,373 @@
+import { create } from 'zustand';
+import {
+  createGame,
+  playCard,
+  drawCardAction,
+  passTurn,
+  callHuedown,
+  challengeHuedown,
+  endRound,
+  startNewRound,
+  getCurrentPlayerPlayableCards,
+  chooseAction,
+  chooseAfterDraw,
+  AIActionType,
+} from '@ki/huedown-engine';
+import type { GameState, GameConfig } from '@ki/huedown-engine';
+import type { CardColor } from '@ki/huedown-engine';
+
+interface GameStore {
+  /** Current game state (null if no game active) */
+  gameState: GameState | null;
+  /** Whether an AI turn is in progress */
+  aiThinking: boolean;
+  /** Color picker open? */
+  colorPickerOpen: boolean;
+  /** Card index waiting for color selection */
+  pendingWildCardIndex: number | null;
+  /** Message to show temporarily */
+  message: string | null;
+  /** Game mode for turn enforcement */
+  gameMode: 'SINGLE_PLAYER' | 'LOCAL_MULTIPLAYER' | null;
+  /** Last AI action description for visualization */
+  lastAiAction: string | null;
+  /** Whether the Huedown timer is active for the human player */
+  huedownTimerActive: boolean;
+  /** Deadline timestamp (ms) for the Huedown button press */
+  huedownTimerDeadline: number | null;
+  /** Index of the player who must press Huedown */
+  huedownTimerPlayerIndex: number | null;
+  /** Handle for the penalty timeout so we can cancel it */
+  _huedownTimerHandle: ReturnType<typeof setTimeout> | null;
+
+  // Actions
+  startGame: (config: GameConfig) => void;
+  playCardAction: (cardIndex: number, chosenColor?: CardColor) => void;
+  drawCard: () => void;
+  callHuedownAction: () => void;
+  pressHuedownButton: () => void;
+  challengeHuedownAction: (targetIndex: number) => void;
+  endRoundAction: () => void;
+  startNewRoundAction: () => void;
+  openColorPicker: (cardIndex: number) => void;
+  closeColorPicker: () => void;
+  setMessage: (msg: string | null) => void;
+  resetGame: () => void;
+}
+
+const AI_TURN_DELAY_MS = 1000;
+const HUEDOWN_TIMER_MS = 4000;
+
+export const useGameStore = create<GameStore>((set, get) => ({
+  gameState: null,
+  aiThinking: false,
+  colorPickerOpen: false,
+  pendingWildCardIndex: null,
+  message: null,
+  gameMode: null,
+  lastAiAction: null,
+  huedownTimerActive: false,
+  huedownTimerDeadline: null,
+  huedownTimerPlayerIndex: null,
+  _huedownTimerHandle: null,
+
+  startGame: (config: GameConfig) => {
+    const state = createGame(config);
+    set({ gameState: state, aiThinking: false, message: null, gameMode: config.mode as 'SINGLE_PLAYER' | 'LOCAL_MULTIPLAYER', lastAiAction: null });
+    // Check if AI goes first
+    scheduleAITurn(state, set, get);
+  },
+
+  playCardAction: (cardIndex: number, chosenColor?: CardColor) => {
+    const { gameState } = get();
+    if (!gameState) return;
+
+    const newState = playCard(gameState, cardIndex, chosenColor);
+    if (!newState) {
+      set({ message: 'Invalid move!' });
+      setTimeout(() => set({ message: null }), 2000);
+      return;
+    }
+
+    set({ gameState: newState, colorPickerOpen: false, pendingWildCardIndex: null });
+
+    // Check if human just dropped to 1 card and didn't call Huedown yet → start timer
+    if (newState.huedownPenaltyTarget !== null) {
+      const targetPlayer = newState.players[newState.huedownPenaltyTarget];
+      if (targetPlayer && !targetPlayer.isAI) {
+        startHuedownTimer(newState.huedownPenaltyTarget, set, get);
+        return; // Don't schedule AI until Huedown timer resolves
+      }
+    }
+
+    scheduleAITurn(newState, set, get);
+  },
+
+  drawCard: () => {
+    const { gameState } = get();
+    if (!gameState) return;
+
+    const result = drawCardAction(gameState);
+    if (!result) {
+      // No cards to draw, pass
+      const passed = passTurn(gameState);
+      if (passed) {
+        set({ gameState: passed });
+        scheduleAITurn(passed, set, get);
+      }
+      return;
+    }
+
+    set({ gameState: result.state });
+
+    // Check if drawn card is playable
+    const playable = getCurrentPlayerPlayableCards(result.state);
+    const drawnIsPlayable = playable.some((c) => c.id === result.drawnCard.id);
+
+    if (!drawnIsPlayable) {
+      const passed = passTurn(result.state);
+      if (passed) {
+        set({ gameState: passed });
+        scheduleAITurn(passed, set, get);
+      }
+    }
+    // If drawn card is playable, human can click it to play
+  },
+
+  callHuedownAction: () => {
+    const { gameState } = get();
+    if (!gameState) return;
+
+    const currentIdx = gameState.currentPlayerIndex;
+    const newState = callHuedown(gameState, currentIdx);
+    if (newState) {
+      set({ gameState: newState, message: 'Huedown!' });
+      setTimeout(() => set({ message: null }), 1500);
+    }
+  },
+
+  pressHuedownButton: () => {
+    const { gameState, huedownTimerActive, huedownTimerPlayerIndex, _huedownTimerHandle } = get();
+    if (!gameState || !huedownTimerActive || huedownTimerPlayerIndex === null) return;
+
+    // Cancel the penalty timeout
+    if (_huedownTimerHandle) clearTimeout(_huedownTimerHandle);
+
+    // Call Huedown in the engine
+    const newState = callHuedown(gameState, huedownTimerPlayerIndex);
+    if (newState) {
+      set({
+        gameState: newState,
+        huedownTimerActive: false,
+        huedownTimerDeadline: null,
+        huedownTimerPlayerIndex: null,
+        _huedownTimerHandle: null,
+        message: 'Huedown!',
+      });
+      setTimeout(() => set({ message: null }), 1500);
+      scheduleAITurn(newState, set, get);
+    }
+  },
+
+  challengeHuedownAction: (targetIndex: number) => {
+    const { gameState } = get();
+    if (!gameState) return;
+
+    const currentIdx = gameState.currentPlayerIndex;
+    const newState = challengeHuedown(gameState, currentIdx, targetIndex);
+    if (newState) {
+      set({ gameState: newState });
+    }
+  },
+
+  endRoundAction: () => {
+    const { gameState } = get();
+    if (!gameState) return;
+
+    const scored = endRound(gameState);
+    if (scored) {
+      set({ gameState: scored });
+    }
+  },
+
+  startNewRoundAction: () => {
+    const { gameState } = get();
+    if (!gameState) return;
+
+    const newRound = startNewRound(gameState);
+    if (newRound) {
+      set({ gameState: newRound });
+      scheduleAITurn(newRound, set, get);
+    }
+  },
+
+  openColorPicker: (cardIndex: number) => {
+    set({ colorPickerOpen: true, pendingWildCardIndex: cardIndex });
+  },
+
+  closeColorPicker: () => {
+    set({ colorPickerOpen: false, pendingWildCardIndex: null });
+  },
+
+  setMessage: (msg: string | null) => set({ message: msg }),
+
+  resetGame: () => {
+    const { _huedownTimerHandle } = get();
+    if (_huedownTimerHandle) clearTimeout(_huedownTimerHandle);
+    set({
+      gameState: null,
+      aiThinking: false,
+      colorPickerOpen: false,
+      pendingWildCardIndex: null,
+      message: null,
+      gameMode: null,
+      lastAiAction: null,
+      huedownTimerActive: false,
+      huedownTimerDeadline: null,
+      huedownTimerPlayerIndex: null,
+      _huedownTimerHandle: null,
+    });
+  },
+}));
+
+/** Starts a 4-second Huedown timer for a human player who just dropped to 1 card. */
+function startHuedownTimer(
+  playerIndex: number,
+  set: (partial: Partial<GameStore>) => void,
+  get: () => GameStore,
+): void {
+  const deadline = Date.now() + HUEDOWN_TIMER_MS;
+
+  const handle = setTimeout(() => {
+    const latest = get();
+    if (!latest.gameState || !latest.huedownTimerActive) return;
+
+    // Time's up — apply penalty via challengeHuedown
+    // Use the *next* player as the challenger (any non-target player works)
+    const challengers = latest.gameState.players
+      .map((_, i) => i)
+      .filter((i) => i !== playerIndex);
+    const challengerIdx = challengers[0] ?? 0;
+
+    const penalised = challengeHuedown(latest.gameState, challengerIdx, playerIndex);
+    if (penalised) {
+      set({
+        gameState: penalised,
+        huedownTimerActive: false,
+        huedownTimerDeadline: null,
+        huedownTimerPlayerIndex: null,
+        _huedownTimerHandle: null,
+        message: 'Forgot to call Huedown! Draw 2 cards!',
+      });
+      setTimeout(() => set({ message: null }), 2500);
+      scheduleAITurn(penalised, set, get);
+    } else {
+      // Challenge didn't apply (edge case) — just clear timer and continue
+      set({
+        huedownTimerActive: false,
+        huedownTimerDeadline: null,
+        huedownTimerPlayerIndex: null,
+        _huedownTimerHandle: null,
+      });
+      scheduleAITurn(latest.gameState, set, get);
+    }
+  }, HUEDOWN_TIMER_MS);
+
+  set({
+    huedownTimerActive: true,
+    huedownTimerDeadline: deadline,
+    huedownTimerPlayerIndex: playerIndex,
+    _huedownTimerHandle: handle,
+  });
+}
+
+/** Schedules AI turns if the current player is an AI. */
+function scheduleAITurn(
+  state: GameState,
+  set: (partial: Partial<GameStore>) => void,
+  get: () => GameStore,
+): void {
+  if (state.phase !== 'PLAYING') return;
+
+  const currentPlayer = state.players[state.currentPlayerIndex];
+  if (!currentPlayer?.isAI) return;
+
+  set({ aiThinking: true });
+
+  setTimeout(() => {
+    const latestState = get().gameState;
+    if (!latestState || latestState.phase !== 'PLAYING') {
+      set({ aiThinking: false });
+      return;
+    }
+
+    const currentIdx = latestState.currentPlayerIndex;
+    const aiPlayer = latestState.players[currentIdx];
+    if (!aiPlayer?.isAI) {
+      set({ aiThinking: false });
+      return;
+    }
+
+    let updatedState = latestState;
+    const action = chooseAction(updatedState, currentIdx);
+
+    if (action.type === AIActionType.PlayCard) {
+      if (action.shouldCallHuedown) {
+        const huedownState = callHuedown(updatedState, currentIdx);
+        if (huedownState) {
+          updatedState = huedownState;
+          set({ message: `${aiPlayer.name} calls Huedown!` });
+          setTimeout(() => set({ message: null }), 1500);
+        }
+      }
+
+      const newState = playCard(updatedState, action.cardIndex!, action.chosenColor);
+      if (newState) {
+        set({ gameState: newState, aiThinking: false, lastAiAction: `${aiPlayer.name} played a card` });
+        scheduleAITurn(newState, set, get);
+        return;
+      }
+    }
+
+    // Draw
+    const drawResult = drawCardAction(updatedState);
+    if (!drawResult) {
+      const passed = passTurn(updatedState);
+      if (passed) {
+        set({ gameState: passed, aiThinking: false, lastAiAction: `${aiPlayer.name} passed` });
+        scheduleAITurn(passed, set, get);
+      }
+      return;
+    }
+
+    updatedState = drawResult.state;
+    set({ lastAiAction: `${aiPlayer.name} drew a card` });
+
+    // Try to play drawn card
+    const afterDraw = chooseAfterDraw(updatedState, currentIdx, drawResult.drawnCard);
+    if (afterDraw && afterDraw.type === AIActionType.PlayCard) {
+      if (afterDraw.shouldCallHuedown) {
+        const huedownState = callHuedown(updatedState, currentIdx);
+        if (huedownState) {
+          updatedState = huedownState;
+          set({ message: `${aiPlayer.name} calls Huedown!` });
+          setTimeout(() => set({ message: null }), 1500);
+        }
+      }
+
+      const newState = playCard(updatedState, afterDraw.cardIndex!, afterDraw.chosenColor);
+      if (newState) {
+        set({ gameState: newState, aiThinking: false, lastAiAction: `${aiPlayer.name} played a card` });
+        scheduleAITurn(newState, set, get);
+        return;
+      }
+    }
+
+    // Pass
+    const passed = passTurn(updatedState);
+    if (passed) {
+      set({ gameState: passed, aiThinking: false, lastAiAction: `${aiPlayer.name} passed` });
+      scheduleAITurn(passed, set, get);
+    }
+  }, AI_TURN_DELAY_MS);
+}

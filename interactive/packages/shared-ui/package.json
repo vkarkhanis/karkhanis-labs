@@ -1,0 +1,27 @@
+{
+  "name": "@ki/shared-ui",
+  "version": "0.0.1",
+  "private": true,
+  "description": "Shared UI components and design tokens for karkhanis-interactive games",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    "./tokens": {
+      "types": "./dist/tokens/index.d.ts",
+      "default": "./dist/tokens/index.js"
+    }
+  },
+  "scripts": {
+    "build": "tsc",
+    "test": "vitest run",
+    "test:coverage": "vitest run --coverage",
+    "clean": "rm -rf dist coverage",
+    "lint": "eslint src/"
+  },
+  "devDependencies": {
+    "@ki/tsconfig": "workspace:*",
+    "typescript": "^5.5.0",
+    "vitest": "^2.0.0",
+    "@vitest/coverage-v8": "^2.0.0"
+  }
+}

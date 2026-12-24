@@ -1,0 +1,78 @@
+# How changes ship
+
+`main` is what is live or ready to go live. `stage` is where changes are tested by hand (UAT) before they reach `main`.
+
+Both branches are protected on GitHub, for everyone including admins: changes go in through pull requests only, and neither branch can be deleted or force-pushed.
+
+## Normal changes
+
+This covers every bug, task, feature, chore and review.
+
+1. **Create a Jira issue** in project `KI`.
+2. **Branch from `stage`**, one branch per issue: `<type>/<JIRA-KEY>-<short-slug>`, for example `fix/KI-7-score-total`. The type is `fix`, `feat`, `chore` or `test`.
+3. **Build it with tests**, following the test rules below. Review your own diff and fix what you find.
+4. **Open a pull request against `stage`** and squash-merge it.
+5. **Do UAT on `stage`.** Fix problems with a new branch from `stage`.
+6. **Run the release checks** below on `stage`.
+7. **Tag the tested `stage` commit**, then open a pull request from `stage` to `main`.
+8. **Merge it with a merge commit.** This keeps the tagged commit in `main`'s history. GitHub allows only this method on `main`.
+
+```bash
+git fetch origin
+git switch -c fix/KI-7-score-total origin/stage
+gh pr create --base stage
+```
+
+GitHub suggests `main` as the base for new pull requests, so always choose `stage`.
+
+## Hotfixes
+
+Use this only for a problem in `main` that cannot wait for the normal flow.
+
+1. **Create a Jira issue**, then branch from `main` or the latest tag: `fix/<JIRA-KEY>-<short-slug>`.
+2. **Fix it.** Add unit and regression tests that fail without the fix.
+3. **Run the release checks.** Review your own diff and fix what you find.
+4. **Open a pull request against `main`.**
+5. **Tag the final commit on the branch** with the next patch version, then merge with a merge commit.
+6. **Merge back straight away:** open a pull request from `main` to `stage` and use a merge commit, not a squash.
+
+## Tags
+
+Use `v<major>.<minor>.<patch>`, one version for the whole repository. A normal release raises the minor or major number. A hotfix raises the patch number.
+
+```bash
+git tag -a v1.1.0 -m "v1.1.0" origin/stage
+git push origin v1.1.0
+```
+
+If `stage` changes after tagging, test it again and create a new tag. Do not move an existing one.
+
+## Test rules
+
+- **Unit tests are mandatory.** Aim for 100% coverage. The minimum is 85% for statements, branches, functions and lines, in every package.
+- **Regression tests are mandatory.** Cover every user flow: Playwright for web, Maestro for mobile.
+- **Exceptions** are only for things outside our control. List each one in the pull request with the reason.
+- **Never lower a threshold or skip a test** to get a change through.
+
+## Release checks
+
+Run these locally before every release, and put the results in the pull request. Everything must pass.
+
+```bash
+cd interactive
+pnpm install --frozen-lockfile
+pnpm build
+pnpm test:coverage
+pnpm --filter @ki/huedown-web test:e2e
+```
+
+When a mobile app exists, its full Maestro suite is part of these checks.
+
+## Current gaps
+
+- `huedown-web` is below the 85% minimum, so its threshold is not raised yet.
+- Playwright does not cover every Huedown flow yet.
+- There is no mobile app yet, so there are no Maestro tests.
+- The website's static pages have no automated tests.
+- `pnpm lint` has no working configuration.
+- Nothing runs automatically on GitHub, so these checks depend on running them locally.

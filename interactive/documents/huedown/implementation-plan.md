@@ -46,7 +46,7 @@ All game logic strictly follows the **classic color-matching rules**. Key clarif
 | **Testing — Unit** | Vitest (web + engine) / Jest (mobile) | Fast, TypeScript-native |
 | **Testing — E2E Web** | Playwright | Cross-browser, reliable |
 | **Testing — E2E Mobile** | Detox | Industry-standard RN E2E testing |
-| **Testing — Coverage** | Istanbul / v8 (via Vitest/Jest) | 80%+ branch coverage target |
+| **Testing — Coverage** | Istanbul / v8 (via Vitest/Jest) | 85%+ coverage target |
 | **Monorepo Tooling** | Turborepo + pnpm workspaces | Fast builds, caching, dependency hoisting |
 | **Linting / Formatting** | ESLint + Prettier | Consistency across packages |
 | **CI** | GitHub Actions (recommended) | Automated test + lint on every PR |

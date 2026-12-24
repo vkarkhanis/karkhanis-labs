@@ -69,3 +69,6 @@ node_modules/
 .dataconnect
 
 .DS_Store
+
+# Turborepo cache (written here when interactive/ is built from a git worktree)
+.turbo/

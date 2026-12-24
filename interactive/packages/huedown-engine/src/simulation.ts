@@ -182,7 +182,7 @@ function printScoreboard(state: GameState): void {
 
 function main(): void {
   console.log(`\n${'='.repeat(60)}`);
-  console.log(`${COLORS.BOLD}  Huedown GAME SIMULATION${COLORS.RESET}`);
+  console.log(`${COLORS.BOLD}  HUEDOWN GAME SIMULATION${COLORS.RESET}`);
   console.log(`  Seed: ${seed} | Players: ${playerCount} | Win at: ${winningScore} pts`);
   console.log(`${'='.repeat(60)}\n`);
 

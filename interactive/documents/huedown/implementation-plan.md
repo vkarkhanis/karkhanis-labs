@@ -26,7 +26,7 @@ All game logic strictly follows the **classic color-matching rules**. Key clarif
 - **Reverse in 2-player**: Acts as a Skip card
 - **First card flipped**: If Wild or Wild Draw Four, reshuffle and flip again; if action card, first player is affected
 - **Draw rule**: Player draws ONE card; if playable, may play it immediately; otherwise turn passes
-- **NOT implemented** (house rules / other versions): Jump-In, 7-0 swap, stacking, progressive Huedown, or any variant rules
+- **NOT implemented** (house rules / other versions): Jump-In, 7-0 swap, stacking, progressive draws, or any variant rules
 
 ---
 
@@ -108,7 +108,7 @@ packages/
 **Root path**: `interactive/` in the `karkhanis-labs` repository
 
 ```
-karkhanis-interactive/
+interactive/
 │
 ├── apps/
 │   ├── huedown-web/                            # Huedown Web Application (React + Vite)
@@ -682,7 +682,7 @@ AIPlayer.chooseAction(gameState, playerIndex)
 | 4.4 | Implement routing | React Router: `/` (Home), `/lobby` (Lobby), `/game` (Game), `/score` (Score) |
 | 4.5 | Implement `HomeScreen` | Polished title screen with Huedown branding, "New Game" button, elegant background |
 | 4.6 | Implement `LobbyScreen` | Game mode selection (Single Player / Local Multiplayer), player name entry, AI opponent count, "Start Game" button, validation |
-| 4.7 | Implement SVG card components | `CardSvg.tsx` (SVG paths for all card types), `CardFace.tsx` (Huedown card with diamond, indices, watermark), `CardBack.tsx` (classic Huedown back) |
+| 4.7 | Implement SVG card components | `CardSvg.tsx` (SVG paths for all card types), `CardFace.tsx` (Huedown card with diamond and corner labels), `CardBack.tsx` (four hues stepping down) |
 | 4.8 | Implement `GameBoard` | Discard pile (top card visible), draw pile (click to draw), direction indicator, current player highlight |
 | 4.9 | Implement `PlayerHand` | Fan layout with hover-to-raise, click-to-play; playable cards glow subtly |
 | 4.10 | Implement `PlayerList` | Show all players (human + AI) with card count, highlight active player, AI badge |

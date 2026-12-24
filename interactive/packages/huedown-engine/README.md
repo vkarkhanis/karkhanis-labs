@@ -11,7 +11,7 @@ Implements **classic color-matching rules** including card matching, action card
 
 ## Setup
 
-From the **monorepo root** (`karkhanis-interactive/`):
+From the **monorepo root** (`interactive/`):
 
 ```bash
 pnpm install
@@ -84,7 +84,7 @@ The simulation will:
 
 ```
 ============================================================
-  Huedown GAME SIMULATION
+  HUEDOWN GAME SIMULATION
   Seed: 42 | Players: 2 | Win at: 100 pts
 ============================================================
 

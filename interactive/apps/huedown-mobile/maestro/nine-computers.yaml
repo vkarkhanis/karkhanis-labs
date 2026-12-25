@@ -13,12 +13,22 @@ name: A round against 9 computer players
 - assertVisible: 'Player 1: \d+ cards'
 
 - runFlow: parts/play-round.yaml
-- assertVisible: 'You won!|Computer \d won'
-- assertVisible: 'Round 1\. (You|They) get \d+ points?'
-# The score screen behind the question has a Quit button too.
-- tapOn: 'Quit'
-- tapOn:
-    text: '(?i)Quit'
-    below: 'Your scores will be lost.'
-    above: 'Next round'
+
+# Ten players can score 500 points in one round. Then the game is over straight away.
+- assertVisible: 'Next round|Play again'
+- runFlow:
+    when:
+      visible: 'Play again'
+    commands:
+      - assertVisible: '(You win|Computer \d wins) the game!'
+      - assertVisible: '\d+ points in 1 round'
+      - tapOn: 'Home'
+- runFlow:
+    when:
+      visible: 'Next round'
+    commands:
+      - assertVisible: 'You won!|Computer \d won'
+      - assertVisible: 'Round 1\. (You|They) get \d+ points?'
+      - tapOn: 'Quit'
+      - runFlow: parts/confirm-quit-from-scores.yaml
 - assertVisible: 'Huedown Classic'

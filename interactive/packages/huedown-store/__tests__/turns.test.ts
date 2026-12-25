@@ -205,6 +205,29 @@ describe("a person's turn", () => {
     store().challengeHuedownAction(1);
     expect(handIds(1)).toEqual(['b1']);
   });
+
+  it('cannot call Huedown once the round is over', () => {
+    setGame({ hands: [[], blues('b')], state: { phase: 'ROUND_END' as never, roundWinner: 0 } });
+    store().callHuedownAction();
+    expect(currentGame().players[0]!.hasCalledHuedown).toBe(false);
+    expect(store().message).toBeNull();
+  });
+});
+
+describe('a round in progress', () => {
+  it('cannot be scored', () => {
+    setGame({ hands: [blues('a'), blues('b')] });
+    const before = currentGame();
+    store().endRoundAction();
+    expect(currentGame()).toBe(before);
+  });
+
+  it('cannot be replaced by a new round', () => {
+    setGame({ hands: [blues('a'), blues('b')] });
+    const before = currentGame();
+    store().startNewRoundAction();
+    expect(currentGame()).toBe(before);
+  });
 });
 
 describe('Huedown countdown', () => {
@@ -261,6 +284,27 @@ describe('Huedown countdown', () => {
     gameStore.setState({ gameState: { ...currentGame(), phase: 'ROUND_END' as never } });
     vi.advanceTimersByTime(HUEDOWN_TIME);
     expect(handIds(0)).toEqual(['h1']);
+    expect(store().huedownTimerActive).toBe(false);
+  });
+
+  it('ignores the button once the round is over', () => {
+    dropToOneCard();
+    gameStore.setState({ gameState: { ...currentGame(), phase: 'ROUND_END' as never } });
+    store().pressHuedownButton();
+    expect(currentGame().players[0]!.hasCalledHuedown).toBe(false);
+    expect(store().message).toBeNull();
+  });
+
+  it('costs nothing when the player calls Huedown before their next move', () => {
+    // With two players, a Skip gives the turn straight back
+    setGame({ hands: [[card('s', 'RED', 'SKIP'), card('a1', 'BLUE', 1)], blues('b')] });
+    store().playCardAction(0);
+    expect(store().huedownTimerPlayerIndex).toBe(0);
+    expect(currentGame().currentPlayerIndex).toBe(0);
+
+    store().callHuedownAction();
+    store().drawCard();
+    expect(handIds(0)).toEqual(['a1', 'd1']);
     expect(store().huedownTimerActive).toBe(false);
   });
 

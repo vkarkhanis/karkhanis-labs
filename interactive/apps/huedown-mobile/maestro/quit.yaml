@@ -1,0 +1,27 @@
+# Leaving a game asks first.
+appId: com.interactive.huedown
+name: Quit a game
+---
+- launchApp:
+    clearState: true
+- tapOn: 'New Game'
+- tapOn: 'Start Game'
+- tapOn: 'Quit'
+- assertVisible: 'Quit this game\?'
+- tapOn: '(?i)Keep playing'
+- assertVisible: 'Player 1: \d+ cards'
+
+# The phone's own Back button asks too.
+- runFlow:
+    when:
+      platform: Android
+    commands:
+      - back
+      - assertVisible: 'Quit this game\?'
+      - tapOn: '(?i)Keep playing'
+
+- tapOn: 'Quit'
+- tapOn:
+    text: '(?i)Quit'
+    below: 'You will lose this round.'
+- assertVisible: 'New Game'

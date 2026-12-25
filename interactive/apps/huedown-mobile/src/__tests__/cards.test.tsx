@@ -5,7 +5,6 @@ import { CARD_COLORS, HUE_ORDER, INK } from '@ki/huedown-theme';
 import { CardBack } from '../components/CardBack';
 import { CardFace } from '../components/CardFace';
 import { CardFan } from '../components/CardFan';
-import { CardPile } from '../components/CardPile';
 import { cardSizeFor } from '../theme/cardSize';
 
 const size = { width: 100, height: 150 };
@@ -102,19 +101,10 @@ describe('card decorations', () => {
     );
   });
 
-  it('piles up four cards face down', async () => {
-    await render(<CardPile size={size} />);
-    expect(screen.getAllByTestId('card-back', hidden)).toHaveLength(4);
-    expect(screen.queryAllByTestId('card-face', hidden)).toHaveLength(0);
-  });
-
-  it.each([
-    ['fan', CardFan, 'card-fan'],
-    ['pile', CardPile, 'card-pile'],
-  ])('hides the %s from screen readers', async (_name, Cards, testID) => {
-    await render(<Cards size={size} />);
-    expect(screen.queryByTestId(testID)).toBeNull();
-    expect(screen.getByTestId(testID, hidden)).toBeOnTheScreen();
+  it('hides the fan from screen readers', async () => {
+    await render(<CardFan size={size} />);
+    expect(screen.queryByTestId('card-fan')).toBeNull();
+    expect(screen.getByTestId('card-fan', hidden)).toBeOnTheScreen();
   });
 });
 

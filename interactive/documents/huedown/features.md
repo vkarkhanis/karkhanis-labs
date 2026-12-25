@@ -178,8 +178,8 @@ This document tracks all features of the Huedown card game within the **karkhani
 | # | Feature | Description | Status |
 |---|---------|-------------|--------|
 | F-083 | Home screen | Title screen with Huedown branding and "New Game" button | ✅ Complete |
-| F-084 | Lobby screen | Game mode selection, player names, AI count | ⏳ Pending |
-| F-085 | Game screen | Main gameplay area, touch-optimized | ⏳ Pending |
+| F-084 | Lobby screen | Player name and 1 to 9 computer players, picked with number cards. Playing with friends comes with KI-20 | 🔶 Partially Complete |
+| F-085 | Game screen | Table, messages, hand and Quit, which asks first | ✅ Complete |
 | F-086 | Score screen | Round and cumulative score display | ⏳ Pending |
 | F-087 | Stack navigation | React Navigation stack for screen transitions | ✅ Complete |
 
@@ -198,24 +198,24 @@ This document tracks all features of the Huedown card game within the **karkhani
 
 | # | Feature | Description | Status |
 |---|---------|-------------|--------|
-| F-094 | Discard pile display (RN) | Touch-friendly top card display | ⏳ Pending |
-| F-095 | Draw pile display (RN) | Tap to draw card | ⏳ Pending |
-| F-096 | Player hand (RN) | Horizontal scrollable hand, tap to play | ⏳ Pending |
-| F-097 | Direction indicator (RN) | Visual direction arrow | ⏳ Pending |
-| F-098 | Active player highlight (RN) | Highlight current player | ⏳ Pending |
-| F-099 | Player list / info (RN) | Player names, card counts, AI badge | ⏳ Pending |
+| F-094 | Discard pile display (RN) | The top card, and the color to match below it | ✅ Complete |
+| F-095 | Draw pile display (RN) | Tap to draw. A ring shows when drawing is allowed | ✅ Complete |
+| F-096 | Player hand (RN) | One sorted row that swipes sideways. It slides to a drawn card, or to one that can be played | ✅ Complete |
+| F-097 | Direction indicator (RN) | Arrows above and below the piles show which way play goes | ✅ Complete |
+| F-098 | Active player highlight (RN) | Yellow border around the player whose turn it is | ✅ Complete |
+| F-099 | Player list / info (RN) | Computer players sit around the piles in turn order, each with a robot, a number and a card count | ✅ Complete |
 
 ### 5.4 Interactions & Dialogs (Mobile)
 
 | # | Feature | Description | Status |
 |---|---------|-------------|--------|
-| F-100 | Color picker (RN) | Bottom sheet with 4 large color tap targets (uses `@ki/shared-ui` native Modal) | ⏳ Pending |
-| F-101 | Huedown call button (RN) | Tap "Huedown!" when down to last card | ⏳ Pending |
+| F-100 | Color picker (RN) | Sheet from the bottom with 4 large colors and Cancel | ✅ Complete |
+| F-101 | Huedown call button (RN) | A large "Huedown!" button for the last card. The visible countdown comes with KI-20 | 🔶 Partially Complete |
 | F-102 | Huedown challenge button (RN) | Challenge opponent's missed Huedown call | ⏳ Pending |
-| F-103 | Invalid move feedback (RN) | Haptic feedback + `@ki/shared-ui` native Toast | ⏳ Pending |
+| F-103 | Invalid move feedback (RN) | The card shakes and a message explains. Vibration comes with KI-22 | 🔶 Partially Complete |
 | F-104 | Pass device overlay (RN) | Hot-seat mode screen between turns with "Ready" tap | ⏳ Pending |
 | F-105 | Game over dialog (RN) | Winner announcement, celebration, play again | ⏳ Pending |
-| F-106 | AI turn visualization (RN) | "Thinking" indicator, animated card play by AI | ⏳ Pending |
+| F-106 | AI turn visualization (RN) | "Computer 3 is thinking…". Animated card play comes with KI-22 | 🔶 Partially Complete |
 
 ### 5.5 Visual & UX (Mobile)
 
@@ -317,8 +317,8 @@ This document tracks all features of the Huedown card game within the **karkhani
 | **Scoring & Winning** | 7 | 7 | 0 | 0 |
 | **AI Player** | 8 | 8 | 0 | 0 |
 | **Web App** | 30 | 30 | 0 | 0 |
-| **Mobile App** | 30 | 8 | 1 | 21 |
+| **Mobile App** | 30 | 16 | 5 | 9 |
 | **Shared Packages** | 21 | 13 | 0 | 8 |
 | **Testing & Quality** | 13 | 7 | 2 | 4 |
 | **Infrastructure & DevOps** | 7 | 4 | 1 | 2 |
-| **TOTAL** | **153** | **114** | **4** | **35** |
+| **TOTAL** | **153** | **122** | **8** | **23** |

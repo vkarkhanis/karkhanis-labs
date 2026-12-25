@@ -23,6 +23,9 @@ importers:
       '@ki/huedown-engine':
         specifier: workspace:*
         version: link:../../packages/huedown-engine
+      '@ki/huedown-store':
+        specifier: workspace:*
+        version: link:../../packages/huedown-store
       '@ki/huedown-theme':
         specifier: workspace:*
         version: link:../../packages/huedown-theme
@@ -62,6 +65,9 @@ importers:
       react-native-svg:
         specifier: 15.16.0
         version: 15.16.0(react-native@0.88.2(@babel/core@7.29.21)(@types/react@19.3.4)(react@19.3.0))(react@19.3.0)
+      zustand:
+        specifier: ^4.5.0
+        version: 4.5.7(@types/react@19.3.4)(react@19.3.0)
     devDependencies:
       '@ki/tsconfig':
         specifier: workspace:*

@@ -1,0 +1,18 @@
+# Ten players fit on the table, and a whole round can be played.
+appId: com.interactive.huedown
+name: A round against 9 computer players
+---
+- launchApp:
+    clearState: true
+- tapOn: 'New Game'
+- tapOn: '9 computer players'
+- tapOn: 'Start Game'
+- assertVisible: 'Computer 1, .*'
+- assertVisible: 'Computer 5, .*'
+- assertVisible: 'Computer 9, .*'
+- assertVisible: 'Player 1: \d+ cards'
+
+- runFlow: parts/play-round.yaml
+- assertVisible: 'You won!|Computer \d won'
+- tapOn: 'Home'
+- assertVisible: 'New Game'

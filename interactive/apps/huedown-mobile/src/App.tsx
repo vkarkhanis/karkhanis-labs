@@ -4,6 +4,7 @@ import { StatusBar } from 'expo-status-bar';
 import { SafeAreaProvider, initialWindowMetrics } from 'react-native-safe-area-context';
 import { BOARD_COLORS } from '@ki/huedown-theme';
 import type { RootStackParamList } from './navigation/types';
+import { GameScreen } from './screens/GameScreen';
 import { HomeScreen } from './screens/HomeScreen';
 import { SetupScreen } from './screens/SetupScreen';
 
@@ -20,6 +21,8 @@ export function App() {
         <Stack.Navigator screenOptions={{ headerShown: false }}>
           <Stack.Screen name="Home" component={HomeScreen} />
           <Stack.Screen name="Setup" component={SetupScreen} />
+          {/* No swiping back, so a game is not lost by accident */}
+          <Stack.Screen name="Game" component={GameScreen} options={{ gestureEnabled: false }} />
         </Stack.Navigator>
       </NavigationContainer>
     </SafeAreaProvider>

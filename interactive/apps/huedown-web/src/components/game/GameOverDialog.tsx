@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Trophy, Home, RotateCcw } from 'lucide-react';
-import { HUE_ORDER, PAPER } from '../../theme/palette';
+import { HUE_ORDER, PAPER } from '@ki/huedown-theme';
 
 interface Confetto {
   id: number;

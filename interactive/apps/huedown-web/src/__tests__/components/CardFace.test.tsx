@@ -1,7 +1,7 @@
 import { describe, it, expect, vi } from 'vitest';
 import { render, screen, fireEvent } from '@testing-library/react';
 import { CardFace } from '../../components/cards/CardFace';
-import { CARD_COLORS, HUE_ORDER } from '../../theme/palette';
+import { CARD_COLORS, HUE_ORDER } from '@ki/huedown-theme';
 import type { Card } from '@ki/huedown-engine';
 import { CardColor, CardType } from '@ki/huedown-engine';
 

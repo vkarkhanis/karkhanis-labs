@@ -1,5 +1,5 @@
 import type { CardColor } from '@ki/huedown-engine';
-import { CARD_COLORS } from '../../theme/palette';
+import { CARD_COLORS } from '@ki/huedown-theme';
 
 const COLORS: { color: CardColor; bg: string; label: string }[] = [
   { color: 'RED' as CardColor, bg: CARD_COLORS.RED, label: 'Red' },

@@ -1,0 +1,32 @@
+# Open the app, start a new game, and come back Home.
+appId: com.interactive.huedown
+name: Home and New Game
+---
+- launchApp:
+    clearState: true
+- assertVisible: 'Huedown'
+- assertVisible: 'New Game'
+
+- tapOn: 'New Game'
+- assertVisible: 'Still shuffling…'
+- tapOn: 'Back'
+- assertVisible: 'New Game'
+- assertNotVisible: 'Still shuffling…'
+
+# Fast taps open one screen, so one Back is enough.
+- doubleTapOn: 'New Game'
+- assertVisible: 'Still shuffling…'
+- tapOn: 'Back'
+- assertVisible: 'New Game'
+- assertNotVisible: 'Still shuffling…'
+
+# The phone's own Back button.
+- runFlow:
+    when:
+      platform: Android
+    commands:
+      - tapOn: 'New Game'
+      - assertVisible: 'Still shuffling…'
+      - back
+      - assertVisible: 'New Game'
+      - assertNotVisible: 'Still shuffling…'

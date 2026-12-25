@@ -2,7 +2,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { getTopDiscard } from '@ki/huedown-engine';
 import { CardFace } from '../cards/CardFace';
 import { CardBack } from '../cards/CardBack';
-import { CARD_COLORS } from '../../theme/palette';
+import { CARD_COLORS } from '@ki/huedown-theme';
 import { useGameStore } from '../../store/gameStore';
 import { RotateCw, RotateCcw } from 'lucide-react';
 

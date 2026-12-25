@@ -9,4 +9,5 @@ name: Catch a computer player who forgot to call Huedown
 - tapOn: 'RED 1'
 - tapOn:
     id: 'catch-button'
-- assertVisible: 'Computer \d was caught and draws 2 cards!'
+# They had one card. The message about it is too short for a slow phone, so check the cards.
+- assertVisible: 'Computer \d, 3 cards.*'

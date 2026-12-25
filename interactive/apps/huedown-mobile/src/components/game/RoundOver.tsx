@@ -75,6 +75,7 @@ function Box({ title, message, next, leave, children }: BoxProps) {
           ref={scores}
           testID="scores"
           style={styles.scores}
+          contentContainerStyle={styles.scoresContent}
           indicatorStyle="white"
           persistentScrollbar
           onContentSizeChange={() => scores.current?.flashScrollIndicators()}
@@ -113,7 +114,9 @@ const styles = StyleSheet.create({
   },
   message: { color: PAPER, fontSize: 16, textAlign: 'center' },
   // Takes only the room its rows need, and scrolls when there is less.
-  scores: { flexGrow: 0, flexShrink: 1, marginBottom: 6 },
+  scores: { flexGrow: 0, flexShrink: 1, marginBottom: 6, marginRight: -14 },
+  // Keeps the scroll bar beside the numbers instead of on top of them.
+  scoresContent: { paddingRight: 14 },
   buttons: { flexDirection: 'row', gap: 10 },
   next: { flex: 2 },
   leave: { flex: 1 },

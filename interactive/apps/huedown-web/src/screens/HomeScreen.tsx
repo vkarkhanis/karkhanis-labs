@@ -1,5 +1,5 @@
 import { useNavigate } from 'react-router-dom';
-import { HUE_ORDER } from '../theme/palette';
+import { HUE_ORDER } from '@ki/huedown-theme';
 import { CardBack } from '../components/cards/CardBack';
 
 export function HomeScreen() {

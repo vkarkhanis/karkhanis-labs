@@ -1,4 +1,4 @@
-import { BOARD_COLORS, CARD_COLORS, INK } from './src/theme/palette';
+import { BOARD_COLORS, CARD_COLORS, INK } from '@ki/huedown-theme';
 
 /** @type {import('tailwindcss').Config} */
 export default {

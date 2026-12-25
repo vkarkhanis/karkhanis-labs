@@ -1,7 +1,7 @@
 import { describe, it, expect, vi } from 'vitest';
 import { render, screen, fireEvent } from '@testing-library/react';
 import { CardBack } from '../../components/cards/CardBack';
-import { HUE_ORDER } from '../../theme/palette';
+import { HUE_ORDER } from '@ki/huedown-theme';
 
 describe('CardBack', () => {
   it('renders an SVG with Huedown text', () => {

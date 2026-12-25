@@ -1,4 +1,4 @@
-import { HUE_ORDER, INK, PAPER } from '../../theme/palette';
+import { HUE_ORDER, INK, PAPER } from '@ki/huedown-theme';
 
 interface CardBackProps {
   width?: number;

@@ -1,5 +1,5 @@
 import type { Card } from '@ki/huedown-engine';
-import { CARD_COLORS, HUE_ORDER, INK, PAPER } from '../../theme/palette';
+import { CARD_COLORS, HUE_ORDER, INK, PAPER } from '@ki/huedown-theme';
 
 const COLOR_MAP: Record<string, string> = CARD_COLORS;
 

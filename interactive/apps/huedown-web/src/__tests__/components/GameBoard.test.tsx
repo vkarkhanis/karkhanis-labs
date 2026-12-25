@@ -2,7 +2,7 @@ import { describe, it, expect, beforeEach } from 'vitest';
 import { render, screen, fireEvent } from '@testing-library/react';
 import { GameBoard } from '../../components/game/GameBoard';
 import { useGameStore } from '../../store/gameStore';
-import { CARD_COLORS } from '../../theme/palette';
+import { CARD_COLORS } from '@ki/huedown-theme';
 import { card, currentGame, handIds, setGame } from '../../test/gameFixtures';
 
 const blues = (prefix: string) => [card(`${prefix}1`, 'BLUE', 1), card(`${prefix}2`, 'BLUE', 2)];

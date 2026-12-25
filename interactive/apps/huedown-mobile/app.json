@@ -1,0 +1,42 @@
+{
+  "expo": {
+    "name": "Huedown",
+    "slug": "huedown",
+    "version": "0.0.1",
+    "orientation": "portrait",
+    "userInterfaceStyle": "dark",
+    "backgroundColor": "#2D2654",
+    "ios": {
+      "bundleIdentifier": "com.interactive.huedown",
+      "supportsTablet": true,
+      "config": { "usesNonExemptEncryption": false }
+    },
+    "android": {
+      "package": "com.interactive.huedown"
+    },
+    "plugins": [
+      ["expo-splash-screen", { "backgroundColor": "#2D2654" }],
+      [
+        "expo-font",
+        {
+          "ios": {
+            "fonts": ["node_modules/@expo-google-fonts/fredoka-one/FredokaOne_400Regular.ttf"]
+          },
+          "android": {
+            "fonts": [
+              {
+                "fontFamily": "FredokaOne-Regular",
+                "fontDefinitions": [
+                  {
+                    "path": "node_modules/@expo-google-fonts/fredoka-one/FredokaOne_400Regular.ttf",
+                    "weight": 400
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    ]
+  }
+}

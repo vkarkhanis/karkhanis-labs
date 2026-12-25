@@ -1,0 +1,10 @@
+{
+  "extends": "@ki/tsconfig/react-native.json",
+  "compilerOptions": {
+    "jsx": "react-jsx",
+    "declaration": false,
+    "declarationMap": false,
+    "types": ["react-native", "jest"]
+  },
+  "include": ["src"]
+}

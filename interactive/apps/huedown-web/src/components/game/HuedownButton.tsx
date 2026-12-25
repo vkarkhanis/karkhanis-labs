@@ -1,6 +1,6 @@
 import { useState, useEffect, useCallback } from 'react';
 import { useGameStore } from '../../store/gameStore';
-import { CARD_COLORS } from '../../theme/palette';
+import { CARD_COLORS } from '@ki/huedown-theme';
 
 const TOTAL_MS = 4000;
 const TICK_MS = 50;

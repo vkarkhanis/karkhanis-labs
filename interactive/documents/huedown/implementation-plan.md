@@ -58,7 +58,7 @@ All game logic strictly follows the **classic color-matching rules**. Key clarif
 
 ## 3. Card Design
 
-Huedown has its own look. Cards are SVG, drawn by `CardFace.tsx` and `CardBack.tsx`. All colors come from `apps/huedown-web/src/theme/palette.ts`. See `card-preview.html` for every card type.
+Huedown has its own look. Cards are SVG, drawn by `CardFace.tsx` and `CardBack.tsx`. All colors come from `@ki/huedown-theme`, shared by web and mobile. See `card-preview.html` for every card type.
 
 - **Palette**: Red `#D7263D`, Yellow `#F5B041`, Green `#1B998B`, Blue `#4361EE`, ink `#1B1735`, paper `#FBF7EF`
 - **Card face**: full card color, a paper-colored diamond in the center with the number or symbol, and a label in two opposite corners
@@ -171,9 +171,8 @@ interactive/
 │   │   ├── vite.config.ts
 │   │   └── playwright.config.ts
 │   │
-│   └── huedown-mobile/                         # Huedown for Android and iOS (Expo), planned: see 5.4
-│       ├── src/                            # components, screens, navigation, store
-│       ├── __tests__/                      # Jest
+│   └── huedown-mobile/                         # Huedown for Android and iOS (Expo): see 5.4
+│       ├── src/                            # components, screens, navigation, theme, __tests__ (Jest)
 │       ├── maestro/                        # Maestro flows
 │       ├── app.json                        # app ID com.interactive.huedown
 │       └── package.json                    # name: "@ki/huedown-mobile"
@@ -222,6 +221,11 @@ interactive/
 │   │   │   └── index.ts
 │   │   ├── __tests__/
 │   │   └── package.json                   # name: "@ki/huedown-store"
+│   │
+│   ├── huedown-theme/                          # Huedown colors, shared by web and mobile
+│   │   ├── src/index.ts
+│   │   ├── __tests__/
+│   │   └── package.json                   # name: "@ki/huedown-theme"
 │   │
 │   ├── shared-ui/                          # Shared UI components (cross-game)
 │   │   ├── src/
@@ -306,6 +310,7 @@ All packages use the `@ki/` scope (short for **Karkhanis Interactive**):
 |---------|----------|---------|
 | `packages/huedown-engine` | `@ki/huedown-engine` | Huedown game logic, AI, scoring |
 | `packages/huedown-store` | `@ki/huedown-store` | Huedown turn flow, shared by the web and mobile apps |
+| `packages/huedown-theme` | `@ki/huedown-theme` | Huedown colors, shared by the web and mobile apps |
 | `packages/shared-ui` | `@ki/shared-ui` | Reusable UI components (web + native) |
 | `packages/shared-utils` | `@ki/shared-utils` | Cross-game utilities (shuffle, RNG, events) |
 | `packages/eslint-config` | `@ki/eslint-config` | Shared lint rules |
@@ -318,6 +323,7 @@ All packages use the `@ki/` scope (short for **Karkhanis Interactive**):
 ```
 apps/huedown-web ──────┬──▶ @ki/huedown-engine
                    ├──▶ @ki/huedown-store
+                   ├──▶ @ki/huedown-theme
                    ├──▶ @ki/shared-ui (web)
                    ├──▶ @ki/shared-utils
                    ├──▶ @ki/eslint-config
@@ -325,6 +331,7 @@ apps/huedown-web ──────┬──▶ @ki/huedown-engine
 
 apps/huedown-mobile ───┬──▶ @ki/huedown-engine
                    ├──▶ @ki/huedown-store
+                   ├──▶ @ki/huedown-theme
                    └──▶ @ki/tsconfig
 
 packages/huedown-store ─┬──▶ @ki/huedown-engine
@@ -465,11 +472,13 @@ AIPlayer.chooseAction(gameState, playerIndex)
 
 ### 5.4 Mobile Architecture (`apps/huedown-mobile`)
 
-Approved on 2026-12-24. Not built yet.
+Approved on 2026-12-24. Built so far: navigation, the Home screen, and a "Still shuffling…" screen that stands in for the Lobby until KI-19.
 
 - **App**: one Expo app for Android and iOS, free and fully offline, with no accounts, ads or tracking
 - **App ID**: `com.interactive.huedown` on both platforms. It cannot change after the first store upload
 - **Navigation**: React Navigation (Home → Lobby → Game → Score)
+- **Native projects**: `expo prebuild` generates `android/` and `ios/` from `app.json`. They are not committed, so change `app.json`, not the generated files
+- **Title font**: Fredoka One, as on web. `app.json` builds it into the apps, so it works offline and needs no loading
 - **State**: Zustand with `createGameStore` from `@ki/huedown-store`, the same turn flow as web. The package does not use React, because web is on React 18 and mobile on React 19
 - **Cards**: `react-native-svg`, with the web design. **Animations**: React Native Reanimated
 - **Save and resume**: the current game is kept on the device
@@ -686,8 +695,8 @@ Each step is one Jira issue, one branch and one pull request into the base branc
 
 | Step | Jira | Work | Finished when |
 |---|------|------|---------------|
-| 1 | KI-16 | Share the turn flow between web and mobile | The web game behaves the same and all its tests pass |
-| 2 | KI-17 | Create the app with a Home screen | It opens on both platforms, with a first Maestro flow and unit tests on GitHub |
+| 1 ✅ | KI-16 | Share the turn flow between web and mobile | The web game behaves the same and all its tests pass |
+| 2 ✅ | KI-17 | Create the app with a Home screen | It opens on both platforms, with a first Maestro flow and unit tests on GitHub |
 | 3 | KI-18 | Draw the cards | Every card matches the web design and is readable on a small phone |
 | 4 | KI-19 | Setup screen and playing against the computer | A full round works, with large hands and 10 players |
 | 5 | KI-20 | Local multiplayer, Huedown call, scores and game over | A full game to 500 works in both modes |

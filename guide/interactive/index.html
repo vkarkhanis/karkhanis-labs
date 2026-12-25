@@ -49,7 +49,7 @@
         <div class="hd"><h2><span class="section-icon" aria-hidden="true"></span>Games</h2></div>
         <div class="bd">
           <ul class="list">
-            <li class="item"><strong><a href="/guide/interactive/huedown">Huedown</a></strong><span>A colour-matching card game for 2 to 10 players, against computer opponents or on one shared device. The web version runs locally and is not hosted online yet. A mobile version is planned.</span></li>
+            <li class="item"><strong><a href="/guide/interactive/huedown">Huedown</a></strong><span>A colour-matching card game for 2 to 10 players, against computer opponents or on one shared device. The web version runs locally and is not hosted online yet. Android and iOS apps are being built.</span></li>
           </ul>
         </div>
       </div>
@@ -62,11 +62,13 @@
             <thead><tr><th scope="col">Folder</th><th scope="col">What it holds</th></tr></thead>
             <tbody>
               <tr><td><code>apps/huedown-web</code></td><td>The Huedown web app: React, Vite, Tailwind CSS and Zustand.</td></tr>
+              <tr><td><code>apps/huedown-mobile</code></td><td>The Huedown Android and iOS app: Expo and React Native. It has a Home screen so far.</td></tr>
               <tr><td><code>apps/site-tests</code></td><td>Playwright tests for this website's own pages. It serves the repository root the way Firebase does.</td></tr>
               <tr><td><code>packages/huedown-engine</code></td><td>Huedown rules, turns, scoring and computer players. Plain TypeScript with no screen code.</td></tr>
               <tr><td><code>packages/huedown-store</code></td><td>Huedown turn flow for every app: moves, computer turns and the Huedown countdown. No React or browser code.</td></tr>
+              <tr><td><code>packages/huedown-theme</code></td><td>The Huedown colours, for every app.</td></tr>
               <tr><td><code>packages/shared-utils</code></td><td>Helpers any game can use: shuffle, seeded random numbers, typed events, deep clone and timers.</td></tr>
-              <tr><td><code>packages/shared-ui</code></td><td>Shared colour, spacing and typography tokens. Huedown has its own palette and does not use them yet.</td></tr>
+              <tr><td><code>packages/shared-ui</code></td><td>Shared colour, spacing and typography tokens. Huedown has its own palette in <code>huedown-theme</code> and does not use them yet.</td></tr>
               <tr><td><code>packages/tsconfig</code>, <code>packages/eslint-config</code></td><td>Shared TypeScript and ESLint settings.</td></tr>
               <tr><td><code>documents/huedown</code></td><td>The Huedown feature list, implementation plan and card preview.</td></tr>
             </tbody>
@@ -83,6 +85,10 @@ pnpm install
 pnpm build
 pnpm --filter @ki/huedown-web dev</code></pre>
           <div class="section"><p>The game opens at <code>http://localhost:3000</code>. Build first: the web app uses the compiled Huedown packages.</p></div>
+          <div class="section"><p>The phone app needs Xcode for iOS, or Android Studio and Java 17 for Android. Each command builds the app and opens it in a simulator or emulator:</p></div>
+          <pre><code>pnpm --filter @ki/huedown-mobile ios
+pnpm --filter @ki/huedown-mobile android</code></pre>
+          <div class="section"><p>Expo creates the <code>ios/</code> and <code>android/</code> folders from <code>app.json</code>. They are not in the repository, so make changes in <code>app.json</code>.</p></div>
         </div>
       </div>
 
@@ -95,6 +101,7 @@ pnpm --filter @ki/huedown-web dev</code></pre>
               <tr><td><code>pnpm test</code></td><td>Unit and integration tests in every package.</td></tr>
               <tr><td><code>pnpm test:coverage</code></td><td>The same tests, with coverage.</td></tr>
               <tr><td><code>pnpm --filter @ki/huedown-web test:e2e</code></td><td>Every user flow in a real browser, with Playwright. Run <code>pnpm --filter @ki/huedown-web exec playwright install chromium</code> once first.</td></tr>
+              <tr><td><code>pnpm --filter @ki/huedown-mobile test:maestro</code></td><td>The phone app's user flows, with Maestro. Install the app on one running simulator or emulator first, as a release build: add <code>--configuration Release</code> to the <code>ios</code> command, or <code>--variant release</code> to <code>android</code>.</td></tr>
               <tr><td><code>pnpm --filter @ki/site-tests test:e2e</code></td><td>Every page of this website in a real browser: links, footer, menus, the 404 page and phone width. Add new pages to <code>apps/site-tests/e2e/pages.ts</code>.</td></tr>
             </tbody>
           </table></div>

@@ -2,7 +2,7 @@ import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { render, screen, fireEvent, act } from '@testing-library/react';
 import { HuedownButton } from '../../components/game/HuedownButton';
 import { useGameStore } from '../../store/gameStore';
-import { CARD_COLORS } from '../../theme/palette';
+import { CARD_COLORS } from '@ki/huedown-theme';
 
 describe('HuedownButton', () => {
   beforeEach(() => {

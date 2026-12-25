@@ -78,7 +78,11 @@ pnpm --filter @ki/huedown-web test:e2e
 pnpm --filter @ki/site-tests test:e2e
 ```
 
-When a mobile app exists, its full Maestro suite is part of these checks.
+The mobile app's full Maestro suite is part of these checks too. Install a release build on an Android emulator and an iOS simulator, then run the suite on each:
+
+```bash
+pnpm --filter @ki/huedown-mobile exec maestro --device <device-id> test maestro
+```
 
 ### What runs automatically
 
@@ -96,5 +100,5 @@ GitHub runs these same commands on every pull request to `stage`, `main` or a `f
 
 ## Current gaps
 
-- There is no mobile app yet, so there are no Maestro tests.
+- GitHub does not run the Maestro tests. Run them locally.
 - `pnpm lint` has no working configuration.

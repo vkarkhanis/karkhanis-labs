@@ -10,7 +10,7 @@ const players = () => useGameStore.getState().gameState!.players;
 
 async function openSetup() {
   await render(<App />);
-  await press('New Game');
+  await press('Huedown Classic');
 }
 
 beforeEach(() => jest.useFakeTimers());
@@ -24,20 +24,36 @@ describe('Home', () => {
     await render(<App />);
     expect(screen.getByRole('header', { name: 'Huedown' })).toBeOnTheScreen();
     expect(screen.getByText('Karkhanis Interactive')).toBeOnTheScreen();
-    expect(button('New Game')).toBeOnTheScreen();
+    expect(button('Huedown Classic')).toBeOnTheScreen();
     expect(screen.queryByText('Computer players')).toBeNull();
   });
 
-  it('opens one setup screen however fast New Game is tapped', async () => {
+  it('opens one setup screen however fast Huedown Classic is tapped', async () => {
     await render(<App />);
-    const newGame = button('New Game');
-    await fireEvent.press(newGame);
-    await fireEvent.press(newGame);
+    const classic = button('Huedown Classic');
+    await fireEvent.press(classic);
+    await fireEvent.press(classic);
     expect(screen.getAllByText('Computer players')).toHaveLength(1);
 
     await press('Back');
     expect(screen.queryByText('Computer players')).toBeNull();
-    expect(button('New Game')).toBeOnTheScreen();
+    expect(button('Huedown Classic')).toBeOnTheScreen();
+  });
+});
+
+describe('the games that are coming soon', () => {
+  it.each(['Huedown Ruthless', 'Huedown Two-Face'])('%s does not open', async (game) => {
+    await render(<App />);
+    const soon = button(`${game}, coming soon`);
+    expect(soon).toBeDisabled();
+    await fireEvent.press(soon);
+    expect(screen.queryByText('Computer players')).toBeNull();
+  });
+
+  it('does not include Huedown Classic', async () => {
+    await render(<App />);
+    expect(button('Huedown Classic')).toBeEnabled();
+    expect(screen.getAllByText('Coming soon')).toHaveLength(2);
   });
 });
 
@@ -86,9 +102,9 @@ describe('Setup', () => {
 });
 
 it.each([
-  ['New Game', async () => {}],
-  ['Back', () => press('New Game')],
-  ['Start Game', () => press('New Game')],
+  ['Huedown Classic', async () => {}],
+  ['Back', () => press('Huedown Classic')],
+  ['Start Game', () => press('Huedown Classic')],
 ])('shows when %s is being pressed', async (name, open) => {
   const opacity = () => StyleSheet.flatten(button(name).props.style).opacity ?? 1;
   await render(<App />);

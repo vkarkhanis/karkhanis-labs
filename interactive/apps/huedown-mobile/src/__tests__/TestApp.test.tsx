@@ -7,7 +7,7 @@ const press = (name: string) => fireEvent.press(screen.getByRole('button', { nam
 describe('TestApp', () => {
   it('opens the app, then every card, then the app again', async () => {
     await render(<TestApp />);
-    expect(screen.getByRole('button', { name: 'New Game' })).toBeOnTheScreen();
+    expect(screen.getByRole('button', { name: 'Huedown Classic' })).toBeOnTheScreen();
 
     await press('All cards');
     // 52 coloured and 2 wild cards, and 6 samples of each state.
@@ -16,7 +16,7 @@ describe('TestApp', () => {
     expect(screen.getByTestId('card-back')).toBeOnTheScreen();
 
     await press('Back to the app');
-    expect(screen.getByRole('button', { name: 'New Game' })).toBeOnTheScreen();
+    expect(screen.getByRole('button', { name: 'Huedown Classic' })).toBeOnTheScreen();
   });
 
   it('opens a game with ten players and 20 cards, and Quit returns to the app', async () => {
@@ -29,6 +29,6 @@ describe('TestApp', () => {
     expect(screen.getByText('Asha: 20 cards')).toBeOnTheScreen();
 
     await press('Quit');
-    expect(screen.getByRole('button', { name: 'New Game' })).toBeOnTheScreen();
+    expect(screen.getByRole('button', { name: 'Huedown Classic' })).toBeOnTheScreen();
   });
 });

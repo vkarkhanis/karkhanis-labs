@@ -177,7 +177,7 @@ This document tracks all features of the Huedown card game within the **karkhani
 
 | # | Feature | Description | Status |
 |---|---------|-------------|--------|
-| F-083 | Home screen | Title screen with Huedown branding and "New Game" button | ✅ Complete |
+| F-083 | Home screen | Title screen with Huedown branding and a button for each game: Huedown Classic, and Huedown Ruthless and Huedown Two-Face, which are coming soon | ✅ Complete |
 | F-084 | Lobby screen | Player name and 1 to 9 computer players, picked with number cards. Playing with friends comes with KI-20 | 🔶 Partially Complete |
 | F-085 | Game screen | Table, messages, hand and Quit, which asks first | ✅ Complete |
 | F-086 | Score screen | Round and cumulative score display | ⏳ Pending |

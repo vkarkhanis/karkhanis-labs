@@ -473,7 +473,7 @@ AIPlayer.chooseAction(gameState, playerIndex)
 
 ### 5.4 Mobile Architecture (`apps/huedown-mobile`)
 
-Approved on 2026-12-24. Built so far: navigation, the cards, the Home screen, the setup screen and a full round against 1 to 9 computer players.
+Approved on 2026-12-24. Built so far: navigation, the cards, the Home screen with a button for each game (Huedown Ruthless and Huedown Two-Face are coming soon), the setup screen and a full round against 1 to 9 computer players.
 
 - **App**: one Expo app for Android and iOS, free and fully offline, with no accounts, ads or tracking
 - **App ID**: `com.interactive.huedown` on both platforms. It cannot change after the first store upload

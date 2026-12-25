@@ -1,6 +1,7 @@
 import { defineConfig } from 'vitest/config';
 
 export default defineConfig({
+  define: { RECORD_STEPS: 'true' },
   test: {
     environment: 'node',
     include: ['__tests__/**/*.test.ts'],

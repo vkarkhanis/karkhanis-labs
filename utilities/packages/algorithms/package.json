@@ -9,16 +9,29 @@
     ".": {
       "types": "./dist/index.d.ts",
       "default": "./dist/index.js"
+    },
+    "./sorting": {
+      "types": "./dist/sorting/index.d.ts",
+      "default": "./dist/sorting/index.js"
+    },
+    "./catalogue": {
+      "types": "./dist/catalogue/index.d.ts",
+      "default": "./dist/catalogue/index.js"
+    },
+    "./steps/sorting": {
+      "types": "./dist/steps/sorting.d.ts",
+      "default": "./dist/steps/sorting.js"
     }
   },
   "files": [
     "dist"
   ],
   "scripts": {
-    "build": "tsc -p tsconfig.build.json",
+    "build": "node build.js && tsc -p tsconfig.build.json",
     "typecheck": "tsc",
     "test": "vitest run",
-    "test:coverage": "vitest run --coverage"
+    "test:coverage": "vitest run --coverage",
+    "test:package": "pnpm run build && vitest run --config vitest.package.config.ts"
   },
   "engines": {
     "node": ">=22.12.0"

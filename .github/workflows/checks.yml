@@ -144,3 +144,5 @@ jobs:
       - run: pnpm lint
       - name: Unit tests with the coverage gate
         run: pnpm test:coverage
+      - name: Install and use the packed library
+        run: pnpm test:package

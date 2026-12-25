@@ -10,7 +10,8 @@
     "lint": "eslint . --max-warnings 0 && prettier --check .",
     "format": "prettier --write .",
     "test": "pnpm -r run test",
-    "test:coverage": "pnpm -r run test:coverage"
+    "test:coverage": "pnpm -r run test:coverage",
+    "test:package": "pnpm -r run test:package"
   },
   "packageManager": "pnpm@9.12.0",
   "engines": {
@@ -20,10 +21,13 @@
     "@eslint/js": "^10.0.1",
     "@types/node": "^22",
     "@vitest/coverage-v8": "^5.1.2",
+    "esbuild": "^0.28.2",
     "eslint": "^10.17.0",
+    "fast-check": "^5.0.1",
     "prettier": "^3.10.3",
     "typescript": "~6.0.0",
     "typescript-eslint": "^8.77.0",
+    "vite": "^8.4.6",
     "vitest": "^5.1.2"
   }
 }

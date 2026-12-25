@@ -31,6 +31,7 @@ These become JSON files in `utilities/test-cases/algorithms/`, one per algorithm
 | Custom order | `[5, 2, 9, 1]`, descending | `[9, 5, 2, 1]` |
 | A set | `Set(3, 1, 2)` | `[1, 2, 3]` |
 | Comparison returns `NaN` | Any two items | `INVALID_INPUT` |
+| Objects without a comparison | Any two objects | `INVALID_INPUT`, not an unsorted list |
 | 1,000 random numbers | – | Matches the built-in sort |
 
 ### Specific to each sort

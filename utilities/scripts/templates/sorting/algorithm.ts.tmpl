@@ -1,0 +1,29 @@
+import { naturalOrder, type Comparator } from '../core/compare.js';
+import { fail, succeed, type Result } from '../core/result.js';
+import type { OnSortStep, SortOptions } from './types.js';
+
+/** {{unfinished}}: say how it works. */
+export function run{{pascal}}<T>(
+  items: Iterable<T>,
+  options: SortOptions<T> = {},
+  onStep?: OnSortStep,
+): Result<T[]> {
+  // The Sort type only allows leaving `compare` out for types that naturalOrder accepts.
+  const compare = options.compare ?? (naturalOrder as unknown as Comparator<T>);
+  const sorted = [...items];
+
+  // {{unfinished}}: sort the whole list. This only compares the first two items.
+  if (sorted.length > 1) {
+    const order = compare(sorted[0] as T, sorted[1] as T);
+    // Step code goes behind RECORD_STEPS, so the normal build leaves it out.
+    if (RECORD_STEPS) onStep?.({ type: 'compare', left: 0, right: 1 });
+    if (!(order <= 0) && !(order > 0)) {
+      return fail(
+        'INVALID_INPUT',
+        'Two items could not be put in order. Objects need a compare function, and it must return a number.',
+      );
+    }
+  }
+
+  return succeed(sorted);
+}

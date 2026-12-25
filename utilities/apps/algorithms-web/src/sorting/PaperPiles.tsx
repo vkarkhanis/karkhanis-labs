@@ -1,5 +1,5 @@
 import type { CSSProperties } from 'react';
-import type { Paper } from './merge-sort-frames';
+import type { Paper } from './papers';
 
 export type PaperState = 'comparing' | 'moved' | 'placed';
 

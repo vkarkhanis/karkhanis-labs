@@ -1,0 +1,14 @@
+import { succeed, type Result } from '../core/result.js';
+import type { On{{familyPascal}}Step } from './types.js';
+
+/** {{unfinished}}: say how it works. */
+export function run{{pascal}}(
+  items: Iterable<number>,
+  onStep?: On{{familyPascal}}Step,
+): Result<number[]> {
+  // {{unfinished}}: choose the input and result, then write the algorithm.
+  const value = [...items];
+  // Step code goes behind RECORD_STEPS, so the normal build leaves it out.
+  if (RECORD_STEPS) onStep?.({ type: 'visit', position: 0 });
+  return succeed(value);
+}

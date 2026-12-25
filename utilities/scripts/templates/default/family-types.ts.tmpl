@@ -1,0 +1,6 @@
+/** What an algorithm just did. Positions count from 0. */
+export type {{familyPascal}}Step =
+  /** Looked at the item at a position. */
+  { readonly type: 'visit'; readonly position: number };
+
+export type On{{familyPascal}}Step = (step: {{familyPascal}}Step) => void;

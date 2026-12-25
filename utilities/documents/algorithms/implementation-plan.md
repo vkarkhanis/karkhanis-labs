@@ -95,7 +95,7 @@ utilities/                      new pnpm workspace, separate from interactive/
   apps/algorithms-web/          lessons, comparisons and chooser
   test-cases/algorithms/        JSON inputs and expected outputs, shared with Java later
   documents/algorithms/         this plan and its test cases
-  scripts/                      add, check, pack and publish
+  scripts/                      add and check algorithms, with templates. Pack and publish come in KI-44.
 guide/utilities/algorithms/     knowledgebase page
 ```
 
@@ -118,7 +118,7 @@ Each algorithm can report what it does to an `onStep` function: compare, swap, c
 
 Each algorithm has one entry: time and extra space, whether it is stable, whether it is exact, when to use it, when to avoid it, and its lesson example. The comparison tables, chooser and lessons all read it. The Java docs and MCP server can read it later.
 
-A unit test fails if an exported algorithm has no catalogue entry, lesson or shared test cases.
+`pnpm algorithm:check` fails if an exported algorithm has no catalogue entry, lesson or shared test cases.
 
 ### Comparisons separate theory from measurement
 
@@ -171,7 +171,7 @@ All commands run from `utilities/`.
 | Command | What it does |
 |---|---|
 | `pnpm algorithm:new <family> <name>` | Creates the source file, export, catalogue entry, shared test cases, unit test and lesson from templates. `--new-family` also creates a family and its entry point. |
-| `pnpm algorithm:check` | Fails if any algorithm is missing one of those parts, still has template text, or cannot be reached from the chooser. CI runs it on every pull request. |
+| `pnpm algorithm:check` | Fails if any algorithm is missing one of those parts or still has a `TODO(<name>)`. KI-43 adds the check that the chooser can reach it. CI runs it on every pull request. |
 | `pnpm changeset` | Records what changed and whether it is a patch, minor or major change |
 | `pnpm release:version` | Sets the next version and writes the changelog from those records |
 | `pnpm release:pack` | Builds the package file, lists its contents, and tests that exact file in empty projects |

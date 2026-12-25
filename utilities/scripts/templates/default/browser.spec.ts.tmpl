@@ -1,0 +1,20 @@
+import { button, expect, expectNoAccessibilityFaults, slider, test } from './fixtures';
+
+test('steps from start to finish on a small phone, with no accessibility faults', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 320, height: 640 });
+  await page.goto('/algorithms/{{id}}');
+  await expectNoAccessibilityFaults(page);
+
+  const last = Number(await slider(page).getAttribute('max'));
+  for (let step = 1; step <= last; step++) {
+    await button(page, 'Next').click();
+    await expect(slider(page)).toHaveValue(String(step));
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
+  }
+  await expect(button(page, 'Play again')).toBeVisible();
+  await expectNoAccessibilityFaults(page, 'last step');
+});
+
+// {{unfinished}}: test every control this lesson adds, including wrong input.

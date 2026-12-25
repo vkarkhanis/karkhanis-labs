@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{{title}}, step by step | Karkhanis Labs</title>
+    <meta
+      name="description"
+      content="{{unfinished}}: one or two sentences for search results."
+    />
+    <link rel="stylesheet" href="/src/styles.css" />
+  </head>
+  <body>
+    <header class="site-header">
+      <nav aria-label="Main">
+        <a class="logo" href="/">Karkhanis Labs</a>
+        <a href="/algorithms">Algorithms</a>
+      </nav>
+    </header>
+    <main>
+      <h1>{{title}}</h1>
+      <p class="intro">{{unfinished}}: explain the idea with an everyday example.</p>
+      <noscript><p>Turn on JavaScript to use this page.</p></noscript>
+      <div id="root"></div>
+    </main>
+    <div id="footer"></div>
+    <script vite-ignore src="/assets/footer/footer.js"></script>
+    <script type="module" src="/src/pages/{{id}}.tsx"></script>
+  </body>
+</html>

@@ -4,11 +4,7 @@ import {
   type SortCounts,
   type SortStep,
 } from '@ki/algorithms/steps/sorting';
-
-export interface Paper {
-  readonly name: string;
-  readonly marks: number;
-}
+import { toPapers, type Paper } from './papers';
 
 /** What the lesson shows at one step. Positions count from 0. */
 export interface MergeSortFrame {
@@ -30,10 +26,7 @@ export interface MergeSortFrame {
 
 /** Sorts the marks with the library, and turns each step it reports into a frame. */
 export function mergeSortFrames(marks: readonly number[]): MergeSortFrame[] {
-  let papers: readonly Paper[] = marks.map((mark, index) => ({
-    name: String.fromCharCode(65 + index),
-    marks: mark,
-  }));
+  let papers: readonly Paper[] = toPapers(marks);
 
   const steps: SortStep[] = [];
   const result = mergeSort(papers, { compare: (a, b) => a.marks - b.marks }, (step) =>

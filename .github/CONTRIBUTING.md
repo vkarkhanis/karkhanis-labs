@@ -77,6 +77,7 @@ Start with the libraries and lessons, from the repository root. The website test
 cd utilities
 pnpm install --frozen-lockfile
 pnpm build
+pnpm algorithm:check
 pnpm typecheck
 pnpm lint
 pnpm test:coverage
@@ -110,7 +111,7 @@ GitHub runs these same commands on every pull request to `stage`, `main` or a `f
 | `unit` | Build, then unit tests with the 85% coverage gate |
 | `huedown-e2e` | Build, then the Huedown Playwright suite |
 | `site-e2e` | Build the lessons the way a deploy does, then the static page Playwright suite |
-| `utilities-unit (22)`, `utilities-unit (24)` | Build, type check, lint, unit tests with the 85% coverage gate, then the packed library in an empty project, in `utilities/` on Node 22 and 24 |
+| `utilities-unit (22)`, `utilities-unit (24)` | Build, `algorithm:check`, type check, lint, unit tests with the 85% coverage gate, then the packed library in an empty project, in `utilities/` on Node 22 and 24 |
 | `algorithms-e2e` | Build, then the algorithm lessons Playwright suite |
 
 - **When a browser check fails**, its run page has a download named after it, such as `site-e2e-report`, with the Playwright report and screenshots. It is kept for 7 days.

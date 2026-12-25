@@ -1,0 +1,14 @@
+import { {{camel}} } from '../src/sorting/index.js';
+import { {{camel}} as withSteps } from '../src/steps/sorting.js';
+import own from '../../../test-cases/algorithms/{{id}}.json' with { type: 'json' };
+import { describeSort } from './support/sort-behaviour.js';
+
+describeSort('{{camel}}', {
+  sort: {{camel}},
+  sortWithSteps: withSteps,
+  cases: own.cases,
+  // {{unfinished}}: true if equal items keep their original order.
+  stable: false,
+});
+
+// {{unfinished}}: test its steps, a large list, and its most comparisons.

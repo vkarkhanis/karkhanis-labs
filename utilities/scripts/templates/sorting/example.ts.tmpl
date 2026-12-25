@@ -1,0 +1,13 @@
+import { {{camel}} } from '@ki/algorithms/sorting';
+
+interface Paper {
+  student: string;
+  marks: number;
+}
+
+// {{unfinished}}: test this in the lesson's unit test.
+export function sortPapers(papers: Paper[]): Paper[] {
+  const result = {{camel}}(papers, { compare: (a, b) => a.marks - b.marks });
+  if (!result.ok) throw new Error(result.error.message);
+  return result.value;
+}

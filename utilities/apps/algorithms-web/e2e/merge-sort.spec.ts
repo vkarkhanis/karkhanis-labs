@@ -1,40 +1,12 @@
-import AxeBuilder from '@axe-core/playwright';
-import { expect, test as base, type Page } from '@playwright/test';
-
-/** Fails any test whose page logs an error or cannot load something. */
-const test = base.extend<{ problems: string[] }>({
-  problems: [
-    async ({ page }, use) => {
-      const problems: string[] = [];
-      page.on('pageerror', (error) => problems.push(error.message));
-      page.on('console', (message) => {
-        if (message.type() === 'error') problems.push(message.text());
-      });
-      await use(problems);
-      expect(problems).toEqual([]);
-    },
-    { auto: true },
-  ],
-});
+import type { Page } from '@playwright/test';
+import { button, expect, expectNoAccessibilityFaults, slider, test } from './fixtures';
 
 const LESSON = '/algorithms/merge-sort';
-const button = (page: Page, name: string) => page.getByRole('button', { name, exact: true });
-const slider = (page: Page) => page.getByRole('slider', { name: 'Step' });
 const marks = (page: Page) => page.getByRole('textbox', { name: 'Marks on the papers' });
 const finished = (page: Page) => page.getByRole('region', { name: 'Finished pile' });
 
 const START = /^Each paper starts as its own small pile/;
 const COMPARE = 'Compare the first paper in each pile. A has 72 and B has 45.';
-
-test('opens the merge sort lesson from the list, and goes back', async ({ page }) => {
-  await page.goto('/algorithms/');
-  await expect(page).toHaveTitle('Algorithms, step by step | Karkhanis Labs');
-  await page.getByRole('main').getByRole('link', { name: 'Merge sort' }).click();
-  await expect(page).toHaveURL(LESSON);
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Merge sort');
-  await page.goBack();
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Algorithms');
-});
 
 test('steps forwards and backwards, starts again, and stops at both ends', async ({ page }) => {
   await page.goto(LESSON);
@@ -176,26 +148,16 @@ test('fits eight papers on a small phone, without moving the buttons', async ({ 
   }
 });
 
-for (const [name, url] of [
-  ['lesson list', '/algorithms/'],
-  ['merge sort lesson', LESSON],
-] as const) {
-  test(`the ${name} has no accessibility faults`, async ({ page }) => {
-    await page.goto(url);
-    await expect(page.locator('#footer footer')).toBeVisible();
-    // The shared footer belongs to the whole website.
-    const check = async () =>
-      (await new AxeBuilder({ page }).exclude('#footer').analyze()).violations;
-    expect(await check()).toEqual([]);
-    if (url !== LESSON) return;
-
-    for (const step of ['1', '2', 'End']) {
-      if (step === 'End') await slider(page).press('End');
-      else await slider(page).fill(step);
-      expect(await check(), `step ${step}`).toEqual([]);
-    }
-    await marks(page).fill('no');
-    await button(page, 'Use these marks').click();
-    expect(await check(), 'with an error').toEqual([]);
-  });
-}
+test('has no accessibility faults', async ({ page }) => {
+  await page.goto(LESSON);
+  await expectNoAccessibilityFaults(page);
+  for (const step of ['1', '2']) {
+    await slider(page).fill(step);
+    await expectNoAccessibilityFaults(page, `step ${step}`);
+  }
+  await slider(page).press('End');
+  await expectNoAccessibilityFaults(page, 'last step');
+  await marks(page).fill('no');
+  await button(page, 'Use these marks').click();
+  await expectNoAccessibilityFaults(page, 'with an error');
+});

@@ -1,4 +1,4 @@
-import { existsSync, readFileSync } from 'node:fs';
+import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { catalogue, type CatalogueEntry } from '@ki/algorithms/catalogue';
 import { render, screen } from '@testing-library/react';
@@ -10,15 +10,17 @@ import { sortPapers } from '../src/sorting/merge-sort.example';
 
 const mergeSort = catalogue.find(({ id }) => id === 'merge-sort') as CatalogueEntry;
 
-describe('every algorithm in the library', () => {
-  it.each(catalogue.map(({ id, name }) => [id, name]))('%s has a lesson page', (id, name) => {
-    const file = resolve(import.meta.dirname, `../${id}.html`);
-    expect(existsSync(file)).toBe(true);
-    const page = new DOMParser().parseFromString(readFileSync(file, 'utf8'), 'text/html');
-    expect(page.title).toBe(`${name}, step by step | Karkhanis Labs`);
-    expect(page.querySelector('h1')?.textContent).toBe(name);
-    expect(page.querySelector('meta[name=description]')?.getAttribute('content')).toBeTruthy();
-  });
+describe('every lesson page', () => {
+  it.each(catalogue.map(({ id, name }) => [id, name]))(
+    '%s has its own title and description',
+    (id, name) => {
+      const file = resolve(import.meta.dirname, `../${id}.html`);
+      const page = new DOMParser().parseFromString(readFileSync(file, 'utf8'), 'text/html');
+      expect(page.title).toBe(`${name}, step by step | Karkhanis Labs`);
+      expect(page.querySelector('h1')?.textContent).toBe(name);
+      expect(page.querySelector('meta[name=description]')?.getAttribute('content')).toBeTruthy();
+    },
+  );
 });
 
 it('lists each lesson with a link', () => {

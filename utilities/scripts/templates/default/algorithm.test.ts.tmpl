@@ -1,0 +1,19 @@
+import { describe, expect, it } from 'vitest';
+import { {{camel}} } from '../src/{{family}}/index.js';
+import { {{camel}} as withSteps, type {{familyPascal}}Step } from '../src/steps/{{family}}.js';
+import shared from '../../../test-cases/algorithms/{{id}}.json' with { type: 'json' };
+
+describe('{{camel}}', () => {
+  it.each(shared.cases)('$name', ({ input, expected }) => {
+    const before = [...input];
+    expect({{camel}}(input)).toStrictEqual({ ok: true, value: expected });
+    expect(input).toEqual(before);
+  });
+
+  it.each(shared.cases)('gives the same answer when it reports steps: $name', ({ input }) => {
+    const steps: {{familyPascal}}Step[] = [];
+    expect(withSteps(input, (step) => steps.push(step))).toEqual({{camel}}(input));
+  });
+
+  // {{unfinished}}: test wrong input, and compare random small inputs with a brute-force answer.
+});

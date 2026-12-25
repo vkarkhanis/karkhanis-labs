@@ -1,0 +1,23 @@
+import { useState } from 'react';
+import { PlayerControls } from '../player/PlayerControls';
+import { StepText } from '../player/StepText';
+import { usePlayer } from '../player/use-player';
+import { {{camel}}Frames, type {{pascal}}Frame } from './{{id}}-frames';
+
+const FIRST_ITEMS = [3, 1, 2];
+
+export function {{pascal}}Lesson() {
+  // {{unfinished}}: let visitors enter their own input, as the merge sort lesson does.
+  const [frames] = useState(() => {{camel}}Frames(FIRST_ITEMS));
+  const player = usePlayer(frames.length);
+  const frame = frames[player.position] as {{pascal}}Frame;
+
+  return (
+    <section className="card" aria-labelledby="lesson-heading">
+      <h2 id="lesson-heading">Watch it work</h2>
+      <StepText text={frame.text} playing={player.playing} />
+      {/* {{unfinished}}: draw the frame. Do not rely on colour alone. */}
+      <PlayerControls player={player} />
+    </section>
+  );
+}

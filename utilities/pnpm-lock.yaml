@@ -87,6 +87,8 @@ importers:
 
   packages/algorithms: {}
 
+  scripts: {}
+
 packages:
 
   '@adobe/css-tools@4.5.0':

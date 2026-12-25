@@ -1,0 +1,29 @@
+import { {{camel}}, type SortStep } from '@ki/algorithms/steps/sorting';
+import { toPapers, type Paper } from './papers';
+
+/** What the lesson shows at one step. */
+export interface {{pascal}}Frame {
+  readonly text: string;
+  readonly papers: readonly Paper[];
+  // {{unfinished}}: add which papers are being compared or moved.
+}
+
+/** Sorts the marks with the library, and turns each step it reports into a frame. */
+export function {{camel}}Frames(marks: readonly number[]): {{pascal}}Frame[] {
+  const papers = toPapers(marks);
+  const steps: SortStep[] = [];
+  const result = {{camel}}(papers, { compare: (a, b) => a.marks - b.marks }, (step) =>
+    steps.push(step),
+  );
+  if (!result.ok) throw new Error(result.error.message);
+
+  return [
+    { text: '{{unfinished}}: describe the start.', papers },
+    // {{unfinished}}: apply each step to the papers.
+    ...steps.map((step) => ({
+      text: `{{unfinished}}: say in words what "${step.type}" did and why.`,
+      papers,
+    })),
+    { text: `Done. All ${papers.length} papers are in order.`, papers: result.value },
+  ];
+}

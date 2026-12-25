@@ -12,7 +12,7 @@ import { App } from '../App';
 import { CardBack } from '../components/CardBack';
 import { CardFace } from '../components/CardFace';
 import { GameScreen } from '../screens/GameScreen';
-import { useGameStore } from '../store/gameStore';
+import { AI_FORGET_CHANCE, useGameStore } from '../store/gameStore';
 
 const SIZE = { width: 64, height: 96 };
 const ACTIONS = [CardType.Skip, CardType.Reverse, CardType.DrawTwo];
@@ -45,6 +45,47 @@ function startBigHand() {
     drawPile: cards(20, 'draw'),
   });
 }
+
+/** Three computer players with two cards each, who always forget to call Huedown. */
+function startCatching() {
+  const pair = (color: string) =>
+    COLORED.filter((card) => card.color === color && card.value !== null).slice(1, 3);
+  useGameStore.setState({ aiForgetChance: 1 });
+  gameFixtures(useGameStore).setGame({
+    opponents: 'ai',
+    hands: [COLORED.slice(0, 7), pair('RED'), pair('RED'), pair('RED')].map((hand, player) =>
+      hand.map((card) => ({ ...card, id: `${player}-${card.id}` })),
+    ),
+    drawPile: COLORED.slice(13).map((card) => ({ ...card, id: `draw-${card.id}` })),
+  });
+}
+
+/** The last round of a long game: the person holds two red cards and needs 20 points to win. */
+function startNearlyWon() {
+  const hand = (name: string, from: number) =>
+    COLORED.slice(from, from + 5).map((card) => ({ ...card, id: `${name}-${card.id}` }));
+  const { setGame, currentGame } = gameFixtures(useGameStore);
+  setGame({
+    opponents: 'ai',
+    hands: [COLORED.slice(1, 3), hand('a', 15), hand('b', 28), hand('c', 41)],
+    drawPile: COLORED.slice(13).map((card) => ({ ...card, id: `draw-${card.id}` })),
+  });
+  const game = currentGame();
+  const scores = [480, 215, 430, 0];
+  useGameStore.setState({
+    gameState: {
+      ...game,
+      roundNumber: 11,
+      scores: Object.fromEntries(game.players.map((player, i) => [player.id, scores[i]!])),
+    },
+  });
+}
+
+const SCENES = {
+  'Big hand': startBigHand,
+  Catch: startCatching,
+  'Nearly 500': startNearlyWon,
+};
 
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
   return (
@@ -85,7 +126,7 @@ function CardGallery() {
   );
 }
 
-type Shown = 'app' | 'cards' | 'big hand';
+type Shown = 'app' | 'cards' | 'game';
 
 type GameScreenProps = ComponentProps<typeof GameScreen>;
 
@@ -100,26 +141,34 @@ function CornerButton({ title, onPress }: { title: string; onPress: () => void }
 /** The app with buttons for hard-to-reach screens. index.js uses it only in test builds. */
 export function TestApp() {
   const [view, setView] = useState<Shown>('app');
-  const showApp = () => setView('app');
-  const showBigHand = () => {
-    startBigHand();
-    setView('big hand');
+  const showApp = () => {
+    useGameStore.setState({ aiForgetChance: AI_FORGET_CHANCE });
+    setView('app');
   };
 
   return (
     <SafeAreaProvider initialMetrics={initialWindowMetrics}>
       {view === 'app' && <App />}
       {view === 'cards' && <CardGallery />}
-      {view === 'big hand' && (
+      {view === 'game' && (
         <GameScreen {...({ navigation: { popToTop: showApp } } as GameScreenProps)} />
       )}
-      {view !== 'big hand' && (
+      {view !== 'game' && (
         <SafeAreaView pointerEvents="box-none" style={styles.corner}>
           {view === 'cards' ? (
             <CornerButton title="Back to the app" onPress={showApp} />
           ) : (
             <>
-              <CornerButton title="Big hand" onPress={showBigHand} />
+              {Object.entries(SCENES).map(([title, start]) => (
+                <CornerButton
+                  key={title}
+                  title={title}
+                  onPress={() => {
+                    start();
+                    setView('game');
+                  }}
+                />
+              ))}
               <CornerButton title="All cards" onPress={() => setView('cards')} />
             </>
           )}
@@ -134,7 +183,16 @@ const styles = StyleSheet.create({
   content: { padding: 16, paddingBottom: 80 },
   title: { color: PAPER, fontSize: 18, fontWeight: '700', marginTop: 16, marginBottom: 12 },
   cards: { flexDirection: 'row', flexWrap: 'wrap', gap: 12 },
-  corner: { position: 'absolute', right: 16, bottom: 16, flexDirection: 'row', gap: 12 },
-  button: { backgroundColor: PAPER, borderRadius: 12, padding: 14 },
-  buttonText: { color: BOARD_COLORS.feltDark, fontSize: 16, fontWeight: '700' },
+  corner: {
+    position: 'absolute',
+    right: 16,
+    left: 16,
+    bottom: 16,
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    justifyContent: 'flex-end',
+    gap: 8,
+  },
+  button: { backgroundColor: PAPER, borderRadius: 12, padding: 12 },
+  buttonText: { color: BOARD_COLORS.feltDark, fontSize: 14, fontWeight: '700' },
 });

@@ -14,5 +14,9 @@ name: A round against 9 computer players
 
 - runFlow: parts/play-round.yaml
 - assertVisible: 'You won!|Computer \d won'
-- tapOn: 'Home'
+- assertVisible: 'Round 1\. (You|They) get \d+ points?'
+- tapOn: 'Quit'
+- tapOn:
+    text: '(?i)Quit'
+    below: 'Your scores will be lost.'
 - assertVisible: 'Huedown Classic'

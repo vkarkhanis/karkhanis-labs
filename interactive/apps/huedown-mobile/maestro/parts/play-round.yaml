@@ -1,9 +1,10 @@
-# Plays until somebody wins: a card if one can be played, or else the draw pile.
+# Plays until somebody wins the round: a card if one can be played, or else the draw pile.
+# It calls Huedown, and catches computer players who forget to.
 appId: com.interactive.huedown
 ---
 - repeat:
     while:
-      notVisible: 'Play again'
+      notVisible: 'Next round|Play again'
     commands:
       - runFlow:
           when:
@@ -12,6 +13,14 @@ appId: com.interactive.huedown
           commands:
             - tapOn:
                 id: 'huedown-button'
+                optional: true
+      - runFlow:
+          when:
+            visible:
+              id: 'catch-button'
+          commands:
+            - tapOn:
+                id: 'catch-button'
                 optional: true
       - runFlow:
           when:

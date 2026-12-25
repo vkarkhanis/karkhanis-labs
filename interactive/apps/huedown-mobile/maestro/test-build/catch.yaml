@@ -1,0 +1,12 @@
+# Needs a build made with EXPO_PUBLIC_SHOW_ALL_CARDS=1. Its Catch game has computer players who always
+# forget. In other builds they forget at random, so a test can't wait for it.
+appId: com.interactive.huedown
+name: Catch a computer player who forgot to call Huedown
+---
+- launchApp:
+    clearState: true
+- tapOn: 'Catch'
+- tapOn: 'RED 1'
+- tapOn:
+    id: 'catch-button'
+- assertVisible: 'Computer \d was caught and draws 2 cards!'

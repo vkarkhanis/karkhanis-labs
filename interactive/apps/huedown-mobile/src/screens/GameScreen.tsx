@@ -1,6 +1,7 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   Alert,
+  AppState,
   BackHandler,
   Pressable,
   StyleSheet,
@@ -18,15 +19,16 @@ import {
 } from '@ki/huedown-engine';
 import { BOARD_COLORS, CARD_COLORS, INK, PAPER } from '@ki/huedown-theme';
 import { ColorPicker } from '../components/game/ColorPicker';
+import { CountdownButton } from '../components/game/CountdownButton';
 import { GameTable } from '../components/game/GameTable';
 import { Hand } from '../components/game/Hand';
-import { HuedownButton } from '../components/game/HuedownButton';
 import { RoundOver } from '../components/game/RoundOver';
 import type { ScreenProps } from '../navigation/types';
 import { useGameStore } from '../store/gameStore';
 import { MUTED } from '../theme/colors';
 import { gameSizesFor } from '../theme/gameSizes';
 import { cardCount, inAppWords, playerName } from '../theme/names';
+import { getRoundResult } from '../theme/roundResult';
 
 /** The person always sits first. The rest are computer players. */
 const ME = 0;
@@ -36,7 +38,7 @@ const NOTICE_MS = 2000;
 export function GameScreen({ navigation }: ScreenProps<'Game'>) {
   const { width, height } = useWindowDimensions();
   const store = useGameStore();
-  const { gameState: game, resetGame } = store;
+  const { gameState: game, resetGame, pauseGame, resumeGame } = store;
 
   const [notice, setNotice] = useState<string | null>(null);
   useEffect(() => {
@@ -48,8 +50,18 @@ export function GameScreen({ navigation }: ScreenProps<'Game'>) {
   // The game ends when this screen closes, so the table stays in view while it slides away.
   useEffect(() => resetGame, [resetGame]);
 
+  // A phone call or another app must not cost the person cards.
+  useEffect(() => {
+    const listener = AppState.addEventListener('change', (state) =>
+      state === 'active' ? resumeGame() : pauseGame(),
+    );
+    return () => listener.remove();
+  }, [pauseGame, resumeGame]);
+
+  const result = useMemo(() => game && getRoundResult(game), [game]);
+
   const askToQuit = useCallback(() => {
-    Alert.alert('Quit this game?', 'You will lose this round.', [
+    Alert.alert('Quit this game?', 'Your scores will be lost.', [
       { text: 'Keep playing', style: 'cancel' },
       { text: 'Quit', style: 'destructive', onPress: () => navigation.popToTop() },
     ]);
@@ -63,12 +75,13 @@ export function GameScreen({ navigation }: ScreenProps<'Game'>) {
 
   // The second tap of a double tap can land on whatever moved under the finger, so it is ignored.
   const lastMove = useRef(0);
-  const once = (move: () => void) => {
-    const now = Date.now();
-    if (now - lastMove.current < DOUBLE_TAP_MS) return;
-    lastMove.current = now;
+  const atOnce = (move: () => void) => {
+    lastMove.current = Date.now();
     setNotice(null);
     move();
+  };
+  const once = (move: () => void) => {
+    if (Date.now() - lastMove.current >= DOUBLE_TAP_MS) atOnce(move);
   };
 
   if (!game) return null;
@@ -79,7 +92,7 @@ export function GameScreen({ navigation }: ScreenProps<'Game'>) {
   const playableIds = new Set(
     myTurn ? getCurrentPlayerPlayableCards(game).map((card) => card.id) : [],
   );
-  const winner = game.roundWinner === null ? null : game.players[game.roundWinner]!;
+  const forgot = store.catchTargetIndex === null ? null : game.players[store.catchTargetIndex]!;
   const sizes = gameSizesFor(width, height);
 
   const play = (card: Card) =>
@@ -96,8 +109,15 @@ export function GameScreen({ navigation }: ScreenProps<'Game'>) {
       }
     });
 
+  const nextRound = () => {
+    // Scored and dealt in one step, so a second tap finds no finished round to score again.
+    store.endRoundAction();
+    store.startNewRoundAction();
+  };
+
   let status = '';
   if (notice) status = notice;
+  else if (forgot) status = `${playerName(forgot)} didn't call Huedown!`;
   else if (store.message) status = inAppWords(store.message);
   else if (store.aiThinking) status = `${playerName(current)} is thinking…`;
   else if (myTurn) status = store.hasDrawn ? 'Play a card or pass' : 'Your turn!';
@@ -122,7 +142,28 @@ export function GameScreen({ navigation }: ScreenProps<'Game'>) {
           canDraw={myTurn && !store.hasDrawn}
           onDraw={() => once(store.drawCard)}
         />
-        {store.huedownTimerActive && <HuedownButton onPress={store.pressHuedownButton} />}
+        {store.huedownTimerDeadline !== null && (
+          <CountdownButton
+            testID="huedown-button"
+            title="Huedown!"
+            hint="Tap it in time"
+            label="Huedown!"
+            deadline={store.huedownTimerDeadline}
+            pausedAt={store.pausedAt}
+            onPress={() => atOnce(store.pressHuedownButton)}
+          />
+        )}
+        {forgot && (
+          <CountdownButton
+            testID="catch-button"
+            title="Catch!"
+            hint={`${playerName(forgot)} forgot`}
+            label={`Catch ${playerName(forgot)}`}
+            deadline={store.catchDeadline!}
+            pausedAt={store.pausedAt}
+            onPress={() => atOnce(store.catchAction)}
+          />
+        )}
       </View>
 
       <Text
@@ -173,8 +214,10 @@ export function GameScreen({ navigation }: ScreenProps<'Game'>) {
         onCancel={() => once(store.closeColorPicker)}
       />
       <RoundOver
-        winner={winner}
-        onPlayAgain={() => store.startGame(game.config)}
+        result={result}
+        onNextRound={() => once(nextRound)}
+        onQuit={askToQuit}
+        onPlayAgain={() => once(() => store.startGame(game.config))}
         onHome={() => navigation.popToTop()}
       />
     </SafeAreaView>

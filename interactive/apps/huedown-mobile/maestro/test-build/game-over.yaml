@@ -1,0 +1,23 @@
+# Needs a build made with EXPO_PUBLIC_SHOW_ALL_CARDS=1.
+appId: com.interactive.huedown
+name: Win the game from close to 500 points
+---
+- launchApp:
+    clearState: true
+- tapOn: 'Nearly 500'
+- runFlow: ../parts/play-round.yaml
+# Someone else can win this round, so play on until the game is over.
+- repeat:
+    while:
+      notVisible: 'Play again'
+    commands:
+      - tapOn:
+          text: 'Next round'
+          optional: true
+      - runFlow: ../parts/play-round.yaml
+- assertVisible: '(You win|Computer \d wins) the game!'
+- assertVisible: 'Place 1: .*'
+- assertVisible: 'Place 2: .*'
+- assertVisible: 'Place 3: .*'
+- tapOn: 'Home'
+- assertVisible: 'Huedown Classic'

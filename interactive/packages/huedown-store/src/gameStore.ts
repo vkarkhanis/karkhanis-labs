@@ -12,7 +12,7 @@ import {
   chooseAfterDraw,
   AIActionType,
 } from '@ki/huedown-engine';
-import type { CardColor, GameConfig, GameState } from '@ki/huedown-engine';
+import type { AIAction, CardColor, GameConfig, GameState } from '@ki/huedown-engine';
 
 export interface GameStore {
   /** Current game state (null if no game active) */
@@ -39,6 +39,16 @@ export interface GameStore {
   huedownTimerPlayerIndex: number | null;
   /** Handle for the penalty timeout so we can cancel it */
   _huedownTimerHandle: ReturnType<typeof setTimeout> | null;
+  /** How often a computer player forgets to call Huedown, from 0 (never) to 1. An app can change it */
+  aiForgetChance: number;
+  /** The computer player who forgot to call Huedown and can still be caught */
+  catchTargetIndex: number | null;
+  /** When the chance to catch them ends (ms) */
+  catchDeadline: number | null;
+  /** Handle for the end of that chance so we can cancel it */
+  _catchHandle: ReturnType<typeof setTimeout> | null;
+  /** When the game was paused (ms), or null while it runs. Countdowns stand still at this time */
+  pausedAt: number | null;
   /** Handle for the computer's next turn so we can cancel it */
   _aiTurnHandle: ReturnType<typeof setTimeout> | null;
 
@@ -50,6 +60,11 @@ export interface GameStore {
   callHuedownAction: () => void;
   pressHuedownButton: () => void;
   challengeHuedownAction: (targetIndex: number) => void;
+  /** Catches the computer player who forgot to call Huedown. They draw 2 cards */
+  catchAction: () => void;
+  /** Stops the countdowns and the computer players, for example while the app is in the background */
+  pauseGame: () => void;
+  resumeGame: () => void;
   endRoundAction: () => void;
   startNewRoundAction: () => void;
   openColorPicker: (cardIndex: number) => void;
@@ -62,7 +77,8 @@ type SetState = (partial: Partial<GameStore>) => void;
 type GetState = () => GameStore;
 
 const AI_TURN_DELAY_MS = 1000;
-const HUEDOWN_TIMER_MS = 4000;
+/** Time to call Huedown, and to catch a computer player who forgot. */
+export const HUEDOWN_TIMER_MS = 4000;
 
 const NO_HUEDOWN_TIMER = {
   huedownTimerActive: false,
@@ -70,6 +86,8 @@ const NO_HUEDOWN_TIMER = {
   huedownTimerPlayerIndex: null,
   _huedownTimerHandle: null,
 };
+
+const NO_CATCH = { catchTargetIndex: null, catchDeadline: null, _catchHandle: null };
 
 /**
  * The game's starting state and actions. Each app passes this to its own copy of zustand's `create`,
@@ -85,7 +103,10 @@ export const createGameStore = (set: SetState, get: GetState): GameStore => ({
   gameMode: null,
   lastAiAction: null,
   _aiTurnHandle: null,
+  aiForgetChance: 0,
+  pausedAt: null,
   ...NO_HUEDOWN_TIMER,
+  ...NO_CATCH,
 
   startGame: (config: GameConfig) => {
     cancelTimers(get);
@@ -93,6 +114,8 @@ export const createGameStore = (set: SetState, get: GetState): GameStore => ({
     const state = createGame(config);
     set({
       ...NO_HUEDOWN_TIMER,
+      ...NO_CATCH,
+      pausedAt: null,
       gameState: state,
       aiThinking: false,
       hasDrawn: false,
@@ -125,6 +148,7 @@ export const createGameStore = (set: SetState, get: GetState): GameStore => ({
       }
     }
 
+    closeCatch(set, get);
     set({
       gameState: newState,
       colorPickerOpen: false,
@@ -148,6 +172,7 @@ export const createGameStore = (set: SetState, get: GetState): GameStore => ({
     const { gameState, hasDrawn } = get();
     if (!gameState || hasDrawn) return;
 
+    closeCatch(set, get);
     const settled = settleHuedownTimer(gameState, set, get);
     const result = drawCardAction(settled);
     if (!result) {
@@ -220,6 +245,42 @@ export const createGameStore = (set: SetState, get: GetState): GameStore => ({
     }
   },
 
+  catchAction: () => {
+    const { gameState, catchTargetIndex } = get();
+    if (!gameState || catchTargetIndex === null) return;
+
+    closeCatch(set, get);
+    const caught = applyHuedownPenalty(gameState, catchTargetIndex);
+    if (!caught) return;
+
+    const { name } = gameState.players[catchTargetIndex]!;
+    set({ gameState: caught, message: `${name} was caught and draws 2 cards!` });
+    setTimeout(() => set({ message: null }), 2500);
+    scheduleAITurn(caught, set, get);
+  },
+
+  pauseGame: () => {
+    if (!get().gameState || get().pausedAt !== null) return;
+    cancelTimers(get);
+    set({ pausedAt: Date.now() });
+  },
+
+  resumeGame: () => {
+    const { gameState, pausedAt } = get();
+    if (!gameState || pausedAt === null) return;
+    set({ pausedAt: null });
+
+    const { huedownTimerPlayerIndex, huedownTimerDeadline, catchTargetIndex, catchDeadline } =
+      get();
+    if (huedownTimerPlayerIndex !== null) {
+      startHuedownTimer(huedownTimerPlayerIndex, set, get, huedownTimerDeadline! - pausedAt);
+    } else if (catchTargetIndex !== null) {
+      startCatch(catchTargetIndex, set, get, catchDeadline! - pausedAt);
+    } else {
+      scheduleAITurn(gameState, set, get);
+    }
+  },
+
   endRoundAction: () => {
     const { gameState } = get();
     if (!gameState) return;
@@ -262,15 +323,18 @@ export const createGameStore = (set: SetState, get: GetState): GameStore => ({
       message: null,
       gameMode: null,
       lastAiAction: null,
+      pausedAt: null,
       ...NO_HUEDOWN_TIMER,
+      ...NO_CATCH,
     });
   },
 });
 
-/** Stops the Huedown countdown and the computer's next turn, so neither reaches into another game. */
+/** Stops the countdowns and the computer's next turn, so none of them reaches into another game. */
 function cancelTimers(get: GetState): void {
-  const { _huedownTimerHandle, _aiTurnHandle } = get();
+  const { _huedownTimerHandle, _catchHandle, _aiTurnHandle } = get();
   if (_huedownTimerHandle) clearTimeout(_huedownTimerHandle);
+  if (_catchHandle) clearTimeout(_catchHandle);
   if (_aiTurnHandle) clearTimeout(_aiTurnHandle);
 }
 
@@ -310,9 +374,37 @@ function settleHuedownTimer(state: GameState, set: SetState, get: GetState): Gam
   return penalised;
 }
 
-/** Starts a 4-second Huedown timer for a human player who just dropped to 1 card. */
-function startHuedownTimer(playerIndex: number, set: SetState, get: GetState): void {
-  const deadline = Date.now() + HUEDOWN_TIMER_MS;
+/** Gives the person time to catch a computer player who forgot to call. The next computer waits. */
+function startCatch(
+  playerIndex: number,
+  set: SetState,
+  get: GetState,
+  ms: number = HUEDOWN_TIMER_MS,
+): void {
+  const handle = setTimeout(() => {
+    set(NO_CATCH);
+    const { gameState } = get();
+    if (gameState) scheduleAITurn(gameState, set, get);
+  }, ms);
+
+  set({ catchTargetIndex: playerIndex, catchDeadline: Date.now() + ms, _catchHandle: handle });
+}
+
+/** Ends the chance to catch a computer player, because they were caught or somebody moved. */
+function closeCatch(set: SetState, get: GetState): void {
+  const { _catchHandle } = get();
+  if (_catchHandle) clearTimeout(_catchHandle);
+  set(NO_CATCH);
+}
+
+/** Starts the Huedown timer for a human player who just dropped to 1 card. */
+function startHuedownTimer(
+  playerIndex: number,
+  set: SetState,
+  get: GetState,
+  ms: number = HUEDOWN_TIMER_MS,
+): void {
+  const deadline = Date.now() + ms;
 
   const handle = setTimeout(() => {
     const latest = get();
@@ -333,7 +425,7 @@ function startHuedownTimer(playerIndex: number, set: SetState, get: GetState): v
       set(NO_HUEDOWN_TIMER);
       scheduleAITurn(latest.gameState, set, get);
     }
-  }, HUEDOWN_TIMER_MS);
+  }, ms);
 
   set({
     huedownTimerActive: true,
@@ -345,7 +437,7 @@ function startHuedownTimer(playerIndex: number, set: SetState, get: GetState): v
 
 /** Schedules AI turns if the current player is an AI. */
 function scheduleAITurn(state: GameState, set: SetState, get: GetState): void {
-  if (state.phase !== 'PLAYING') return;
+  if (state.phase !== 'PLAYING' || get().pausedAt !== null) return;
 
   const currentPlayer = state.players[state.currentPlayerIndex];
   if (!currentPlayer?.isAI) return;
@@ -364,35 +456,13 @@ function scheduleAITurn(state: GameState, set: SetState, get: GetState): void {
       return;
     }
 
-    let updatedState = latestState;
-    const action = chooseAction(updatedState, currentIdx);
-
-    if (action.type === AIActionType.PlayCard) {
-      if (action.shouldCallHuedown) {
-        const huedownState = callHuedown(updatedState, currentIdx);
-        if (huedownState) {
-          updatedState = huedownState;
-          set({ message: `${aiPlayer.name} calls Huedown!` });
-          setTimeout(() => set({ message: null }), 1500);
-        }
-      }
-
-      const newState = playCard(updatedState, action.cardIndex!, action.chosenColor);
-      if (newState) {
-        set({
-          gameState: newState,
-          aiThinking: false,
-          lastAiAction: `${aiPlayer.name} played a card`,
-        });
-        scheduleAITurn(newState, set, get);
-        return;
-      }
-    }
+    const action = chooseAction(latestState, currentIdx);
+    if (playAsComputer(latestState, action, set, get)) return;
 
     // Draw
-    const drawResult = drawCardAction(updatedState);
+    const drawResult = drawCardAction(latestState);
     if (!drawResult) {
-      const passed = passTurn(updatedState);
+      const passed = passTurn(latestState);
       if (passed) {
         set({ gameState: passed, aiThinking: false, lastAiAction: `${aiPlayer.name} passed` });
         scheduleAITurn(passed, set, get);
@@ -400,32 +470,12 @@ function scheduleAITurn(state: GameState, set: SetState, get: GetState): void {
       return;
     }
 
-    updatedState = drawResult.state;
+    const updatedState = drawResult.state;
     set({ lastAiAction: `${aiPlayer.name} drew a card` });
 
     // Try to play drawn card
     const afterDraw = chooseAfterDraw(updatedState, currentIdx, drawResult.drawnCard);
-    if (afterDraw && afterDraw.type === AIActionType.PlayCard) {
-      if (afterDraw.shouldCallHuedown) {
-        const huedownState = callHuedown(updatedState, currentIdx);
-        if (huedownState) {
-          updatedState = huedownState;
-          set({ message: `${aiPlayer.name} calls Huedown!` });
-          setTimeout(() => set({ message: null }), 1500);
-        }
-      }
-
-      const newState = playCard(updatedState, afterDraw.cardIndex!, afterDraw.chosenColor);
-      if (newState) {
-        set({
-          gameState: newState,
-          aiThinking: false,
-          lastAiAction: `${aiPlayer.name} played a card`,
-        });
-        scheduleAITurn(newState, set, get);
-        return;
-      }
-    }
+    if (afterDraw && playAsComputer(updatedState, afterDraw, set, get)) return;
 
     // Pass
     const passed = passTurn(updatedState);
@@ -436,4 +486,27 @@ function scheduleAITurn(state: GameState, set: SetState, get: GetState): void {
   }, AI_TURN_DELAY_MS);
 
   set({ aiThinking: true, _aiTurnHandle: handle });
+}
+
+/** Plays the card a computer player chose, calling Huedown if they remember. False if it can't be played. */
+function playAsComputer(state: GameState, action: AIAction, set: SetState, get: GetState): boolean {
+  if (action.type !== AIActionType.PlayCard) return false;
+
+  const playerIndex = state.currentPlayerIndex;
+  const { name } = state.players[playerIndex]!;
+  const calls = !!action.shouldCallHuedown && Math.random() >= get().aiForgetChance;
+  const ready = calls ? callHuedown(state, playerIndex)! : state;
+
+  const newState = playCard(ready, action.cardIndex!, action.chosenColor);
+  if (!newState) return false;
+
+  if (calls) {
+    set({ message: `${name} calls Huedown!` });
+    setTimeout(() => set({ message: null }), 1500);
+  }
+  set({ gameState: newState, aiThinking: false, lastAiAction: `${name} played a card` });
+
+  if (newState.huedownPenaltyTarget === playerIndex) startCatch(playerIndex, set, get);
+  else scheduleAITurn(newState, set, get);
+  return true;
 }

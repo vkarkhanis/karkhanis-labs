@@ -478,18 +478,20 @@ AIPlayer.chooseAction(gameState, playerIndex)
 
 ### 5.4 Mobile Architecture (`apps/huedown-mobile`)
 
-Approved on 2026-12-24. Built so far: navigation, the cards, the Home screen with a button for each game (Huedown Ruthless and Huedown Two-Face are coming soon), the setup screen and a full round against 1 to 9 computer players.
+Approved on 2026-12-24. Built so far: navigation, the cards, the Home screen with a button for each game (Huedown Ruthless and Huedown Two-Face are coming soon), the setup screen and a full game of Huedown Classic to 500 points against 1 to 9 computer players.
 
 - **App**: one Expo app for Android and iOS, free and fully offline, with no accounts, ads or tracking
 - **App ID**: `com.interactive.huedown` on both platforms. It cannot change after the first store upload
-- **Navigation**: React Navigation (Home → Setup → Game → Score)
+- **Navigation**: React Navigation (Home → Setup → Game). The scores and the podium open on top of Game
 - **Native projects**: `expo prebuild` generates `android/` and `ios/` from `app.json`. They are not committed, so change `app.json`, not the generated files
 - **Title font**: Fredoka One, as on web. `app.json` builds it into the apps, so it works offline and needs no loading
 - **State**: Zustand with `createGameStore` from `@ki/huedown-store`, the same turn flow as web. The package does not use React, because web is on React 18 and mobile on React 19
-- **Cards**: `react-native-svg`, with the web design. To see every card on a device, build with `EXPO_PUBLIC_SHOW_ALL_CARDS=1`, which adds an "All cards" button, and a "Big hand" button that opens a game with 10 players and 20 cards in hand. Normal builds contain neither
+- **Cards**: `react-native-svg`, with the web design. To see every card on a device, build with `EXPO_PUBLIC_SHOW_ALL_CARDS=1`, which adds an "All cards" button, and buttons that open a game: "Big hand" (10 players and 20 cards in hand), "Catch" (computer players always forget to call Huedown) and "Nearly 500" (one round from the end). Normal builds contain none of them. The flows in `maestro/test-build` need such a build
 - **Animations**: React Native Reanimated
 - **Save and resume**: the current game is kept on the device
-- **In the background**: the 4-second Huedown countdown pauses
+- **Computer players who forget**: `aiForgetChance` in the store is 0, and the app sets it to 0.2. The web game keeps 0, so its computer players always call Huedown
+- **Scores**: `getRoundResult` asks the engine for the points and the winner, and the score screens only show them. They contain no Classic rules, so Ruthless and Two-Face can use them
+- **In the background**: the Huedown and Catch countdowns and the computer players pause (`pauseGame` and `resumeGame` in the store)
 - **Rotation**: portrait on phones, both directions on tablets
 - **Phones in a browser**: not supported by the web game, which is for desktop and tablet. Phones use the app
 
@@ -709,7 +711,7 @@ The first version is for **one player against 1 to 9 computer players**, with th
 | 3 ✅ | KI-18 | Draw the cards | Every card matches the web design and is readable on a small phone |
 | 4 ✅ | KI-19 | Setup screen and playing against the computer, with a simple Huedown button and end-of-round box | A full round works, with large hands and 10 players |
 | 5 ✅ | KI-33 | A Home screen button for each game | Classic opens, and the other two say "Coming soon" |
-| 6 | KI-20 | Classic: Huedown countdown and challenge, scores and game over | A full game to 500 works against the computer |
+| 6 ✅ | KI-20 | Classic: Huedown countdown and challenge, scores and game over | A full game to 500 works against the computer |
 | 7 ✅ | KI-47 | Rules for Ruthless and Two-Face, and this plan | [game-rules.md](game-rules.md) is agreed |
 | 8 | KI-48 | Let the engine and store run more than one game | Classic is unchanged, and a test-only game can be plugged in |
 | 9 | KI-49 | Ruthless: rules and computer players | Every rule is tested, and simulated rounds all finish |

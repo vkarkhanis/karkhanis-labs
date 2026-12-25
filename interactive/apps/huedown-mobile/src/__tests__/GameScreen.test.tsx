@@ -1,4 +1,4 @@
-import { Alert, BackHandler, ScrollView, type AlertButton } from 'react-native';
+import { Alert, AppState, BackHandler, ScrollView, type AlertButton } from 'react-native';
 import { act, fireEvent, render, screen, within } from '@testing-library/react-native';
 import type { GameState } from '@ki/huedown-engine';
 import { card, gameFixtures, type TestGame } from '@ki/huedown-store/testing';
@@ -31,6 +31,8 @@ async function play(game: TestGame) {
 
 beforeEach(() => {
   jest.useFakeTimers();
+  // Computer players remember to call Huedown, except in the tests about forgetting.
+  jest.spyOn(Math, 'random').mockReturnValue(0.99);
   popToTop.mockClear();
 });
 
@@ -298,25 +300,205 @@ describe('the last card', () => {
   });
 });
 
-describe('the end of a round', () => {
-  it('says that the person won, and Play again deals a new round', async () => {
-    await play({ hands: [[card('r9', 'RED', 9)], blues('a')] });
+describe('the countdown ring', () => {
+  /** How much of the ring is left, from 1 to 0. */
+  const ringLeft = () => {
+    const { strokeDasharray, strokeDashoffset } = screen.getByTestId('countdown-ring', {
+      includeHiddenElements: true,
+    }).props;
+    return 1 - strokeDashoffset / strokeDasharray[0];
+  };
+  const changeAppState = (state: 'active' | 'background') => {
+    const listeners = jest.mocked(AppState.addEventListener).mock.calls;
+    return act(async () => listeners.at(-1)![1](state as never));
+  };
+  const lastCard = async () => {
+    jest.spyOn(AppState, 'addEventListener');
+    await play({ hands: [[card('r9', 'RED', 9), card('r8', 'RED', 8)], blues('a')] });
     await press('RED 9');
-    expect(screen.getByRole('header', { name: 'You won!' })).toBeOnTheScreen();
+  };
 
-    await press('Play again');
-    expect(screen.queryByText('You won!')).toBeNull();
-    expect(currentGame().phase).toBe('PLAYING');
-    expect(currentGame().players).toHaveLength(2);
+  it('empties in 4 seconds', async () => {
+    await lastCard();
+    expect(ringLeft()).toBeCloseTo(1);
+    await pass(1000);
+    expect(ringLeft()).toBeCloseTo(0.75, 1);
+    await pass(2000);
+    expect(ringLeft()).toBeCloseTo(0.25, 1);
   });
 
-  it('says which computer player won, and Home leaves the game', async () => {
-    await play({ hands: [[card('r9', 'RED', 9), ...blues('h')], [card('r1', 'RED', 1)]] });
+  it('stands still while the app is in the background, and costs no cards', async () => {
+    await lastCard();
+    await pass(2000);
+    await changeAppState('background');
+    await pass(60_000);
+    expect(ringLeft()).toBeCloseTo(0.5, 1);
+    expect(handIds(0)).toEqual(['r8']);
+
+    await changeAppState('active');
+    await pass(1000);
+    expect(ringLeft()).toBeCloseTo(0.25, 1);
+    await press('Huedown!');
+    await pass(4000);
+    expect(handIds(0)).toEqual(['r8']);
+  });
+
+  it('is left behind when a second tap lands on the table', async () => {
+    await play({
+      hands: [[card('rs', 'RED', 'SKIP'), card('r9', 'RED', 9)], blues('a')],
+    });
+    await press('RED Skip');
+    await press('Huedown!');
+    await press(/^Draw pile/);
+    expect(handIds(0)).toEqual(['r9']);
+  });
+});
+
+describe('a computer player who forgets to call Huedown', () => {
+  const forget = async () => {
+    await play({
+      hands: [
+        [card('r9', 'RED', 9), ...blues('h')],
+        [card('r1', 'RED', 1), card('g7', 'GREEN', 7)],
+        blues('b'),
+      ],
+    });
+    jest.mocked(Math.random).mockReturnValue(0);
     await press('RED 9');
     await pass(AI_TURN);
+  };
+
+  it('can be caught with the Catch button', async () => {
+    await forget();
+    expect(status()).toBe("Computer 1 didn't call Huedown!");
+    expect(screen.getByText('Computer 1 forgot')).toBeOnTheScreen();
+    await press('Catch Computer 1');
+    expect(status()).toBe('Computer 1 was caught and draws 2 cards!');
+    expect(handIds(1)).toHaveLength(3);
+    expect(screen.queryByTestId('catch-button')).toBeNull();
+  });
+
+  it('gets away with it after 4 seconds', async () => {
+    await forget();
+    await pass(4000);
+    expect(screen.queryByTestId('catch-button')).toBeNull();
+    expect(status()).toBe('Computer 2 is thinking…');
+    expect(handIds(1)).toEqual(['g7']);
+  });
+});
+
+describe('the end of a round', () => {
+  const bars = () => screen.getAllByTestId('race-bar').map((b) => b.props.accessibilityLabel);
+  const places = () => screen.getAllByTestId('podium-place').map((p) => p.props.accessibilityLabel);
+
+  /** Gives each player points from earlier rounds. */
+  const withScores = (...scores: number[]) =>
+    act(async () => {
+      const game = currentGame();
+      const entries = game.players.map((p, i) => [p.id, scores[i] ?? 0]);
+      useGameStore.setState({ gameState: { ...game, scores: Object.fromEntries(entries) } });
+    });
+
+  /** The person wins with a red 9. Each computer player holds a blue 1 and a blue 2. */
+  const winRound = async (computers: number, ...scores: number[]) => {
+    const others = Array.from({ length: computers }, (_, i) => blues(`c${i}`));
+    await play({ hands: [[card('r9', 'RED', 9)], ...others] });
+    await withScores(...scores);
+    await press('RED 9');
+    await pause();
+  };
+
+  it('shows the points as a race, with the leader first', async () => {
+    await winRound(2, 100, 0, 240);
+    expect(screen.getByRole('header', { name: 'You won!' })).toBeOnTheScreen();
+    expect(screen.getByText('Round 1. You get 6 points')).toBeOnTheScreen();
+    expect(bars()).toEqual([
+      'Computer 2, 240 points',
+      'Asha, 106 points, 6 from this round',
+      'Computer 1, 0 points',
+    ]);
+    expect(screen.queryByTestId('podium-place')).toBeNull();
+  });
+
+  it('keeps the points for the next round, however fast Next round is tapped', async () => {
+    await winRound(1, 100, 50);
+    const next = button('Next round');
+    await fireEvent.press(next);
+    await fireEvent.press(next);
+    expect(screen.queryByText('You won!')).toBeNull();
+    expect(currentGame()).toMatchObject({ phase: 'PLAYING', roundNumber: 2 });
+    expect(Object.values(currentGame().scores)).toEqual([103, 50]);
+  });
+
+  it('says which computer player won, and asks before quitting', async () => {
+    jest.spyOn(Alert, 'alert').mockImplementation(() => {});
+    await play({ hands: [[card('r9', 'RED', 9), card('b', 'BLUE', 1)], [card('r1', 'RED', 1)]] });
+    await press('RED 9');
+    await press('Huedown!');
+    await pass(AI_TURN);
     expect(screen.getByRole('header', { name: 'Computer 1 won' })).toBeOnTheScreen();
-    await press('Home');
-    expect(popToTop).toHaveBeenCalledTimes(1);
+    expect(screen.getByText('Round 1. They get 1 point')).toBeOnTheScreen();
+    await fireEvent.press(screen.getAllByRole('button', { name: 'Quit' }).at(-1)!);
+    expect(Alert.alert).toHaveBeenCalledTimes(1);
+    expect(popToTop).not.toHaveBeenCalled();
+  });
+
+  describe('when somebody reaches 500 points', () => {
+    it('shows the podium, and Play again starts at 0 with the same players', async () => {
+      await winRound(3, 491, 215, 430, 80);
+      expect(screen.getByRole('header', { name: 'You win the game!' })).toBeOnTheScreen();
+      expect(screen.getByText('500 points in 1 round')).toBeOnTheScreen();
+      expect(places()).toEqual([
+        'Place 2: Computer 2, 430 points',
+        'Place 1: Asha, 500 points',
+        'Place 3: Computer 1, 215 points',
+      ]);
+      expect(bars()).toHaveLength(4);
+
+      const names = currentGame().players.map((p) => p.name);
+      await press('Play again');
+      expect(currentGame()).toMatchObject({ phase: 'PLAYING', roundNumber: 1 });
+      expect(currentGame().players.map((p) => p.name)).toEqual(names);
+      expect(Object.values(currentGame().scores)).toEqual([0, 0, 0, 0]);
+    });
+
+    it('goes on when the winner has 499', async () => {
+      await winRound(1, 496);
+      expect(button('Next round')).toBeOnTheScreen();
+    });
+
+    it('has two steps with one computer player', async () => {
+      await winRound(1, 497, 388);
+      expect(places()).toEqual(['Place 2: Computer 1, 388 points', 'Place 1: Asha, 500 points']);
+    });
+
+    it('leaves out players without points', async () => {
+      await winRound(3, 495);
+      expect(places()).toEqual(['Place 1: Asha, 504 points']);
+    });
+
+    it('gives players with the same points the same place', async () => {
+      await winRound(3, 495, 80, 80);
+      expect(places()).toEqual([
+        'Place 2: Computer 1, 80 points',
+        'Place 1: Asha, 504 points',
+        'Place 2: Computer 2, 80 points',
+      ]);
+    });
+
+    it('says when a computer player wins, and Home leaves without asking', async () => {
+      await play({
+        hands: [[card('r9', 'RED', 9), ...blues('h')], [card('r1', 'RED', 1)]],
+        state: { roundNumber: 3 },
+      });
+      await withScores(20, 499);
+      await press('RED 9');
+      await pass(AI_TURN);
+      expect(screen.getByRole('header', { name: 'Computer 1 wins the game!' })).toBeOnTheScreen();
+      expect(screen.getByText('502 points in 3 rounds')).toBeOnTheScreen();
+      await press('Home');
+      expect(popToTop).toHaveBeenCalledTimes(1);
+    });
   });
 });
 

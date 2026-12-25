@@ -90,7 +90,7 @@
       <div class="card section" id="huedown" style="--secA: var(--accent); --secB: var(--accent2);">
         <div class="hd"><h2><span class="section-icon" aria-hidden="true"></span>Calling Huedown</h2></div>
         <div class="bd">
-          <div class="section"><p>When you are down to one card, a large Huedown! button appears with a 4-second countdown. Press it in time, or you draw 2 cards. If the next player plays or draws before you press it, you draw the 2 cards at once. If a Skip gives you another turn, your own next move counts too. Computer players wait for the countdown, and always call Huedown themselves.</p></div>
+          <div class="section"><p>When you are down to one card, a large Huedown! button appears with a 4-second countdown. Press it in time, or you draw 2 cards. If the next player plays or draws before you press it, you draw the 2 cards at once. If a Skip gives you another turn, your own next move counts too. Computer players wait for the countdown. In the web game, they always call Huedown themselves. In the app, they forget 1 time in 5: tap the Catch! button within 4 seconds, and before you play or draw, and they draw 2 cards.</p></div>
         </div>
       </div>
 
@@ -108,9 +108,9 @@
             <thead><tr><th scope="col">Part</th><th scope="col">Where</th><th scope="col">Job</th></tr></thead>
             <tbody>
               <tr><td>Engine</td><td><code>packages/huedown-engine/src/core</code></td><td><code>GameEngine</code> runs turns and rounds, <code>RuleEngine</code> decides what can be played, <code>ActionResolver</code> applies card effects, <code>ScoreEngine</code> counts points and <code>AIPlayer</code> picks computer moves.</td></tr>
-              <tr><td>Store</td><td><code>packages/huedown-store/src/gameStore.ts</code></td><td>Holds the current game, takes the computer turns after a 1-second pause, and runs the Huedown countdown. Starting or quitting a game cancels both. Web and mobile share it: each app passes <code>createGameStore</code> to its own copy of Zustand.</td></tr>
+              <tr><td>Store</td><td><code>packages/huedown-store/src/gameStore.ts</code></td><td>Holds the current game, takes the computer turns after a 1-second pause, and runs the Huedown countdown. It also runs the time to catch a computer player who forgot to call, and can pause everything while the app is in the background. How often they forget is set by each app: never on web. Starting or quitting a game cancels all of it. Web and mobile share it: each app passes <code>createGameStore</code> to its own copy of Zustand.</td></tr>
               <tr><td>Web screens</td><td><code>apps/huedown-web/src/screens</code></td><td>Home (<code>/</code>), Lobby (<code>/lobby</code>), Game (<code>/game</code>) and Score (<code>/score</code>). Game and Score return to Home when no game is running.</td></tr>
-              <tr><td>App screens</td><td><code>apps/huedown-mobile/src/screens</code></td><td>Home, Setup and Game. On Game, the computer players sit around the piles and the hand is one row that swipes sideways. Leaving Game ends the game.</td></tr>
+              <tr><td>App screens</td><td><code>apps/huedown-mobile/src/screens</code></td><td>Home, Setup and Game. On Game, the computer players sit around the piles and the hand is one row that swipes sideways. The scores after each round, and the podium at the end of the game, open on top of Game. Leaving Game ends the game.</td></tr>
               <tr><td>Look</td><td><code>packages/huedown-theme</code></td><td>The colours for every card and screen, and each card’s label and symbol, on web and mobile. In both apps, <code>CardFace</code> and <code>CardBack</code> draw the cards.</td></tr>
             </tbody>
           </table></div>
@@ -138,7 +138,7 @@
         <div class="bd">
           <ul class="list">
             <li class="item"><strong>Web</strong><span>Every web feature in the feature list is marked complete. It is not hosted online yet.</span></li>
-            <li class="item"><strong>Mobile</strong><span>The Android and iOS app plays a full round against 1 to 9 computer players. This is Huedown Classic on the Home screen. The Huedown Ruthless and Huedown Two-Face buttons do nothing yet. Both games are planned for the first version, for one player against the computer. Their rules are in <code>documents/huedown/game-rules.md</code>. Playing with friends in the app comes in a later version. For the next steps, see <code>documents/huedown/implementation-plan.md</code>. The web game is for desktop and tablet screens, and phones will use the app.</span></li>
+            <li class="item"><strong>Mobile</strong><span>The Android and iOS app plays a full game to 500 points against 1 to 9 computer players. This is Huedown Classic on the Home screen. The Huedown Ruthless and Huedown Two-Face buttons do nothing yet. Both games are planned for the first version, for one player against the computer. Their rules are in <code>documents/huedown/game-rules.md</code>. Playing with friends in the app comes in a later version. For the next steps, see <code>documents/huedown/implementation-plan.md</code>. The web game is for desktop and tablet screens, and phones will use the app.</span></li>
             <li class="item"><strong>Full lists</strong><span>See <code>documents/huedown/features.md</code> for every feature and its status.</span></li>
           </ul>
         </div>

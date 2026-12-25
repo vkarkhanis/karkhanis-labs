@@ -1,45 +1,5 @@
 import type { Card } from '@ki/huedown-engine';
-import { CARD_COLORS, HUE_ORDER, INK, PAPER } from '@ki/huedown-theme';
-
-const COLOR_MAP: Record<string, string> = CARD_COLORS;
-
-function getCardSymbol(card: Card): string {
-  switch (card.type) {
-    case 'NUMBER':
-      return String(card.value ?? '');
-    case 'SKIP':
-      return '\u{1F6AB}';
-    case 'REVERSE':
-      return '\u{1F504}';
-    case 'DRAW_TWO':
-      return '+2';
-    case 'WILD':
-      return 'W';
-    case 'WILD_DRAW_FOUR':
-      return '+4';
-    default:
-      return '?';
-  }
-}
-
-function getCardLabel(card: Card): string {
-  switch (card.type) {
-    case 'NUMBER':
-      return String(card.value ?? '');
-    case 'SKIP':
-      return 'Skip';
-    case 'REVERSE':
-      return 'Rev';
-    case 'DRAW_TWO':
-      return '+2';
-    case 'WILD':
-      return 'Wild';
-    case 'WILD_DRAW_FOUR':
-      return '+4';
-    default:
-      return '';
-  }
-}
+import { HUE_ORDER, INK, PAPER, SIGN_STROKE, getCardDesign } from '@ki/huedown-theme';
 
 interface CardFaceProps {
   card: Card;
@@ -60,11 +20,7 @@ export function CardFace({
   playable = false,
   disabled = false,
 }: CardFaceProps) {
-  const isWild = card.type === 'WILD' || card.type === 'WILD_DRAW_FOUR';
-  const bgColor = isWild ? INK : (COLOR_MAP[card.color ?? ''] ?? '#666');
-  const textColor = card.color === 'YELLOW' ? INK : PAPER;
-  const symbol = getCardSymbol(card);
-  const label = getCardLabel(card);
+  const { background, labelColor, label, symbol, isWild } = getCardDesign(card);
 
   const centerX = width / 2;
   const centerY = height / 2;
@@ -94,7 +50,7 @@ export function CardFace({
         width={width - 2}
         height={height - 2}
         rx={width * 0.12}
-        fill={bgColor}
+        fill={background}
         stroke={PAPER}
         strokeOpacity="0.35"
         strokeWidth="2"
@@ -125,21 +81,28 @@ export function CardFace({
         ))}
 
       {/* Center symbol */}
-      <text
-        x={centerX}
-        y={centerY + width * 0.02}
-        textAnchor="middle"
-        dominantBaseline="middle"
-        fill={INK}
-        stroke={isWild ? PAPER : 'none'}
-        strokeWidth={isWild ? width * 0.05 : 0}
-        paintOrder="stroke"
-        fontSize={width * 0.32}
-        fontFamily="'Fredoka One', cursive"
-        fontWeight="bold"
-      >
-        {symbol}
-      </text>
+      {typeof symbol === 'string' ? (
+        <text
+          x={centerX}
+          y={centerY + width * 0.02}
+          textAnchor="middle"
+          dominantBaseline="middle"
+          fill={INK}
+          stroke={isWild ? PAPER : 'none'}
+          strokeWidth={isWild ? width * 0.05 : 0}
+          paintOrder="stroke"
+          fontSize={width * 0.32}
+          fontFamily="'Fredoka One', cursive"
+          fontWeight="bold"
+        >
+          {symbol}
+        </text>
+      ) : (
+        <g transform={`translate(${centerX}, ${centerY}) scale(${width / 100})`}>
+          <path d={symbol.lines} fill="none" stroke={INK} strokeWidth={SIGN_STROKE} />
+          {symbol.solid && <path d={symbol.solid} fill={INK} />}
+        </g>
+      )}
 
       {/* Corner labels: top left, and the same turned upside down at bottom right */}
       {[0, 180].map((angle) => (
@@ -147,7 +110,7 @@ export function CardFace({
           key={angle}
           x={width * 0.1}
           y={width * 0.22}
-          fill={textColor}
+          fill={labelColor}
           fontSize={width * 0.16}
           fontFamily="'Fredoka One', cursive"
           fontWeight="bold"

@@ -3,7 +3,7 @@
   "version": "0.0.1",
   "private": true,
   "type": "module",
-  "description": "The Huedown colours, shared by the web game and the mobile app",
+  "description": "The Huedown colours and card design, shared by the web game and the mobile app",
   "main": "./src/index.ts",
   "types": "./src/index.ts",
   "exports": {
@@ -18,6 +18,9 @@
     "test:coverage": "vitest run --coverage",
     "clean": "rm -rf dist coverage",
     "lint": "eslint src/"
+  },
+  "dependencies": {
+    "@ki/huedown-engine": "workspace:*"
   },
   "devDependencies": {
     "@ki/tsconfig": "workspace:*",

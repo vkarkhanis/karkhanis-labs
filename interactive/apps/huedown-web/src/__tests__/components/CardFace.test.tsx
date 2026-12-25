@@ -1,7 +1,7 @@
 import { describe, it, expect, vi } from 'vitest';
 import { render, screen, fireEvent } from '@testing-library/react';
 import { CardFace } from '../../components/cards/CardFace';
-import { CARD_COLORS, HUE_ORDER } from '@ki/huedown-theme';
+import { CARD_COLORS, HUE_ORDER, INK } from '@ki/huedown-theme';
 import type { Card } from '@ki/huedown-engine';
 import { CardColor, CardType } from '@ki/huedown-engine';
 
@@ -66,6 +66,17 @@ describe('CardFace', () => {
     const texts = container.querySelectorAll('text');
     const labels = Array.from(texts).map((t) => t.textContent);
     expect(labels).toContain('+4');
+  });
+
+  it.each([CardType.Skip, CardType.Reverse])('draws our own sign on a %s card', (type) => {
+    const card = makeCard({ type, value: undefined });
+    const { container } = render(<CardFace card={card} width={80} />);
+    const sign = container.querySelector('g');
+    expect(sign?.getAttribute('transform')).toBe('translate(40, 75) scale(0.8)');
+    expect(sign?.querySelector('path')?.getAttribute('stroke')).toBe(INK);
+    // Only the two corner labels are text, so no emoji is left.
+    expect(container.querySelectorAll('text')).toHaveLength(2);
+    expect(container.textContent).toMatch(/^[A-Za-z]+$/);
   });
 
   it('fires onClick when clicked', () => {

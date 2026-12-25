@@ -58,10 +58,11 @@ All game logic strictly follows the **classic color-matching rules**. Key clarif
 
 ## 3. Card Design
 
-Huedown has its own look. Cards are SVG, drawn by `CardFace.tsx` and `CardBack.tsx`. All colors come from `@ki/huedown-theme`, shared by web and mobile. See `card-preview.html` for every card type.
+Huedown has its own look. Cards are SVG, drawn by `CardFace.tsx` and `CardBack.tsx` in each app. The colors, labels and symbols come from `@ki/huedown-theme`, shared by web and mobile. If you change a card's layout, change it in both apps. See `card-preview.html` for every card type.
 
 - **Palette**: Red `#D7263D`, Yellow `#F5B041`, Green `#1B998B`, Blue `#4361EE`, ink `#1B1735`, paper `#FBF7EF`
 - **Card face**: full card color, a paper-colored diamond in the center with the number or symbol, and a label in two opposite corners
+- **Skip and Reverse**: our own drawn signs. Do not use emoji on cards, because every phone draws them differently
 - **Wild cards**: ink background, with the four hues in bands across the diamond
 - **Card back**: ink background, with the four hues stepping down from left to right above the Huedown name
 - **Table**: midnight purple
@@ -472,7 +473,7 @@ AIPlayer.chooseAction(gameState, playerIndex)
 
 ### 5.4 Mobile Architecture (`apps/huedown-mobile`)
 
-Approved on 2026-12-24. Built so far: navigation, the Home screen, and a "Still shuffling…" screen that stands in for the Lobby until KI-19.
+Approved on 2026-12-24. Built so far: navigation, the cards, the Home screen, and a "Still shuffling…" screen that stands in for the Lobby until KI-19.
 
 - **App**: one Expo app for Android and iOS, free and fully offline, with no accounts, ads or tracking
 - **App ID**: `com.interactive.huedown` on both platforms. It cannot change after the first store upload
@@ -480,7 +481,8 @@ Approved on 2026-12-24. Built so far: navigation, the Home screen, and a "Still 
 - **Native projects**: `expo prebuild` generates `android/` and `ios/` from `app.json`. They are not committed, so change `app.json`, not the generated files
 - **Title font**: Fredoka One, as on web. `app.json` builds it into the apps, so it works offline and needs no loading
 - **State**: Zustand with `createGameStore` from `@ki/huedown-store`, the same turn flow as web. The package does not use React, because web is on React 18 and mobile on React 19
-- **Cards**: `react-native-svg`, with the web design. **Animations**: React Native Reanimated
+- **Cards**: `react-native-svg`, with the web design. To see every card on a device, build with `EXPO_PUBLIC_SHOW_ALL_CARDS=1`, which adds an "All cards" button. Normal builds do not contain it
+- **Animations**: React Native Reanimated
 - **Save and resume**: the current game is kept on the device
 - **In the background**: the 4-second Huedown countdown pauses
 - **Rotation**: portrait on phones, both directions on tablets
@@ -697,7 +699,7 @@ Each step is one Jira issue, one branch and one pull request into the base branc
 |---|------|------|---------------|
 | 1 ✅ | KI-16 | Share the turn flow between web and mobile | The web game behaves the same and all its tests pass |
 | 2 ✅ | KI-17 | Create the app with a Home screen | It opens on both platforms, with a first Maestro flow and unit tests on GitHub |
-| 3 | KI-18 | Draw the cards | Every card matches the web design and is readable on a small phone |
+| 3 ✅ | KI-18 | Draw the cards | Every card matches the web design and is readable on a small phone |
 | 4 | KI-19 | Setup screen and playing against the computer | A full round works, with large hands and 10 players |
 | 5 | KI-20 | Local multiplayer, Huedown call, scores and game over | A full game to 500 works in both modes |
 | 6 | KI-21 | Save and resume | Closing the app does not lose the game |

@@ -51,7 +51,7 @@ export function CountdownButton(props: CountdownButtonProps) {
             cx={SIZE / 2}
             cy={SIZE / 2}
             r={RADIUS}
-            fill="none"
+            fill={CARD_COLORS.YELLOW}
             stroke={INK}
             strokeWidth={RING}
           />
@@ -101,7 +101,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     paddingHorizontal: RING + 8,
     borderRadius: SIZE / 2,
-    backgroundColor: CARD_COLORS.YELLOW,
+    backgroundColor: INK,
   },
   pressed: { opacity: 0.7 },
   ring: { position: 'absolute', top: 0, left: 0 },

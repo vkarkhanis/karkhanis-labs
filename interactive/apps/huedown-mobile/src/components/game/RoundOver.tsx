@@ -1,3 +1,4 @@
+import { useRef, type ComponentRef } from 'react';
 import { Modal, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { BOARD_COLORS, PAPER } from '@ki/huedown-theme';
@@ -29,12 +30,8 @@ export function RoundOver({ result, onNextRound, onQuit, onPlayAgain, onHome }: 
         <Box
           title={result.winner.isAI ? `${result.winner.name} wins the game!` : 'You win the game!'}
           message={`${points(result.winner.total)} in ${result.round} ${result.round === 1 ? 'round' : 'rounds'}`}
-          buttons={
-            <>
-              <Button title="Play again" onPress={onPlayAgain} />
-              <Button title="Home" quiet onPress={onHome} />
-            </>
-          }
+          next={['Play again', onPlayAgain]}
+          leave={['Home', onHome]}
         >
           <Podium standings={result.standings} />
           <RaceBars {...result} />
@@ -44,12 +41,8 @@ export function RoundOver({ result, onNextRound, onQuit, onPlayAgain, onHome }: 
         <Box
           title={result.winner.isAI ? `${result.winner.name} won` : 'You won!'}
           message={`Round ${result.round}. ${result.winner.isAI ? 'They' : 'You'} get ${points(result.winner.gained)}`}
-          buttons={
-            <>
-              <Button title="Next round" onPress={onNextRound} />
-              <Button title="Quit" quiet onPress={onQuit} />
-            </>
-          }
+          next={['Next round', onNextRound]}
+          leave={['Quit', onQuit]}
         >
           <RaceBars {...result} />
         </Box>
@@ -61,12 +54,14 @@ export function RoundOver({ result, onNextRound, onQuit, onPlayAgain, onHome }: 
 interface BoxProps {
   title: string;
   message: string;
-  /** They stay in view while the scores scroll. */
-  buttons: React.ReactNode;
+  /** The two buttons, which stay in view while the scores scroll. */
+  next: [title: string, onPress: () => void];
+  leave: [title: string, onPress: () => void];
   children: React.ReactNode;
 }
 
-function Box({ title, message, buttons, children }: BoxProps) {
+function Box({ title, message, next, leave, children }: BoxProps) {
+  const scores = useRef<ComponentRef<typeof ScrollView>>(null);
   const { top, bottom } = useSafeAreaInsets();
   return (
     <View style={[styles.screen, { paddingTop: top + 16, paddingBottom: bottom + 16 }]}>
@@ -75,10 +70,25 @@ function Box({ title, message, buttons, children }: BoxProps) {
         <Text style={styles.message} maxFontSizeMultiplier={1.4}>
           {message}
         </Text>
-        <ScrollView testID="scores" style={styles.scores}>
+        {/* The scroll bar shows that there are more players than fit. */}
+        <ScrollView
+          ref={scores}
+          testID="scores"
+          style={styles.scores}
+          indicatorStyle="white"
+          persistentScrollbar
+          onContentSizeChange={() => scores.current?.flashScrollIndicators()}
+        >
           {children}
         </ScrollView>
-        {buttons}
+        <View style={styles.buttons}>
+          <View style={styles.next}>
+            <Button title={next[0]} onPress={next[1]} />
+          </View>
+          <View style={styles.leave}>
+            <Button title={leave[0]} quiet onPress={leave[1]} />
+          </View>
+        </View>
       </View>
     </View>
   );
@@ -104,4 +114,7 @@ const styles = StyleSheet.create({
   message: { color: PAPER, fontSize: 16, textAlign: 'center' },
   // Takes only the room its rows need, and scrolls when there is less.
   scores: { flexGrow: 0, flexShrink: 1, marginBottom: 6 },
+  buttons: { flexDirection: 'row', gap: 10 },
+  next: { flex: 2 },
+  leave: { flex: 1 },
 });

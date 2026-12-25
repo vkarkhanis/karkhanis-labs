@@ -420,6 +420,16 @@ describe('the end of a round', () => {
     expect(screen.queryByTestId('podium-place')).toBeNull();
   });
 
+  it('shows the scroll bar when the scores appear, in case they do not all fit', async () => {
+    const flash = jest.fn();
+    jest
+      .spyOn(ScrollView.prototype ?? {}, 'flashScrollIndicators' as never)
+      .mockImplementation(flash as never);
+    await winRound(9);
+    await fireEvent(screen.getByTestId('scores'), 'contentSizeChange', 300, 500);
+    expect(flash).toHaveBeenCalled();
+  });
+
   it('keeps the points for the next round, however fast Next round is tapped', async () => {
     await winRound(1, 100, 50);
     const next = button('Next round');

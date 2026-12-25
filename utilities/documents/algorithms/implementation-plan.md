@@ -51,13 +51,13 @@ if (result.ok) {
 
 ```ts
 type Result<T> =
-  | { ok: true; value: T; stats?: RunStats }
+  | { ok: true; value: T }
   | { ok: false; error: { code: ErrorCode; message: string } };
 
 type ErrorCode = 'INVALID_INPUT' | 'NO_SOLUTION' | 'LIMIT_EXCEEDED';
 ```
 
-`RunStats` holds counts such as comparisons and moves. It is filled in only when the caller asks for it.
+Counts such as comparisons and moves come from the lesson build. See section 5.
 
 ### Rules for every algorithm
 
@@ -85,7 +85,8 @@ type ErrorCode = 'INVALID_INPUT' | 'NO_SOLUTION' | 'LIMIT_EXCEEDED';
 ```
 utilities/                      new pnpm workspace, separate from interactive/
   packages/algorithms/          the published library
-    src/core/                   Result, errors, stats, steps
+    src/core/                   Result, errors, ordering
+    src/steps/                  the lesson build: the same algorithms, reporting each step
     src/sorting/
     src/searching/
     src/scheduling/
@@ -106,10 +107,12 @@ guide/utilities/algorithms/     knowledgebase page
 
 ### Lessons run the real library code
 
-Each algorithm accepts an optional `onStep` function and reports what it does: compare, swap, choose, visit. The lesson page records those steps and plays them forwards and backwards.
+Each algorithm can report what it does to an `onStep` function: compare, swap, choose, visit. The lesson page records those steps and plays them forwards and backwards.
 
 - Lessons cannot drift from the code people install.
-- Without `onStep`, the extra cost must be small. Issue 2 measures this on merge sort. If it is over 5%, steps move to a separate build of the same source.
+- One source makes two builds. The normal build has no step code. The lesson build is imported from `<package>/steps/<family>`.
+- **Why two builds:** in a trial on 25 December 2026, unused step hooks slowed merge sort by about 5% to 20%, over the 5% limit. The normal build had no measurable slowdown.
+- In the source, step code goes behind `if (RECORD_STEPS)`. The package test fails if any of it reaches the normal build.
 
 ### One catalogue feeds everything
 
@@ -215,7 +218,7 @@ Each row is one Jira issue, one branch and one pull request to the base branch `
 | # | Jira | Issue | Needs | Done when |
 |---|---|---|---|---|
 | 1 | KI-34 | Set up the `utilities/` workspace, Firebase exclusion, lint, CI and `Result` | – | CI passes and a test proves no `utilities/` file is published |
-| 2 | KI-35 | Build the core and merge sort end to end: stats, steps, catalogue entry, shared test cases | 1 | The package test passes and the `onStep` cost is recorded |
+| 2 | KI-35 | Build the core and merge sort end to end: steps, catalogue entry, shared test cases | 1 | The package test passes and the normal build has no step code |
 | 3 | KI-36 | Build the lesson player with the merge sort lesson, host it, and add the `algorithms-e2e` job | 2 | The lesson works in a Firebase preview |
 | 4 | KI-37 | Add `algorithm:new` and `algorithm:check` | 3 | A new algorithm is created with every part, and the check rejects it until it is finished |
 | 5 | KI-38 | Finish sorting: insertion, quick and heap, with lessons | 4 | All four pass the listed and random tests |
@@ -255,5 +258,5 @@ Issue 4 comes after that review so its templates copy a design you have approved
 | Allow separate version tags for the library | Yes, and update `CONTRIBUTING.md` | Approved |
 | Versioning tool | Changesets | Approved |
 | Licence | MIT, for the library folder only | Approved |
-| Package name | Your organisation's npm scope plus `algorithms`. Availability has not been checked. | Open: needed for KI-35 |
+| Package name | Your organisation's npm scope plus `algorithms`. Availability has not been checked. | Open: needed for KI-44 |
 | Who publishes | You publish 1.0.0 from your npm account. Automate it later. | Open: needed for KI-46 |

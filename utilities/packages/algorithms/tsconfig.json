@@ -12,8 +12,9 @@
     "noUnusedParameters": true,
     "noFallthroughCasesInSwitch": true,
     "verbatimModuleSyntax": true,
+    "resolveJsonModule": true,
     "skipLibCheck": true,
     "noEmit": true
   },
-  "include": ["src", "__tests__", "vitest.config.ts"]
+  "include": ["src", "__tests__", "package-tests/*.ts", "*.config.ts"]
 }

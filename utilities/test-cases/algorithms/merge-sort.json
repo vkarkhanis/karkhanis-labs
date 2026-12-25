@@ -1,0 +1,20 @@
+{
+  "cases": [
+    {
+      "name": "odd number of items",
+      "input": [3, 1, 2],
+      "order": "ascending",
+      "expected": [1, 2, 3]
+    }
+  ],
+  "stable": {
+    "input": [
+      { "id": "B", "key": 2 },
+      { "id": "A", "key": 1 },
+      { "id": "C", "key": 2 },
+      { "id": "D", "key": 1 }
+    ],
+    "expected": ["A", "D", "B", "C"]
+  },
+  "mostComparisons": { "size": 8, "limit": 17 }
+}

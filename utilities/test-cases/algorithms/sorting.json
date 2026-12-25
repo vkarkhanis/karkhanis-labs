@@ -1,0 +1,42 @@
+{
+  "cases": [
+    { "name": "empty", "input": [], "order": "ascending", "expected": [] },
+    { "name": "one item", "input": [7], "order": "ascending", "expected": [7] },
+    {
+      "name": "mixed order",
+      "input": [5, 2, 9, 1],
+      "order": "ascending",
+      "expected": [1, 2, 5, 9]
+    },
+    {
+      "name": "already sorted",
+      "input": [1, 2, 3, 4, 5],
+      "order": "ascending",
+      "expected": [1, 2, 3, 4, 5]
+    },
+    {
+      "name": "reversed",
+      "input": [5, 4, 3, 2, 1],
+      "order": "ascending",
+      "expected": [1, 2, 3, 4, 5]
+    },
+    {
+      "name": "duplicates",
+      "input": [3, 1, 3, 2, 1],
+      "order": "ascending",
+      "expected": [1, 1, 2, 3, 3]
+    },
+    {
+      "name": "negative numbers",
+      "input": [0, -5, 3, -1],
+      "order": "ascending",
+      "expected": [-5, -1, 0, 3]
+    },
+    {
+      "name": "largest first",
+      "input": [5, 2, 9, 1],
+      "order": "descending",
+      "expected": [9, 5, 2, 1]
+    }
+  ]
+}

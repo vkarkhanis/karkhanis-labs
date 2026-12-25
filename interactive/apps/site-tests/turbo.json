@@ -3,6 +3,12 @@
   "tasks": {
     "build": {
       "outputs": []
+    },
+    "test": {
+      "cache": false
+    },
+    "test:coverage": {
+      "cache": false
     }
   }
 }

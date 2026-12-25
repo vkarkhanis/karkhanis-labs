@@ -1,0 +1,29 @@
+{
+  "name": "karkhanis-utilities",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Libraries for developers, by Karkhanis Labs",
+  "type": "module",
+  "scripts": {
+    "build": "pnpm -r run build",
+    "typecheck": "pnpm -r run typecheck",
+    "lint": "eslint . --max-warnings 0 && prettier --check .",
+    "format": "prettier --write .",
+    "test": "pnpm -r run test",
+    "test:coverage": "pnpm -r run test:coverage"
+  },
+  "packageManager": "pnpm@9.12.0",
+  "engines": {
+    "node": "^22.13.0 || >=24.0.0"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@types/node": "^22",
+    "@vitest/coverage-v8": "^5.1.2",
+    "eslint": "^10.17.0",
+    "prettier": "^3.10.3",
+    "typescript": "~6.0.0",
+    "typescript-eslint": "^8.77.0",
+    "vitest": "^5.1.2"
+  }
+}

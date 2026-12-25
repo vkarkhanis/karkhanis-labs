@@ -1,0 +1,10 @@
+{
+  "$schema": "https://unpkg.com/@changesets/config@4.1.0/schema.json",
+  "changelog": "@changesets/cli/changelog",
+  "commit": false,
+  "access": "public",
+  "baseBranch": "origin/stage",
+  "updateInternalDependencies": "patch",
+  "ignore": ["@ki/algorithms-web", "@ki/algorithm-scripts"],
+  "privatePackages": { "version": true, "tag": false }
+}

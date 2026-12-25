@@ -2,7 +2,7 @@
   "name": "@ki/algorithm-scripts",
   "version": "0.0.0",
   "private": true,
-  "description": "Creates and checks the parts of each algorithm",
+  "description": "Creates and checks algorithms, and releases the library",
   "type": "module",
   "scripts": {
     "typecheck": "tsc",

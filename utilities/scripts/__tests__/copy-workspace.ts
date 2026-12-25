@@ -14,7 +14,14 @@ import { onTestFinished } from 'vitest';
 
 const UTILITIES = resolve(import.meta.dirname, '../..');
 const INTERACTIVE = resolve(UTILITIES, '../interactive');
-const SKIP = new Set(['node_modules', 'dist', 'coverage', 'test-results', 'playwright-report']);
+const SKIP = new Set([
+  'node_modules',
+  'dist',
+  'release',
+  'coverage',
+  'test-results',
+  'playwright-report',
+]);
 
 /** Copies the real workspace to a temporary folder, so tests can change it. */
 export function copyWorkspace() {

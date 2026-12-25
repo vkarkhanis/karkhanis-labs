@@ -95,7 +95,7 @@ utilities/                      new pnpm workspace, separate from interactive/
   apps/algorithms-web/          lessons, comparisons and chooser
   test-cases/algorithms/        JSON inputs and expected outputs, shared with Java later
   documents/algorithms/         this plan and its test cases
-  scripts/                      add and check algorithms, with templates. Pack and publish come in KI-44.
+  scripts/                      add and check algorithms, with templates, and release the library
 guide/utilities/algorithms/     knowledgebase page
 ```
 
@@ -207,7 +207,7 @@ Before anything is removed, it is marked as deprecated for at least one minor ve
 3. Tag that commit, for example `algorithms-v1.1.0`, then merge `stage` to `main` as usual.
 4. Check out the tag, then run `pnpm release:pack` and `pnpm release:publish`.
 
-`release:publish` stops if there are uncommitted changes, the commit is not tagged, the tag and package versions differ, the tagged commit is not in `main`, or that version is already on npm. It asks for confirmation before publishing.
+`release:publish` stops if there are uncommitted changes, the commit is not tagged, the tag and package versions differ, the tagged commit is not in `main`, that version is already on npm, the package file is not the tested one, or the package is still marked private. It asks for confirmation before publishing.
 
 A published version is never replaced. If a release is faulty, mark it as deprecated on npm and publish a patch.
 
@@ -258,5 +258,5 @@ Issue 4 comes after that review so its templates copy a design you have approved
 | Allow separate version tags for the library | Yes, and update `CONTRIBUTING.md` | Approved |
 | Versioning tool | Changesets | Approved |
 | Licence | MIT, for the library folder only | Approved |
-| Package name | Your organisation's npm scope plus `algorithms`. Availability has not been checked. | Open: needed for KI-44 |
+| Package name | Your organisation's npm scope plus `algorithms`. Availability has not been checked. | Open: needed for KI-46. The scripts read the name from `package.json`. |
 | Who publishes | You publish 1.0.0 from your npm account. Automate it later. | Open: needed for KI-46 |

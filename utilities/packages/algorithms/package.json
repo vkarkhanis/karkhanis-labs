@@ -31,7 +31,7 @@
     "typecheck": "tsc",
     "test": "vitest run",
     "test:coverage": "vitest run --coverage",
-    "test:package": "pnpm run build && vitest run --config vitest.package.config.ts"
+    "test:package": "vitest run --config vitest.package.config.ts"
   },
   "engines": {
     "node": ">=22.12.0"

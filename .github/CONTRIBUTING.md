@@ -56,7 +56,7 @@ git tag -a v1.1.0 -m "v1.1.0" origin/stage
 git push origin v1.1.0
 ```
 
-Libraries in `utilities/` have their own versions, because people install them separately. Put the library name first: `algorithms-v1.0.0`.
+Libraries in `utilities/` have their own versions, because people install them separately. Put the library name first: `algorithms-v1.0.0`. To release one, follow [Release a version](../utilities/README.md#release-a-version).
 
 If `stage` changes after tagging, test it again and create a new tag. Do not move an existing one.
 
@@ -81,7 +81,7 @@ pnpm algorithm:check
 pnpm typecheck
 pnpm lint
 pnpm test:coverage
-pnpm test:package
+pnpm release:pack
 pnpm test:e2e
 ```
 
@@ -111,7 +111,7 @@ GitHub runs these same commands on every pull request to `stage`, `main` or a `f
 | `unit` | Build, then unit tests with the 85% coverage gate |
 | `huedown-e2e` | Build, then the Huedown Playwright suite |
 | `site-e2e` | Build the lessons the way a deploy does, then the static page Playwright suite |
-| `utilities-unit (22)`, `utilities-unit (24)` | Build, `algorithm:check`, type check, lint, unit tests with the 85% coverage gate, then the packed library in an empty project, in `utilities/` on Node 22 and 24 |
+| `utilities-unit (22)`, `utilities-unit (24)` | Build, `algorithm:check`, type check, lint, unit tests with the 85% coverage gate, then `release:pack`, which uses the packed library in an empty project, in `utilities/` on Node 22 and 24 |
 | `algorithms-e2e` | Build, then the algorithm lessons Playwright suite |
 
 - **When a browser check fails**, its run page has a download named after it, such as `site-e2e-report`, with the Playwright report and screenshots. It is kept for 7 days.

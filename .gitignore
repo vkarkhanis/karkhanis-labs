@@ -73,5 +73,8 @@ node_modules/
 # Built from utilities/apps/algorithms-web before every deploy
 /algorithms/
 
+# Package files made by `pnpm release:pack`
+/utilities/release/
+
 # Turborepo cache (written here when interactive/ is built from a git worktree)
 .turbo/

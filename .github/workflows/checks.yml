@@ -151,8 +151,8 @@ jobs:
       - run: pnpm lint
       - name: Unit tests with the coverage gate
         run: pnpm test:coverage
-      - name: Install and use the packed library
-        run: pnpm test:package
+      - name: Pack the library, then install and use it
+        run: pnpm release:pack
 
   algorithms-e2e:
     runs-on: ubuntu-24.04

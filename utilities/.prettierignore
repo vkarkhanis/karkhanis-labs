@@ -4,3 +4,4 @@ documents/
 pnpm-lock.yaml
 playwright-report/
 test-results/
+release/

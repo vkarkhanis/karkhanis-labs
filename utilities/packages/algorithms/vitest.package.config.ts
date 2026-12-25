@@ -1,6 +1,6 @@
 import { defineConfig } from 'vitest/config';
 
-// Tests the packed file in dist/, so run it with `pnpm test:package`, which builds first.
+// Tests the package file named by PACKAGE_FILE. `pnpm release:pack` makes the file, then runs this.
 export default defineConfig({
   test: { environment: 'node', include: ['package-tests/*.test.ts'], hookTimeout: 60_000 },
 });

@@ -13,8 +13,7 @@ import { join, resolve } from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { build } from 'vite';
 
-const PACKAGE = resolve(import.meta.dirname, '..');
-const CASES = resolve(PACKAGE, '../../test-cases/algorithms');
+const CASES = resolve(import.meta.dirname, '../../../test-cases/algorithms');
 const TSC = createRequire(import.meta.url).resolve('typescript/bin/tsc');
 
 /** An empty project outside the workspace, with only the packed library installed. */
@@ -37,13 +36,12 @@ const useLibrary = `
 const printed = /^[1-9]\d* merge-sort {"ok":true,"value":\[1,2,5,9\]}\n$/;
 
 beforeAll(() => {
+  const file = process.env.PACKAGE_FILE;
+  if (file === undefined) throw new Error('Run "pnpm release:pack", which sets PACKAGE_FILE.');
   project = realpathSync(mkdtempSync(join(tmpdir(), 'algorithms-package-')));
-  run('npm', ['pack', '--pack-destination', project], PACKAGE);
-  const [file] = readdirSync(project);
-  if (file === undefined) throw new Error('npm pack made no file');
 
   writeFileSync(join(project, 'package.json'), '{ "name": "consumer", "private": true }');
-  run('npm', ['install', '--offline', '--no-audit', '--no-fund', `./${file}`]);
+  run('npm', ['install', '--offline', '--no-audit', '--no-fund', file]);
   installed = join(project, 'node_modules/@ki/algorithms');
 });
 

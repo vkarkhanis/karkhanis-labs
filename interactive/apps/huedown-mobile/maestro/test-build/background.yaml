@@ -5,7 +5,10 @@ name: Leaving the app pauses the Huedown countdown
 - launchApp:
     clearState: true
 - tapOn: 'Nearly 500'
-- tapOn: 'RED 1'
+# The moving ring would make Maestro wait for most of the countdown.
+- tapOn:
+    text: 'RED 1'
+    waitToSettleTimeoutMs: 50
 - pressKey: Home
 # Much longer than the 4-second countdown.
 - extendedWaitUntil:
@@ -14,6 +17,7 @@ name: Leaving the app pauses the Huedown countdown
     optional: true
 - launchApp:
     stopApp: false
-- assertVisible:
+- tapOn:
     id: 'huedown-button'
+    waitToSettleTimeoutMs: 50
 - assertVisible: 'Asha: 1 card'

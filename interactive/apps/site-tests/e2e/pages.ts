@@ -84,4 +84,18 @@ export const PAGES: SitePage[] = [
     heading: 'Huedown: How To Play and How It Works',
     footer: 'own',
   },
+  {
+    file: 'algorithms/index.html',
+    url: '/algorithms',
+    title: 'Algorithms, step by step | Karkhanis Labs',
+    heading: 'Algorithms',
+    footer: 'shared',
+  },
+  {
+    file: 'algorithms/merge-sort.html',
+    url: '/algorithms/merge-sort',
+    title: 'Merge sort, step by step | Karkhanis Labs',
+    heading: 'Merge sort',
+    footer: 'shared',
+  },
 ];

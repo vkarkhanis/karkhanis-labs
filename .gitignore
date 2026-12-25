@@ -70,5 +70,8 @@ node_modules/
 
 .DS_Store
 
+# Built from utilities/apps/algorithms-web before every deploy
+/algorithms/
+
 # Turborepo cache (written here when interactive/ is built from a git worktree)
 .turbo/

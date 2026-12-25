@@ -71,16 +71,7 @@ If `stage` changes after tagging, test it again and create a new tag. Do not mov
 
 Run these locally before every release, and put the results in the pull request. Everything must pass.
 
-```bash
-cd interactive
-pnpm install --frozen-lockfile
-pnpm build
-pnpm test:coverage
-pnpm --filter @ki/huedown-web test:e2e
-pnpm --filter @ki/site-tests test:e2e
-```
-
-Then the libraries, from the repository root:
+Start with the libraries and lessons, from the repository root. The website tests need the built lessons.
 
 ```bash
 cd utilities
@@ -90,9 +81,25 @@ pnpm typecheck
 pnpm lint
 pnpm test:coverage
 pnpm test:package
+pnpm test:e2e
+```
+
+Then the games and website, from the repository root:
+
+```bash
+cd interactive
+pnpm install --frozen-lockfile
+pnpm build
+pnpm test:coverage
+pnpm --filter @ki/huedown-web test:e2e
+pnpm --filter @ki/site-tests test:e2e
 ```
 
 When a mobile app exists, its full Maestro suite is part of these checks.
+
+### What a deploy builds
+
+Firebase builds the algorithm lessons into `/algorithms/` before every deploy or preview. The computer that deploys needs pnpm 9 and Node.js 22.13 or later. Git ignores that folder, so edit the lessons in `utilities/apps/algorithms-web`.
 
 ### What runs automatically
 
@@ -102,10 +109,11 @@ GitHub runs these same commands on every pull request to `stage`, `main` or a `f
 |---|---|
 | `unit` | Build, then unit tests with the 85% coverage gate |
 | `huedown-e2e` | Build, then the Huedown Playwright suite |
-| `site-e2e` | The static page Playwright suite |
+| `site-e2e` | Build the lessons the way a deploy does, then the static page Playwright suite |
 | `utilities-unit (22)`, `utilities-unit (24)` | Build, type check, lint, unit tests with the 85% coverage gate, then the packed library in an empty project, in `utilities/` on Node 22 and 24 |
+| `algorithms-e2e` | Build, then the algorithm lessons Playwright suite |
 
-- **When `huedown-e2e` or `site-e2e` fails**, its run page has a `huedown-e2e-report` or `site-e2e-report` download with the Playwright report and screenshots. It is kept for 7 days.
+- **When a browser check fails**, its run page has a download named after it, such as `site-e2e-report`, with the Playwright report and screenshots. It is kept for 7 days.
 - **Flaky tests** pass on the retry, so the check stays green. The run's summary page lists them. Fix them, do not ignore them.
 - **Do not rename a check.** Branch rules refer to these names.
 

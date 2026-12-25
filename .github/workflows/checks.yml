@@ -96,8 +96,13 @@ jobs:
         with:
           node-version: 24
           cache: pnpm
-          cache-dependency-path: interactive/pnpm-lock.yaml
+          cache-dependency-path: |
+            interactive/pnpm-lock.yaml
+            utilities/pnpm-lock.yaml
       - run: pnpm install --frozen-lockfile
+      - name: Build the lessons with the commands a deploy runs
+        working-directory: .
+        run: bash -ec "$(jq -er '.hosting.predeploy[]' firebase.json)"
       - name: Install Chromium
         run: pnpm --filter @ki/site-tests exec playwright install --with-deps chromium
       - name: Static page tests
@@ -146,3 +151,41 @@ jobs:
         run: pnpm test:coverage
       - name: Install and use the packed library
         run: pnpm test:package
+
+  algorithms-e2e:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: utilities
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+        with:
+          package_json_file: utilities/package.json
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          cache: pnpm
+          cache-dependency-path: utilities/pnpm-lock.yaml
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm build
+      - name: Install Chromium
+        run: pnpm --filter @ki/algorithms-web exec playwright install --with-deps chromium
+      - name: Lesson browser tests
+        timeout-minutes: 5
+        run: pnpm --filter @ki/algorithms-web test:e2e --reporter=list,github,html
+        env:
+          PLAYWRIGHT_HTML_OPEN: never
+      - name: Keep the report and screenshots
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: algorithms-e2e-report
+          path: |
+            utilities/apps/algorithms-web/playwright-report/
+            utilities/apps/algorithms-web/test-results/
+          if-no-files-found: ignore
+          retention-days: 7

@@ -140,8 +140,8 @@ These come from how the repository works today.
 | Today | Change needed |
 |---|---|
 | Firebase publishes the repository root and excludes only `interactive/**` | Exclude `utilities/**` **before** any source is added there |
-| No built app is hosted yet | Build the web app into `/algorithms/` at the root, ignored by Git. A `predeploy` hook in `firebase.json` builds it, so a deploy cannot leave it out. |
-| Site tests fail when a published page is not listed | List the lesson pages in `site-tests`, and build them in the `site-e2e` job |
+| No built app is hosted yet | Done in KI-36: build the web app into `/algorithms/` at the root, ignored by Git. A `predeploy` hook in `firebase.json` builds it, so a deploy cannot leave it out. |
+| Site tests fail when a published page is not listed | Done in KI-36: list the lesson pages in `site-tests`, and build them in the `site-e2e` job |
 | CI runs only in `interactive/` | Add a `utilities-unit` job now, and an `algorithms-e2e` job with the web app in KI-36 |
 | Shared TypeScript settings use `bundler` module resolution | Use `NodeNext` for the library. Otherwise the published files can fail when Node loads them directly. |
 | `CONTRIBUTING.md` allows one version for the whole repository | Give the library its own tags, such as `algorithms-v1.0.0` |
@@ -219,7 +219,7 @@ Each row is one Jira issue, one branch and one pull request to the base branch `
 |---|---|---|---|---|
 | 1 | KI-34 | Set up the `utilities/` workspace, Firebase exclusion, lint, CI and `Result` | – | CI passes and a test proves no `utilities/` file is published |
 | 2 | KI-35 | Build the core and merge sort end to end: steps, catalogue entry, shared test cases | 1 | The package test passes and the normal build has no step code |
-| 3 | KI-36 | Build the lesson player with the merge sort lesson, host it, and add the `algorithms-e2e` job | 2 | The lesson works in a Firebase preview |
+| 3 | KI-36 | Build the lesson player with the merge sort lesson, host it, and add the `algorithms-e2e` job | 2 | Playwright covers every control, and the user has tried the lesson and passed it |
 | 4 | KI-37 | Add `algorithm:new` and `algorithm:check` | 3 | A new algorithm is created with every part, and the check rejects it until it is finished |
 | 5 | KI-38 | Finish sorting: insertion, quick and heap, with lessons | 4 | All four pass the listed and random tests |
 | 6 | KI-39 | Add searching, with lessons | 4 | Same as 5 |

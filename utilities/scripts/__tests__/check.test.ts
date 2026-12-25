@@ -83,3 +83,13 @@ it('says where unfinished parts are', async () => {
     'merge-sort: is unfinished at apps/algorithms-web/src/sorting/notes.ts:2',
   ]);
 });
+
+it('looks for unfinished text in every part', async () => {
+  const workspace = setUp();
+  const parts = Object.values(partsOf(namesOf('sorting', 'merge-sort')));
+  for (const path of parts) workspace.write(path, 'TODO(merge-sort)');
+  const problems = await findProblems(workspace.root);
+  expect(problems.sort()).toEqual(
+    parts.map((path) => `merge-sort: is unfinished at ${path}:1`).sort(),
+  );
+});

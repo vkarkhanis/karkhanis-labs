@@ -4,7 +4,7 @@ name: A round against 9 computer players
 ---
 - launchApp:
     clearState: true
-- tapOn: 'New Game'
+- tapOn: 'Huedown Classic'
 - tapOn: '9 computer players'
 - tapOn: 'Start Game'
 - assertVisible: 'Computer 1, .*'
@@ -15,4 +15,4 @@ name: A round against 9 computer players
 - runFlow: parts/play-round.yaml
 - assertVisible: 'You won!|Computer \d won'
 - tapOn: 'Home'
-- assertVisible: 'New Game'
+- assertVisible: 'Huedown Classic'

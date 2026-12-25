@@ -4,7 +4,7 @@ name: A round against 1 computer player
 ---
 - launchApp:
     clearState: true
-- tapOn: 'New Game'
+- tapOn: 'Huedown Classic'
 - tapOn: 'Player 1'
 - eraseText
 - inputText: 'Asha'

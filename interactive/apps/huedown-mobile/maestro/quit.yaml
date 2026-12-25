@@ -4,7 +4,7 @@ name: Quit a game
 ---
 - launchApp:
     clearState: true
-- tapOn: 'New Game'
+- tapOn: 'Huedown Classic'
 - tapOn: 'Start Game'
 - tapOn: 'Quit'
 - assertVisible: 'Quit this game\?'
@@ -24,4 +24,4 @@ name: Quit a game
 - tapOn:
     text: '(?i)Quit'
     below: 'You will lose this round.'
-- assertVisible: 'New Game'
+- assertVisible: 'Huedown Classic'

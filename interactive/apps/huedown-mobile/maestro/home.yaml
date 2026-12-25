@@ -1,23 +1,30 @@
 # Open the app, open the setup screen, and come back Home.
 appId: com.interactive.huedown
-name: Home and New Game
+name: Home and the three games
 ---
 - launchApp:
     clearState: true
 - assertVisible: 'Huedown'
-- assertVisible: 'New Game'
+- assertVisible: 'Huedown Classic'
 
-- tapOn: 'New Game'
+# These games are not ready, so tapping them does nothing.
+- tapOn: 'Huedown Ruthless.*'
+- assertVisible: 'Huedown Classic'
+- tapOn: 'Huedown Two-Face.*'
+- assertVisible: 'Huedown Classic'
+- assertNotVisible: 'Computer players'
+
+- tapOn: 'Huedown Classic'
 - assertVisible: 'Computer players'
 - tapOn: 'Back'
-- assertVisible: 'New Game'
+- assertVisible: 'Huedown Classic'
 - assertNotVisible: 'Computer players'
 
 # Fast taps open one screen, so one Back is enough.
-- doubleTapOn: 'New Game'
+- doubleTapOn: 'Huedown Classic'
 - assertVisible: 'Computer players'
 - tapOn: 'Back'
-- assertVisible: 'New Game'
+- assertVisible: 'Huedown Classic'
 - assertNotVisible: 'Computer players'
 
 # The phone's own Back button.
@@ -25,8 +32,8 @@ name: Home and New Game
     when:
       platform: Android
     commands:
-      - tapOn: 'New Game'
+      - tapOn: 'Huedown Classic'
       - assertVisible: 'Computer players'
       - back
-      - assertVisible: 'New Game'
+      - assertVisible: 'Huedown Classic'
       - assertNotVisible: 'Computer players'

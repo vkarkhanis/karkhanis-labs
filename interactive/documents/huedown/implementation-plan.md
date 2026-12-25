@@ -16,11 +16,16 @@ A polished, professional, and visually stunning Huedown card game, built within 
 - **Local Multiplayer (Hot-Seat)**: 2–10 human players on the same device with pass-device flow
 - **Online Multiplayer**: Deferred to future version (architecture designed to support it later)
 
-The game implements **classic color-matching rules only**, with its own card design, smooth animations, and elegant UX.
+### Games
+
+- **Huedown Classic**: classic color-matching rules. On web and mobile
+- **Huedown Ruthless** and **Huedown Two-Face**: our own rules, on mobile only, planned for the first release
+
+All three have their own card design, smooth animations, and elegant UX.
 
 ### Rules Reference
 
-All game logic strictly follows the **classic color-matching rules**. Key clarifications:
+The exact rules of all three games are in [game-rules.md](game-rules.md). Huedown Classic strictly follows the **classic color-matching rules**. Key clarifications for Classic:
 - **No stacking**: Draw Two cannot be stacked on Draw Two; Wild Draw Four cannot be stacked
 - **Wild Draw Four legality**: Can only be played if the player has no cards matching the current color (with challenge mechanic)
 - **Reverse in 2-player**: Acts as a Skip card
@@ -695,19 +700,32 @@ Approved on 2026-12-24. Built so far: navigation, the cards, the Home screen wit
 
 Each step is one Jira issue, one branch and one pull request into the base branch `feature/huedown-mobile-apps`, with at least 85% unit coverage. The base branch is tested on its own, then goes to `stage` in one pull request. The first Huedown release waits for the apps.
 
+The first version is for **one player against 1 to 9 computer players**, with three games: Classic, Ruthless and Two-Face. This was agreed on 2026-12-25. Playing with friends on one phone moved to a later version.
+
 | Step | Jira | Work | Finished when |
 |---|------|------|---------------|
 | 1 ✅ | KI-16 | Share the turn flow between web and mobile | The web game behaves the same and all its tests pass |
 | 2 ✅ | KI-17 | Create the app with a Home screen | It opens on both platforms, with a first Maestro flow and unit tests on GitHub |
 | 3 ✅ | KI-18 | Draw the cards | Every card matches the web design and is readable on a small phone |
 | 4 ✅ | KI-19 | Setup screen and playing against the computer, with a simple Huedown button and end-of-round box | A full round works, with large hands and 10 players |
-| 5 | KI-20 | Local multiplayer, Huedown countdown and challenge, scores and game over | A full game to 500 works in both modes |
-| 6 | KI-21 | Save and resume | Closing the app does not lose the game |
-| 7 | KI-22 | Animations, vibration, tablets, screen readers, icon | It works on small phones, large phones and tablets |
-| 8 | KI-23 | Complete the Maestro suite | Every flow passes on Android and iOS |
-| 9 | KI-24 | Store preparation | Signed builds are in TestFlight and Play internal testing |
+| 5 ✅ | KI-33 | A Home screen button for each game | Classic opens, and the other two say "Coming soon" |
+| 6 | KI-20 | Classic: Huedown countdown and challenge, scores and game over | A full game to 500 works against the computer |
+| 7 ✅ | KI-47 | Rules for Ruthless and Two-Face, and this plan | [game-rules.md](game-rules.md) is agreed |
+| 8 | KI-48 | Let the engine and store run more than one game | Classic is unchanged, and a test-only game can be plugged in |
+| 9 | KI-49 | Ruthless: rules and computer players | Every rule is tested, and simulated rounds all finish |
+| 10 | KI-50 | Ruthless: cards and screens | A full game works on a small phone, and its button is on |
+| 11 | KI-51 | Two-Face: rules and computer players | Every rule is tested, and simulated rounds all finish |
+| 12 | KI-52 | Two-Face: cards and screens | A full game works on a small phone, and its button is on |
+| 13 | KI-25 | A rule book for every game | All three are in the apps, and Classic is in the web game |
+| 14 | KI-21 | Save and resume | Closing the app does not lose a game of any kind |
+| 15 | KI-22 | Animations, vibration, tablets, screen readers, icon | It works on small phones, large phones and tablets |
+| 16 | KI-23 | Complete the Maestro suite | Every flow of all three games passes on Android and iOS |
+| 17 | KI-24 | Name check and store preparation | Signed builds are in TestFlight and Play internal testing |
+| 18 | KI-27 | Release checklist for the first Huedown release | Every step of the release is written down |
 
-KI-25 adds a How to Play screen to the web game and the apps, with the same text in both. KI-27 comes last: the release checklist for the first Huedown release.
+KI-20 and KI-48 can run at the same time if they don't change the same files. KI-49 and KI-51 need KI-48. KI-50 and KI-52 also need KI-20.
+
+**Later versions:** friends on one phone (KI-53), online play (KI-28), and more twists (KI-54): Two worlds, Secret contracts and Living rulebook.
 
 ---
 
@@ -784,7 +802,7 @@ KI-25 adds a How to Play screen to the web game and the apps, with the same text
 | 3 ✅ | Scoring + AI player | **DONE** — 92.52% branch, 253 tests passing, multi-round AI simulation working |
 | 4 ✅ | Web UI shell + SVG cards | **DONE** — Vite+React+TailwindCSS app, 4 screens, SVG cards, Zustand store, 47 unit tests passing |
 | 5 ✅ | Web full gameplay | **DONE** — 86.34% branch, 65 unit tests + 8 Playwright E2E, both game modes, Framer Motion animations, confetti, turn overlay |
-| 6 and 7 | Android and iOS apps, steps 1 to 9 | ≥85% coverage, every Maestro flow passes, both game modes |
+| 6 and 7 | Android and iOS apps, steps 1 to 18 | ≥85% coverage, every Maestro flow passes, all three games |
 | 8 | CI + polish + docs | All tests green, CI enforced, README done, visual parity, repo ready for next game |
 
 ---
@@ -797,6 +815,7 @@ KI-25 adds a How to Play screen to the web game and the apps, with the same text
 | React Native build issues | Pin RN version, test on real devices early |
 | Hot-seat UX awkwardness | Clear "pass device" overlay, hide other players' cards |
 | AI feels too predictable | Weighted randomness in strategy; can add difficulty levels later |
+| New rules make rounds too long or unfair | Simulate thousands of rounds before building the screens, and tune the numbers |
 | SVG card performance | Profile rendering; use memoization; pre-render card SVGs |
 | Scope creep | Strict feature list in `features.md`; no extras until basic version complete |
 | Test flakiness (E2E) | Retry logic, deterministic game seeds for E2E tests |

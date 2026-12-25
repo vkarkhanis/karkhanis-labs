@@ -178,7 +178,7 @@ This document tracks all features of the Huedown card game within the **karkhani
 | # | Feature | Description | Status |
 |---|---------|-------------|--------|
 | F-083 | Home screen | Title screen with Huedown branding and a button for each game: Huedown Classic, and Huedown Ruthless and Huedown Two-Face, which are coming soon | ✅ Complete |
-| F-084 | Lobby screen | Player name and 1 to 9 computer players, picked with number cards. Playing with friends comes with KI-20 | 🔶 Partially Complete |
+| F-084 | Lobby screen | Player name and 1 to 9 computer players, picked with number cards. Playing with friends is for a later version (KI-53) | ✅ Complete |
 | F-085 | Game screen | Table, messages, hand and Quit, which asks first | ✅ Complete |
 | F-086 | Score screen | Round and cumulative score display | ⏳ Pending |
 | F-087 | Stack navigation | React Navigation stack for screen transitions | ✅ Complete |
@@ -213,7 +213,7 @@ This document tracks all features of the Huedown card game within the **karkhani
 | F-101 | Huedown call button (RN) | A large "Huedown!" button for the last card. The visible countdown comes with KI-20 | 🔶 Partially Complete |
 | F-102 | Huedown challenge button (RN) | Challenge opponent's missed Huedown call | ⏳ Pending |
 | F-103 | Invalid move feedback (RN) | The card shakes and a message explains. Vibration comes with KI-22 | 🔶 Partially Complete |
-| F-104 | Pass device overlay (RN) | Hot-seat mode screen between turns with "Ready" tap | ⏳ Pending |
+| F-104 | Pass device overlay (RN) | Hot-seat mode screen between turns with "Ready" tap. For a later version (KI-53) | ⏳ Pending |
 | F-105 | Game over dialog (RN) | Winner announcement, celebration, play again | ⏳ Pending |
 | F-106 | AI turn visualization (RN) | "Computer 3 is thinking…". Animated card play comes with KI-22 | 🔶 Partially Complete |
 
@@ -227,6 +227,26 @@ This document tracks all features of the Huedown card game within the **karkhani
 | F-110 | Screen rotation | Portrait on phones, both directions on tablets | ⏳ Pending |
 | F-111 | Save and resume | The current game is kept on the device and can be continued after the app closes | ⏳ Pending |
 | F-112 | Countdown pauses in the background | An interruption such as a phone call does not cost the Huedown penalty | ⏳ Pending |
+
+### 5.6 More Games (Mobile)
+
+The rules are in [game-rules.md](game-rules.md).
+
+| # | Feature | Description | Status |
+|---|---------|-------------|--------|
+| F-154 | More than one game | The engine and store run different decks and rules, with Classic unchanged (KI-48) | ⏳ Pending |
+| F-155 | Ruthless deck and growing penalties | 140 cards, with draw cards that add up (KI-49) | ⏳ Pending |
+| F-156 | Debt | Take tokens instead of drawing, repay them, and pay interest on every 0 (KI-49) | ⏳ Pending |
+| F-157 | Shield | A number card in the current color makes a penalty smaller (KI-49) | ⏳ Pending |
+| F-158 | Ghosts | At 25 cards a player becomes a ghost, and can come back (KI-49) | ⏳ Pending |
+| F-159 | Bounty | Make the player with the fewest cards draw 4 or more, and discard a card (KI-49) | ⏳ Pending |
+| F-160 | Two-sided cards | A light and a dark side, and a Flip card that turns everything over (KI-51) | ⏳ Pending |
+| F-161 | Liar's flip | Ask an opponent about your hidden backs before flipping. They may lie (KI-51) | ⏳ Pending |
+| F-162 | Pressure flip | 4 cards of one color in a row flip the game (KI-51) | ⏳ Pending |
+| F-163 | Color auction | Everyone bids cards to choose a Wild's color (KI-51) | ⏳ Pending |
+| F-164 | Ruthless in the app | Cards, screens and computer players (KI-50) | ⏳ Pending |
+| F-165 | Two-Face in the app | Both card sides, screens and computer players (KI-52) | ⏳ Pending |
+| F-166 | Rule books | One for each game, on Home and during a game. Classic is also on web (KI-25) | ⏳ Pending |
 
 ---
 
@@ -317,8 +337,9 @@ This document tracks all features of the Huedown card game within the **karkhani
 | **Scoring & Winning** | 7 | 7 | 0 | 0 |
 | **AI Player** | 8 | 8 | 0 | 0 |
 | **Web App** | 30 | 30 | 0 | 0 |
-| **Mobile App** | 30 | 16 | 5 | 9 |
+| **Mobile App** | 30 | 17 | 4 | 9 |
+| **More Games (Mobile)** | 13 | 0 | 0 | 13 |
 | **Shared Packages** | 21 | 13 | 0 | 8 |
-| **Testing & Quality** | 13 | 7 | 2 | 4 |
+| **Testing & Quality** | 13 | 8 | 2 | 3 |
 | **Infrastructure & DevOps** | 7 | 4 | 1 | 2 |
-| **TOTAL** | **153** | **122** | **8** | **23** |
+| **TOTAL** | **166** | **124** | **7** | **35** |

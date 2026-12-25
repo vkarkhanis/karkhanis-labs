@@ -1,0 +1,26 @@
+{
+  "name": "@ki/algorithms",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Algorithms that take your own objects and return a standard result",
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "typecheck": "tsc",
+    "test": "vitest run",
+    "test:coverage": "vitest run --coverage"
+  },
+  "engines": {
+    "node": ">=22.12.0"
+  }
+}

@@ -23,7 +23,18 @@ git switch -c fix/KI-7-score-total origin/stage
 gh pr create --base stage
 ```
 
-GitHub suggests `main` as the base for new pull requests, so always choose `stage`.
+GitHub suggests `main` as the base for new pull requests, so always choose `stage`, or the feature's base branch.
+
+## Large features
+
+Use this when a feature needs several Jira issues and should be tested on its own before it reaches `stage`.
+
+1. **Create a base branch from `stage`**, named `feature/<short-slug>`, for example `feature/huedown-mobile-apps`.
+2. **Do each Jira issue on its own branch**, cut from the base branch. Open its pull request against the base branch, squash-merge it when the checks pass, then delete its branch.
+3. **Bring in `stage` regularly:** merge `stage` into the base branch through a pull request, with a merge commit.
+4. **Make the last issue the release checklist**, if the feature needs a deployment.
+5. **Test the base branch as a whole**, including UAT.
+6. **Open one pull request from the base branch to `stage`** and use a merge commit, so each issue keeps its own commit. Then carry on from step 5 of the normal flow.
 
 ## Hotfixes
 
@@ -38,12 +49,14 @@ Use this only for a problem in `main` that cannot wait for the normal flow.
 
 ## Tags
 
-Use `v<major>.<minor>.<patch>`, one version for the whole repository. A normal release raises the minor or major number. A hotfix raises the patch number.
+Use `v<major>.<minor>.<patch>`, one version for the website and games. A normal release raises the minor or major number. A hotfix raises the patch number.
 
 ```bash
 git tag -a v1.1.0 -m "v1.1.0" origin/stage
 git push origin v1.1.0
 ```
+
+Libraries in `utilities/` have their own versions, because people install them separately. Put the library name first: `algorithms-v1.0.0`.
 
 If `stage` changes after tagging, test it again and create a new tag. Do not move an existing one.
 
@@ -67,17 +80,29 @@ pnpm --filter @ki/huedown-web test:e2e
 pnpm --filter @ki/site-tests test:e2e
 ```
 
+Then the libraries, from the repository root:
+
+```bash
+cd utilities
+pnpm install --frozen-lockfile
+pnpm build
+pnpm typecheck
+pnpm lint
+pnpm test:coverage
+```
+
 When a mobile app exists, its full Maestro suite is part of these checks.
 
 ### What runs automatically
 
-GitHub runs these same commands on every pull request to `stage` or `main`, and on every push to both. The workflow is `.github/workflows/checks.yml`. It only tests and never deploys.
+GitHub runs these same commands on every pull request to `stage`, `main` or a `feature/` branch, and on every push to them. The workflow is `.github/workflows/checks.yml`. It only tests and never deploys.
 
 | Check | What it runs |
 |---|---|
 | `unit` | Build, then unit tests with the 85% coverage gate |
 | `huedown-e2e` | Build, then the Huedown Playwright suite |
 | `site-e2e` | The static page Playwright suite |
+| `utilities-unit (22)`, `utilities-unit (24)` | Build, type check, lint, then unit tests with the 85% coverage gate, in `utilities/` on Node 22 and 24 |
 
 - **When `huedown-e2e` or `site-e2e` fails**, its run page has a `huedown-e2e-report` or `site-e2e-report` download with the Playwright report and screenshots. It is kept for 7 days.
 - **Flaky tests** pass on the retry, so the check stays green. The run's summary page lists them. Fix them, do not ignore them.
@@ -86,4 +111,4 @@ GitHub runs these same commands on every pull request to `stage` or `main`, and 
 ## Current gaps
 
 - There is no mobile app yet, so there are no Maestro tests.
-- `pnpm lint` has no working configuration.
+- `pnpm lint` has no working configuration in `interactive/`. It works in `utilities/`.

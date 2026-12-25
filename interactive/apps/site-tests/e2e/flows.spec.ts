@@ -163,7 +163,13 @@ test('each FAQ answer opens and closes on its own', async ({ page }) => {
 });
 
 test.describe('unknown addresses', () => {
-  for (const url of ['/no-such-page', '/guide/no-such-page', '/guide/faq/', '/firebase.json']) {
+  for (const url of [
+    '/no-such-page',
+    '/guide/no-such-page',
+    '/guide/faq/',
+    '/firebase.json',
+    '/utilities/package.json',
+  ]) {
     test(`${url} shows the 404 page`, async ({ page, problems, baseURL }) => {
       const response = await page.goto(url);
       expect(response?.status()).toBe(404);

@@ -131,7 +131,7 @@ This document tracks all features of the Huedown card game within the **karkhani
 | F-058 | SVG card face rendering | Full card color, center diamond with number/symbol, two corner labels | ✅ Complete |
 | F-059 | SVG card back rendering | Four hues stepping down over ink, with the Huedown name | ✅ Complete |
 | F-060 | Huedown color palette | Red #D7263D, Blue #4361EE, Green #1B998B, Yellow #F5B041 | ✅ Complete |
-| F-061 | Action card symbols | Skip, Reverse, +2, Wild (four hue bands), +4 (four hue bands) | ✅ Complete |
+| F-061 | Action card symbols | Skip and Reverse (our own drawn signs, not emoji), +2, Wild (four hue bands), +4 (four hue bands) | ✅ Complete |
 | F-062 | Card hover state | Lift up + enlarged shadow + subtle color glow on hover | ✅ Complete |
 | F-063 | Playable card glow | Playable cards have a subtle pulsing border glow | ✅ Complete |
 | F-064 | Unplayable card dimming | Non-playable cards are slightly desaturated | ✅ Complete |
@@ -187,12 +187,12 @@ This document tracks all features of the Huedown card game within the **karkhani
 
 | # | Feature | Description | Status |
 |---|---------|-------------|--------|
-| F-088 | SVG card face (react-native-svg) | Same Huedown card design as web | ⏳ Pending |
-| F-089 | SVG card back (react-native-svg) | Same Huedown card back as web | ⏳ Pending |
+| F-088 | SVG card face (react-native-svg) | Same Huedown card design as web | ✅ Complete |
+| F-089 | SVG card back (react-native-svg) | Same Huedown card back as web | ✅ Complete |
 | F-090 | Huedown color palette (RN) | Same palette as web | ✅ Complete |
-| F-091 | Action card symbols (RN SVG) | Same SVG symbols as web | ⏳ Pending |
-| F-092 | Playable card glow (RN) | Pulsing border on playable cards | ⏳ Pending |
-| F-093 | Unplayable card dimming (RN) | Non-playable cards slightly faded | ⏳ Pending |
+| F-091 | Action card symbols (RN SVG) | Same drawn symbols as web | ✅ Complete |
+| F-092 | Playable card glow (RN) | Ring on playable cards. It will pulse once animations are added (KI-22) | 🔶 Partially Complete |
+| F-093 | Unplayable card dimming (RN) | Non-playable cards slightly faded | ✅ Complete |
 
 ### 5.3 Game Board UI (Mobile)
 
@@ -317,8 +317,8 @@ This document tracks all features of the Huedown card game within the **karkhani
 | **Scoring & Winning** | 7 | 7 | 0 | 0 |
 | **AI Player** | 8 | 8 | 0 | 0 |
 | **Web App** | 30 | 30 | 0 | 0 |
-| **Mobile App** | 30 | 4 | 0 | 26 |
+| **Mobile App** | 30 | 8 | 1 | 21 |
 | **Shared Packages** | 21 | 13 | 0 | 8 |
 | **Testing & Quality** | 13 | 7 | 2 | 4 |
 | **Infrastructure & DevOps** | 7 | 4 | 1 | 2 |
-| **TOTAL** | **153** | **110** | **3** | **40** |
+| **TOTAL** | **153** | **114** | **4** | **35** |

@@ -1,31 +1,111 @@
 import { StyleSheet } from 'react-native';
 import { render, screen } from '@testing-library/react-native';
-import { CARD_COLORS, HUE_ORDER } from '@ki/huedown-theme';
+import { ALL_COLORS, CardType, type Card, type CardColor } from '@ki/huedown-engine';
+import { CARD_COLORS, HUE_ORDER, INK } from '@ki/huedown-theme';
+import { CardBack } from '../components/CardBack';
+import { CardFace } from '../components/CardFace';
 import { CardFan } from '../components/CardFan';
 import { CardPile } from '../components/CardPile';
 import { cardSizeFor } from '../theme/cardSize';
 
 const size = { width: 100, height: 150 };
 const hidden = { includeHiddenElements: true };
-const cardStyles = () =>
-  screen.getAllByTestId('plain-card', hidden).map((card) => StyleSheet.flatten(card.props.style));
+const makeCard = (type: CardType, color: CardColor | null, value: number | null = null): Card => ({
+  id: 'test',
+  type,
+  color,
+  value,
+});
+const styleOf = (testID: string) =>
+  screen.getAllByTestId(testID, hidden).map((card) => StyleSheet.flatten(card.props.style));
+/** Native SVG elements get colours as numbers, so read them back as hex. */
+const fillsOf = (testID: string) =>
+  screen
+    .getAllByTestId(testID, hidden)
+    .map(({ props }) => `#${(props.fill.payload & 0xffffff).toString(16).padStart(6, '0')}`)
+    .map((hex) => hex.toUpperCase());
+
+describe('CardFace', () => {
+  const cards: [string, Card, string][] = [
+    ...ALL_COLORS.flatMap((color): [string, Card, string][] => [
+      ...Array.from({ length: 10 }, (_, value): [string, Card, string] => [
+        `${color} ${value}`,
+        makeCard(CardType.Number, color, value),
+        CARD_COLORS[color],
+      ]),
+      [`${color} Skip`, makeCard(CardType.Skip, color), CARD_COLORS[color]],
+      [`${color} Rev`, makeCard(CardType.Reverse, color), CARD_COLORS[color]],
+      [`${color} +2`, makeCard(CardType.DrawTwo, color), CARD_COLORS[color]],
+    ]),
+    ['Wild Wild', makeCard(CardType.Wild, null), INK],
+    ['Wild +4', makeCard(CardType.WildDrawFour, null), INK],
+  ];
+
+  it.each(cards)('draws %s', async (name, card, background) => {
+    await render(<CardFace card={card} size={size} />);
+    expect(screen.getByRole('image', { name })).toBeOnTheScreen();
+    expect(fillsOf('card-shape')).toEqual([background]);
+  });
+
+  it.each([
+    ['a drawn sign on Skip', CardType.Skip, 1],
+    ['a drawn sign on Reverse', CardType.Reverse, 2],
+  ])('puts %s', async (_name, type, paths) => {
+    await render(<CardFace card={makeCard(type, ALL_COLORS[0]!)} size={size} />);
+    expect(screen.getByTestId('card-sign')).toBeOnTheScreen();
+    expect(JSON.stringify(screen.toJSON()).match(/"RNSVGPath"/g)).toHaveLength(paths);
+  });
+
+  it('shows all four hues on wild cards only', async () => {
+    const { rerender } = await render(
+      <CardFace card={makeCard(CardType.Wild, null)} size={size} />,
+    );
+    expect(fillsOf('hue-band')).toEqual([...HUE_ORDER]);
+    await rerender(<CardFace card={makeCard(CardType.Number, ALL_COLORS[0]!, 1)} size={size} />);
+    expect(screen.queryByTestId('hue-band')).toBeNull();
+  });
+
+  it.each([
+    ['a plain card', {}, false, undefined],
+    ['a playable card', { playable: true }, true, undefined],
+    ['a card on another turn', { disabled: true }, false, 0.5],
+  ])('shows %s', async (_name, state, hasRing, opacity) => {
+    await render(<CardFace card={makeCard(CardType.Wild, null)} size={size} {...state} />);
+    expect(screen.queryAllByTestId('playable-ring')).toHaveLength(hasRing ? 1 : 0);
+    expect(styleOf('card-face')[0]!.opacity).toBe(opacity);
+  });
+});
+
+describe('CardBack', () => {
+  it('steps the four hues down from left to right', async () => {
+    await render(<CardBack size={size} />);
+    expect(screen.getByRole('image', { name: 'Card back' })).toBeOnTheScreen();
+    expect(fillsOf('hue-step')).toEqual([...HUE_ORDER]);
+    const steps = screen.getAllByTestId('hue-step').map(({ props }) => [props.x, props.y]);
+    expect(steps).toEqual([4, 29, 54, 79].map((x, i) => [x, 18 + i * 19.5]));
+    expect(fillsOf('card-shape')).toEqual([INK]);
+  });
+});
 
 describe('card decorations', () => {
-  it('fans one card of each colour evenly around the middle', async () => {
+  it('fans the Rainbow hand evenly around the middle', async () => {
     await render(<CardFan size={size} />);
-    expect(cardStyles().map((s) => s.backgroundColor)).toEqual([...HUE_ORDER]);
-    expect(cardStyles().map((s) => s.transform)).toEqual(
+    const cards = screen.getAllByTestId('card-face', hidden);
+    expect(cards.map((card) => card.props.accessibilityLabel)).toEqual([
+      'RED 7',
+      'YELLOW Skip',
+      'GREEN +2',
+      'BLUE 4',
+    ]);
+    expect(styleOf('card-face').map((s) => s.transform)).toEqual(
       ['-27deg', '-9deg', '9deg', '27deg'].map((rotate) => [{ rotate }]),
     );
   });
 
-  it('piles up one card of each colour', async () => {
+  it('piles up four cards face down', async () => {
     await render(<CardPile size={size} />);
-    expect(
-      cardStyles()
-        .map((s) => s.backgroundColor)
-        .sort(),
-    ).toEqual(Object.values(CARD_COLORS).sort());
+    expect(screen.getAllByTestId('card-back', hidden)).toHaveLength(4);
+    expect(screen.queryAllByTestId('card-face', hidden)).toHaveLength(0);
   });
 
   it.each([

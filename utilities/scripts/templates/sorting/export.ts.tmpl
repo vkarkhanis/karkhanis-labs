@@ -1,0 +1,13 @@
+import { run{{pascal}} } from './{{id}}.js';
+
+/**
+ * Sorts into a new array. {{unfinished}}: say whether equal items keep their order.
+ *
+ * {{unfinished}}: say how fast it is and how much memory it uses.
+ * Fails with `INVALID_INPUT` when a comparison does not give a number.
+ *
+ * @example
+ * {{camel}}([5, 2, 9, 1]); // { ok: true, value: [1, 2, 5, 9] }
+ */
+export const {{camel}}: Sort = <T>(items: Iterable<T>, options?: SortOptions<T>) =>
+  run{{pascal}}(items, options);

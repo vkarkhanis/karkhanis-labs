@@ -121,7 +121,8 @@ describe('the packed library', () => {
     const withSteps = readdirSync(join(installed, 'dist'), { recursive: true, encoding: 'utf8' })
       .filter((file) => file.endsWith('.js'))
       .filter((file) => /type: "/.test(readFileSync(join(installed, 'dist', file), 'utf8')));
-    expect(withSteps).toEqual(['steps/sorting.js']);
+    expect(withSteps).toContain('steps/sorting.js');
+    expect(withSteps.filter((file) => !file.startsWith('steps/'))).toEqual([]);
   });
 
   it('contains only the built files, and depends on nothing', () => {

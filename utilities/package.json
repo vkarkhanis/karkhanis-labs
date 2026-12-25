@@ -12,7 +12,9 @@
     "test": "pnpm -r run test",
     "test:coverage": "pnpm -r run test:coverage",
     "test:package": "pnpm -r run test:package",
-    "test:e2e": "pnpm -r run test:e2e"
+    "test:e2e": "pnpm -r run test:e2e",
+    "algorithm:new": "node --experimental-strip-types --disable-warning=ExperimentalWarning scripts/bin/new.ts",
+    "algorithm:check": "pnpm --filter @ki/algorithms build && node --experimental-strip-types --disable-warning=ExperimentalWarning scripts/bin/check.ts"
   },
   "packageManager": "pnpm@9.12.0",
   "engines": {

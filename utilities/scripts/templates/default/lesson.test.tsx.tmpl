@@ -1,0 +1,15 @@
+import { fireEvent, render, screen } from '@testing-library/react';
+import { expect, it } from 'vitest';
+import { {{pascal}}Lesson } from '../src/{{family}}/{{pascal}}Lesson';
+
+it('shows every step, up to the last one', () => {
+  render(<{{pascal}}Lesson />);
+  const slider = screen.getByRole<HTMLInputElement>('slider', { name: 'Step' });
+  for (let step = 0; step <= Number(slider.max); step++) {
+    fireEvent.change(slider, { target: { value: step } });
+    expect(slider).toHaveValue(String(step));
+  }
+  expect(screen.getByRole('button', { name: 'Play again' })).toBeVisible();
+});
+
+// {{unfinished}}: test the text of a short run from start to finish, and the visitor's own input.

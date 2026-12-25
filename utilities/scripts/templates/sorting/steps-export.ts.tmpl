@@ -1,0 +1,8 @@
+import { run{{pascal}} } from '../sorting/{{id}}.js';
+
+/** The library's own `{{camel}}`, which also reports each step. */
+export const {{camel}}: SortWithSteps = <T>(
+  items: Iterable<T>,
+  options: SortOptions<T>,
+  onStep: OnSortStep,
+) => run{{pascal}}(items, options, onStep);

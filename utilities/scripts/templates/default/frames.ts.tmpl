@@ -1,0 +1,20 @@
+import { {{camel}}, type {{familyPascal}}Step } from '@ki/algorithms/steps/{{family}}';
+
+/** What the lesson shows at one step. */
+export interface {{pascal}}Frame {
+  readonly text: string;
+  // {{unfinished}}: add what the lesson draws.
+}
+
+/** Runs the library's algorithm, and turns each step it reports into a frame. */
+export function {{camel}}Frames(items: readonly number[]): {{pascal}}Frame[] {
+  const steps: {{familyPascal}}Step[] = [];
+  const result = {{camel}}(items, (step) => steps.push(step));
+  if (!result.ok) throw new Error(result.error.message);
+
+  return [
+    { text: '{{unfinished}}: describe the start.' },
+    ...steps.map((step) => ({ text: `{{unfinished}}: say in words what "${step.type}" did and why.` })),
+    { text: '{{unfinished}}: describe the result.' },
+  ];
+}

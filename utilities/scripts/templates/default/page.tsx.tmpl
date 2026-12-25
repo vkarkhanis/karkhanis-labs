@@ -1,0 +1,16 @@
+import { catalogue, type CatalogueEntry } from '@ki/algorithms/catalogue';
+import { AlgorithmFacts } from '../AlgorithmFacts';
+import { CodeExample } from '../CodeExample';
+import exampleCode from '../{{family}}/{{id}}.example.ts?raw';
+import { {{pascal}}Lesson } from '../{{family}}/{{pascal}}Lesson';
+import { render } from './render';
+
+const algorithm = catalogue.find(({ id }) => id === '{{id}}') as CatalogueEntry;
+
+render(
+  <>
+    <{{pascal}}Lesson />
+    <AlgorithmFacts algorithm={algorithm} />
+    <CodeExample code={exampleCode} />
+  </>,
+);

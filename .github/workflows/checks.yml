@@ -145,6 +145,8 @@ jobs:
           cache-dependency-path: utilities/pnpm-lock.yaml
       - run: pnpm install --frozen-lockfile
       - run: pnpm build
+      - name: Every algorithm has all its parts
+        run: pnpm algorithm:check
       - run: pnpm typecheck
       - run: pnpm lint
       - name: Unit tests with the coverage gate

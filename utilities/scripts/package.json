@@ -1,0 +1,12 @@
+{
+  "name": "@ki/algorithm-scripts",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Creates and checks the parts of each algorithm",
+  "type": "module",
+  "scripts": {
+    "typecheck": "tsc",
+    "test": "vitest run",
+    "test:coverage": "vitest run --coverage"
+  }
+}

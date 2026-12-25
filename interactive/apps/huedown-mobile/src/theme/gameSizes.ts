@@ -17,11 +17,13 @@ export function gameSizesFor(screenWidth: number, screenHeight: number) {
 
 /** Smallest part of an overlapped card that can still be tapped comfortably. */
 const MIN_STEP = 44;
+/** The middle of a card stays uncovered, also for the larger cards on tablets. */
+const MIN_PART = 0.6;
 const CARD_GAP = 6;
 
 /** Distance from one card in a hand to the next: spread out if they fit, overlapped if not. */
 export function handStep(cardCount: number, cardWidth: number, room: number): number {
   if (cardCount < 2) return cardWidth;
   const toFit = (room - cardWidth) / (cardCount - 1);
-  return Math.min(cardWidth + CARD_GAP, Math.max(MIN_STEP, toFit));
+  return Math.min(cardWidth + CARD_GAP, Math.max(MIN_STEP, cardWidth * MIN_PART, toFit));
 }

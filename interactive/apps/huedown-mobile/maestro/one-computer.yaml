@@ -5,10 +5,10 @@ name: A round against 1 computer player
 - launchApp:
     clearState: true
 - tapOn: 'New Game'
-- tapOn: 'Your name'
+- tapOn: 'Player 1'
 - eraseText
 - inputText: 'Asha'
-- hideKeyboard
+- pressKey: Enter
 - tapOn: '1 computer player'
 - tapOn: 'Start Game'
 - assertVisible: 'Asha: \d+ cards'

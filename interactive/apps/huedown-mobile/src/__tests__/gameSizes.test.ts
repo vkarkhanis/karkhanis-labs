@@ -13,6 +13,10 @@ describe('handStep', () => {
   it('never leaves less than a finger of a card to tap, however many there are', () => {
     expect(handStep(20, 72, 330)).toBe(44);
   });
+
+  it('keeps the middle of a large card uncovered', () => {
+    expect(handStep(20, 120, 720)).toBe(72);
+  });
 });
 
 describe('gameSizesFor', () => {

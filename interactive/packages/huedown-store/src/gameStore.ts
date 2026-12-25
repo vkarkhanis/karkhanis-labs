@@ -39,6 +39,8 @@ export interface GameStore {
   huedownTimerPlayerIndex: number | null;
   /** Handle for the penalty timeout so we can cancel it */
   _huedownTimerHandle: ReturnType<typeof setTimeout> | null;
+  /** Handle for the computer's next turn so we can cancel it */
+  _aiTurnHandle: ReturnType<typeof setTimeout> | null;
 
   // Actions
   startGame: (config: GameConfig) => void;
@@ -82,11 +84,11 @@ export const createGameStore = (set: SetState, get: GetState): GameStore => ({
   message: null,
   gameMode: null,
   lastAiAction: null,
+  _aiTurnHandle: null,
   ...NO_HUEDOWN_TIMER,
 
   startGame: (config: GameConfig) => {
-    const { _huedownTimerHandle } = get();
-    if (_huedownTimerHandle) clearTimeout(_huedownTimerHandle);
+    cancelTimers(get);
 
     const state = createGame(config);
     set({
@@ -250,8 +252,7 @@ export const createGameStore = (set: SetState, get: GetState): GameStore => ({
   setMessage: (msg: string | null) => set({ message: msg }),
 
   resetGame: () => {
-    const { _huedownTimerHandle } = get();
-    if (_huedownTimerHandle) clearTimeout(_huedownTimerHandle);
+    cancelTimers(get);
     set({
       gameState: null,
       aiThinking: false,
@@ -265,6 +266,13 @@ export const createGameStore = (set: SetState, get: GetState): GameStore => ({
     });
   },
 });
+
+/** Stops the Huedown countdown and the computer's next turn, so neither reaches into another game. */
+function cancelTimers(get: GetState): void {
+  const { _huedownTimerHandle, _aiTurnHandle } = get();
+  if (_huedownTimerHandle) clearTimeout(_huedownTimerHandle);
+  if (_aiTurnHandle) clearTimeout(_aiTurnHandle);
+}
 
 /** Ends the current player's turn without playing a card. */
 function endTurn(state: GameState, set: SetState, get: GetState): void {
@@ -342,9 +350,7 @@ function scheduleAITurn(state: GameState, set: SetState, get: GetState): void {
   const currentPlayer = state.players[state.currentPlayerIndex];
   if (!currentPlayer?.isAI) return;
 
-  set({ aiThinking: true });
-
-  setTimeout(() => {
+  const handle = setTimeout(() => {
     const latestState = get().gameState;
     if (!latestState || latestState.phase !== 'PLAYING') {
       set({ aiThinking: false });
@@ -428,4 +434,6 @@ function scheduleAITurn(state: GameState, set: SetState, get: GetState): void {
       scheduleAITurn(passed, set, get);
     }
   }, AI_TURN_DELAY_MS);
+
+  set({ aiThinking: true, _aiTurnHandle: handle });
 }

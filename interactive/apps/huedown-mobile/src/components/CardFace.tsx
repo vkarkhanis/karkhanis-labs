@@ -3,6 +3,7 @@ import Svg, { G, Path, Rect } from 'react-native-svg';
 import type { Card } from '@ki/huedown-engine';
 import { HUE_ORDER, INK, PAPER, SIGN_STROKE, getCardDesign } from '@ki/huedown-theme';
 import type { CardSize } from '../theme/cardSize';
+import { cardName } from '../theme/names';
 import { CardShape, CardText, VIEW_BOX } from './CardParts';
 
 interface CardFaceProps {
@@ -24,7 +25,7 @@ export function CardFace({ card, size, playable, disabled, style }: CardFaceProp
       testID="card-face"
       accessible
       accessibilityRole="image"
-      accessibilityLabel={`${card.color ?? 'Wild'} ${label}`}
+      accessibilityLabel={cardName(card)}
       style={[size, disabled && styles.disabled, style]}
     >
       <Svg width="100%" height="100%" viewBox={VIEW_BOX}>

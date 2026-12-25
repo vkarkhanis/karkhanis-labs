@@ -1,0 +1,23 @@
+# Set up a game with a name and one computer player, play a whole round, and play again.
+appId: com.interactive.huedown
+name: A round against 1 computer player
+---
+- launchApp:
+    clearState: true
+- tapOn: 'New Game'
+- tapOn: 'Your name'
+- eraseText
+- inputText: 'Asha'
+- hideKeyboard
+- tapOn: '1 computer player'
+- tapOn: 'Start Game'
+- assertVisible: 'Asha: \d+ cards'
+- assertVisible: 'Computer 1, .*'
+- assertNotVisible: 'Computer 2, .*'
+
+- runFlow: parts/play-round.yaml
+- assertVisible: 'You won!|Computer 1 won'
+
+- tapOn: 'Play again'
+- assertVisible: 'Asha: \d+ cards'
+- assertNotVisible: 'Play again'

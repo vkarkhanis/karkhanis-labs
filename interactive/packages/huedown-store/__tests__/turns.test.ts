@@ -72,6 +72,27 @@ describe('computer turns', () => {
     expect(store().lastAiAction).toBe('AI Player 1 passed');
   });
 
+  it('leaves no turn behind when the game is quit and a new one starts', () => {
+    humanPlaysRedNine(blues('a'));
+    vi.advanceTimersByTime(AI_TURN / 2);
+    store().resetGame();
+
+    // The new game reaches a computer turn while the old timer would still be waiting
+    humanPlaysRedNine(blues('b'));
+    vi.advanceTimersByTime(AI_TURN / 2);
+    expect(currentGame().currentPlayerIndex).toBe(1);
+
+    vi.advanceTimersByTime(AI_TURN / 2);
+    expect(currentGame().currentPlayerIndex).toBe(0);
+    expect(vi.getTimerCount()).toBe(0);
+  });
+
+  it('leaves no turn behind when a new game replaces a running one', () => {
+    humanPlaysRedNine(blues('a'));
+    store().startGame({ ...currentGame().config, seed: 42 });
+    expect(vi.getTimerCount()).toBe(currentGame().currentPlayerIndex === 0 ? 0 : 1);
+  });
+
   it('calls Huedown when it plays its second-to-last card', () => {
     humanPlaysRedNine([card('r3', 'RED', 3), card('a1', 'BLUE', 1)]);
     vi.advanceTimersByTime(AI_TURN);

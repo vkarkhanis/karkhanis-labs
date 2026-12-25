@@ -1,54 +1,102 @@
 import { StyleSheet } from 'react-native';
 import { fireEvent, render, screen } from '@testing-library/react-native';
 import { App } from '../App';
+import { useGameStore } from '../store/gameStore';
 
-const newGame = () => screen.getByRole('button', { name: 'New Game' });
-const back = () => screen.getByRole('button', { name: 'Back' });
+const button = (name: string) => screen.getByRole('button', { name });
+const press = (name: string) => fireEvent.press(button(name));
+const computers = (name: string) => screen.getByRole('radio', { name });
+const players = () => useGameStore.getState().gameState!.players;
 
-describe('App', () => {
-  it('opens on the Home screen', async () => {
+async function openSetup() {
+  await render(<App />);
+  await press('New Game');
+}
+
+beforeEach(() => jest.useFakeTimers());
+afterEach(() => {
+  useGameStore.getState().resetGame();
+  jest.useRealTimers();
+});
+
+describe('Home', () => {
+  it('opens first', async () => {
     await render(<App />);
     expect(screen.getByRole('header', { name: 'Huedown' })).toBeOnTheScreen();
     expect(screen.getByText('Karkhanis Interactive')).toBeOnTheScreen();
-    expect(newGame()).toBeOnTheScreen();
-    expect(screen.queryByText('Still shuffling…')).toBeNull();
+    expect(button('New Game')).toBeOnTheScreen();
+    expect(screen.queryByText('Computer players')).toBeNull();
   });
 
-  it('opens the shuffling screen from New Game, and Back returns Home', async () => {
+  it('opens one setup screen however fast New Game is tapped', async () => {
     await render(<App />);
-    await fireEvent.press(newGame());
-    expect(screen.getByRole('header', { name: 'Still shuffling…' })).toBeOnTheScreen();
-    expect(screen.getByText('The game will be ready to play here soon.')).toBeOnTheScreen();
+    const newGame = button('New Game');
+    await fireEvent.press(newGame);
+    await fireEvent.press(newGame);
+    expect(screen.getAllByText('Computer players')).toHaveLength(1);
 
-    await fireEvent.press(back());
-    expect(screen.queryByText('Still shuffling…')).toBeNull();
-    expect(newGame()).toBeOnTheScreen();
+    await press('Back');
+    expect(screen.queryByText('Computer players')).toBeNull();
+    expect(button('New Game')).toBeOnTheScreen();
   });
+});
 
-  it('opens one shuffling screen however fast New Game is tapped', async () => {
-    await render(<App />);
-    const button = newGame();
-    await fireEvent.press(button);
-    await fireEvent.press(button);
-    await fireEvent.press(button);
-    expect(screen.getAllByText('Still shuffling…')).toHaveLength(1);
-
-    await fireEvent.press(back());
-    expect(screen.queryByText('Still shuffling…')).toBeNull();
+describe('Setup', () => {
+  it('starts with three computer players', async () => {
+    await openSetup();
+    expect(screen.getAllByRole('radio')).toHaveLength(9);
+    expect(computers('3 computer players')).toBeChecked();
+    await press('Start Game');
+    expect(players().map((p) => p.name)).toEqual([
+      'Player 1',
+      'AI Player 1',
+      'AI Player 2',
+      'AI Player 3',
+    ]);
+    expect(screen.getByRole('button', { name: 'Quit' })).toBeOnTheScreen();
   });
 
   it.each([
-    ['New Game', newGame, async () => {}],
-    ['Back', back, async () => void (await fireEvent.press(newGame()))],
-  ])('shows when %s is being pressed', async (_name, button, open) => {
-    const opacity = () => StyleSheet.flatten(button().props.style).opacity ?? 1;
-    await render(<App />);
-    await open();
-    expect(opacity()).toBe(1);
-    await fireEvent(button(), 'responderGrant', {
-      persist: () => {},
-      nativeEvent: { pageX: 0, pageY: 0 },
-    });
-    expect(opacity()).toBeLessThan(1);
+    ['1 computer player', 2],
+    ['9 computer players', 10],
+  ])('starts a game with %s', async (choice, total) => {
+    await openSetup();
+    await fireEvent.press(computers(choice));
+    expect(computers(choice)).toBeChecked();
+    expect(computers('3 computer players')).not.toBeChecked();
+    await press('Start Game');
+    expect(players()).toHaveLength(total);
   });
+
+  it.each([
+    ['  Asha ', 'Asha'],
+    ['   ', 'Player 1'],
+    ['', 'Player 1'],
+  ])('turns the name "%s" into "%s"', async (typed, name) => {
+    await openSetup();
+    await fireEvent.changeText(screen.getByLabelText('Your name'), typed);
+    await press('Start Game');
+    expect(players()[0]!.name).toBe(name);
+  });
+
+  it('limits the name to 20 letters', async () => {
+    await openSetup();
+    expect(screen.getByLabelText('Your name').props.maxLength).toBe(20);
+  });
+});
+
+it.each([
+  ['New Game', async () => {}],
+  ['Back', () => press('New Game')],
+  ['Start Game', () => press('New Game')],
+])('shows when %s is being pressed', async (name, open) => {
+  const opacity = () => StyleSheet.flatten(button(name).props.style).opacity ?? 1;
+  await render(<App />);
+  await open();
+  expect(opacity()).toBe(1);
+  await fireEvent(button(name), 'responderGrant', {
+    persist: () => {},
+    nativeEvent: { pageX: 0, pageY: 0 },
+  });
+  expect(opacity()).toBeLessThan(1);
 });

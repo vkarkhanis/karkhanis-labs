@@ -1,3 +1,4 @@
+import { Alert } from 'react-native';
 import { fireEvent, render, screen } from '@testing-library/react-native';
 import { TestApp } from '../dev/TestApp';
 
@@ -15,6 +16,19 @@ describe('TestApp', () => {
     expect(screen.getByTestId('card-back')).toBeOnTheScreen();
 
     await press('Back to the app');
+    expect(screen.getByRole('button', { name: 'New Game' })).toBeOnTheScreen();
+  });
+
+  it('opens a game with ten players and 20 cards, and Quit returns to the app', async () => {
+    jest.spyOn(Alert, 'alert').mockImplementation((_title, _text, buttons) => {
+      buttons!.find((button) => button.text === 'Quit')!.onPress!();
+    });
+    await render(<TestApp />);
+    await press('Big hand');
+    expect(screen.getAllByTestId('seat')).toHaveLength(9);
+    expect(screen.getByText('Asha: 20 cards')).toBeOnTheScreen();
+
+    await press('Quit');
     expect(screen.getByRole('button', { name: 'New Game' })).toBeOnTheScreen();
   });
 });

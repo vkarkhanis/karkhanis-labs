@@ -473,15 +473,15 @@ AIPlayer.chooseAction(gameState, playerIndex)
 
 ### 5.4 Mobile Architecture (`apps/huedown-mobile`)
 
-Approved on 2026-12-24. Built so far: navigation, the cards, the Home screen, and a "Still shuffling…" screen that stands in for the Lobby until KI-19.
+Approved on 2026-12-24. Built so far: navigation, the cards, the Home screen, the setup screen and a full round against 1 to 9 computer players.
 
 - **App**: one Expo app for Android and iOS, free and fully offline, with no accounts, ads or tracking
 - **App ID**: `com.interactive.huedown` on both platforms. It cannot change after the first store upload
-- **Navigation**: React Navigation (Home → Lobby → Game → Score)
+- **Navigation**: React Navigation (Home → Setup → Game → Score)
 - **Native projects**: `expo prebuild` generates `android/` and `ios/` from `app.json`. They are not committed, so change `app.json`, not the generated files
 - **Title font**: Fredoka One, as on web. `app.json` builds it into the apps, so it works offline and needs no loading
 - **State**: Zustand with `createGameStore` from `@ki/huedown-store`, the same turn flow as web. The package does not use React, because web is on React 18 and mobile on React 19
-- **Cards**: `react-native-svg`, with the web design. To see every card on a device, build with `EXPO_PUBLIC_SHOW_ALL_CARDS=1`, which adds an "All cards" button. Normal builds do not contain it
+- **Cards**: `react-native-svg`, with the web design. To see every card on a device, build with `EXPO_PUBLIC_SHOW_ALL_CARDS=1`, which adds an "All cards" button, and a "Big hand" button that opens a game with 10 players and 20 cards in hand. Normal builds contain neither
 - **Animations**: React Native Reanimated
 - **Save and resume**: the current game is kept on the device
 - **In the background**: the 4-second Huedown countdown pauses
@@ -700,8 +700,8 @@ Each step is one Jira issue, one branch and one pull request into the base branc
 | 1 ✅ | KI-16 | Share the turn flow between web and mobile | The web game behaves the same and all its tests pass |
 | 2 ✅ | KI-17 | Create the app with a Home screen | It opens on both platforms, with a first Maestro flow and unit tests on GitHub |
 | 3 ✅ | KI-18 | Draw the cards | Every card matches the web design and is readable on a small phone |
-| 4 | KI-19 | Setup screen and playing against the computer | A full round works, with large hands and 10 players |
-| 5 | KI-20 | Local multiplayer, Huedown call, scores and game over | A full game to 500 works in both modes |
+| 4 ✅ | KI-19 | Setup screen and playing against the computer, with a simple Huedown button and end-of-round box | A full round works, with large hands and 10 players |
+| 5 | KI-20 | Local multiplayer, Huedown countdown and challenge, scores and game over | A full game to 500 works in both modes |
 | 6 | KI-21 | Save and resume | Closing the app does not lose the game |
 | 7 | KI-22 | Animations, vibration, tablets, screen readers, icon | It works on small phones, large phones and tablets |
 | 8 | KI-23 | Complete the Maestro suite | Every flow passes on Android and iOS |

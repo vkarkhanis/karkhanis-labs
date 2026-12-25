@@ -1,0 +1,19 @@
+# Needs a build made with EXPO_PUBLIC_SHOW_ALL_CARDS=1.
+appId: com.interactive.huedown
+name: Leaving the app pauses the Huedown countdown
+---
+- launchApp:
+    clearState: true
+- tapOn: 'Nearly 500'
+- tapOn: 'RED 1'
+- pressKey: Home
+# Much longer than the 4-second countdown.
+- extendedWaitUntil:
+    visible: 'This text never appears'
+    timeout: 10000
+    optional: true
+- launchApp:
+    stopApp: false
+- assertVisible:
+    id: 'huedown-button'
+- assertVisible: 'Asha: 1 card'

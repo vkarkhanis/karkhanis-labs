@@ -16,6 +16,7 @@ The numbers for Ruthless and Two-Face are a starting point: cards in the deck, d
 - On your turn, play a card that matches the current color, the number or the symbol, or draw one card. If you can play after drawing, you may play or pass.
 - The first card of a round is always a number card in Ruthless and Two-Face. If another card is turned over, it goes back and the pile is shuffled. In Classic, only Wild cards go back.
 - When you are down to one card, call Huedown within 4 seconds and before the next player moves, or draw 2 cards.
+- In the app, a computer player forgets to call 1 time in 5. You can catch them within 4 seconds and before the next player moves, and they draw 2 cards. If nobody catches them, nothing happens. The next computer player waits for the 4 seconds.
 - When the draw pile is empty, the discard pile is shuffled into it, except for the top card. If there are still too few cards, a player draws what is left.
 - With 2 players, Reverse works as a Skip.
 - The first player to empty their hand wins the round at once. The effect of their last card does not happen.

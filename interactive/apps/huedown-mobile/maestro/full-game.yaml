@@ -1,0 +1,24 @@
+# Nine computer players need the fewest rounds to reach 500 points, about four.
+appId: com.interactive.huedown
+name: A whole game to 500 points
+---
+- launchApp:
+    clearState: true
+- tapOn: 'Huedown Classic'
+- tapOn: '9 computer players'
+- tapOn: 'Start Game'
+- repeat:
+    while:
+      notVisible: 'Play again'
+    commands:
+      - runFlow: parts/play-round.yaml
+      - tapOn:
+          text: 'Next round'
+          optional: true
+
+- assertVisible: '(You win|Computer \d wins) the game!'
+- assertVisible: '\d+ points in \d+ rounds?'
+- assertVisible: 'Place 1: .*'
+- tapOn: 'Play again'
+- assertVisible: 'Player 1: \d+ cards'
+- assertNotVisible: 'Play again'

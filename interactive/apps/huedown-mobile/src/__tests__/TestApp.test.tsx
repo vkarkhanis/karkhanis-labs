@@ -1,6 +1,7 @@
 import { Alert } from 'react-native';
-import { fireEvent, render, screen } from '@testing-library/react-native';
+import { act, fireEvent, render, screen } from '@testing-library/react-native';
 import { TestApp } from '../dev/TestApp';
+import { AI_FORGET_CHANCE, useGameStore } from '../store/gameStore';
 
 const press = (name: string) => fireEvent.press(screen.getByRole('button', { name }));
 
@@ -30,5 +31,30 @@ describe('TestApp', () => {
 
     await press('Quit');
     expect(screen.getByRole('button', { name: 'Huedown Classic' })).toBeOnTheScreen();
+  });
+
+  it('opens a game whose computer players always forget to call Huedown', async () => {
+    jest.useFakeTimers();
+    jest.spyOn(Alert, 'alert').mockImplementation((_title, _text, buttons) => {
+      buttons!.find((button) => button.text === 'Quit')!.onPress!();
+    });
+    await render(<TestApp />);
+    await press('Catch');
+    await press('RED 1');
+    await act(async () => void jest.advanceTimersByTime(1000));
+    expect(screen.getByRole('button', { name: 'Catch Computer 1' })).toBeOnTheScreen();
+
+    await press('Quit');
+    expect(useGameStore.getState().aiForgetChance).toBe(AI_FORGET_CHANCE);
+    jest.useRealTimers();
+  });
+
+  it('opens a game that the person can win in two cards', async () => {
+    jest.useFakeTimers();
+    await render(<TestApp />);
+    await press('Nearly 500');
+    expect(screen.getByText('Asha: 2 cards')).toBeOnTheScreen();
+    expect(Object.values(useGameStore.getState().gameState!.scores)).toEqual([480, 215, 430, 0]);
+    jest.useRealTimers();
   });
 });

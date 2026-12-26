@@ -180,7 +180,7 @@ This document tracks all features of the Huedown card game within the **karkhani
 | F-083 | Home screen | Title screen with Huedown branding and a button for each game: Huedown Classic, and Huedown Ruthless and Huedown Two-Face, which are coming soon | ✅ Complete |
 | F-084 | Lobby screen | Player name and 1 to 9 computer players, picked with number cards. Playing with friends is for a later version (KI-53) | ✅ Complete |
 | F-085 | Game screen | Table, messages, hand and Quit, which asks first | ✅ Complete |
-| F-086 | Score screen | Round and cumulative score display | ⏳ Pending |
+| F-086 | Score screen | After each round, a race to 500 with a bar for each player. The light part is new this round. Works with any game’s rules | ✅ Complete |
 | F-087 | Stack navigation | React Navigation stack for screen transitions | ✅ Complete |
 
 ### 5.2 Card Design (Mobile)
@@ -210,11 +210,11 @@ This document tracks all features of the Huedown card game within the **karkhani
 | # | Feature | Description | Status |
 |---|---------|-------------|--------|
 | F-100 | Color picker (RN) | Sheet from the bottom with 4 large colors and Cancel | ✅ Complete |
-| F-101 | Huedown call button (RN) | A large "Huedown!" button for the last card. The visible countdown comes with KI-20 | 🔶 Partially Complete |
-| F-102 | Huedown challenge button (RN) | Challenge opponent's missed Huedown call | ⏳ Pending |
+| F-101 | Huedown call button (RN) | A round "Huedown!" button for the last card, with a ring that empties in 4 seconds | ✅ Complete |
+| F-102 | Huedown challenge button (RN) | Computer players forget to call 1 time in 5. A Catch button with a 4-second ring makes them draw 2 cards | ✅ Complete |
 | F-103 | Invalid move feedback (RN) | The card shakes and a message explains. Vibration comes with KI-22 | 🔶 Partially Complete |
 | F-104 | Pass device overlay (RN) | Hot-seat mode screen between turns with "Ready" tap. For a later version (KI-53) | ⏳ Pending |
-| F-105 | Game over dialog (RN) | Winner announcement, celebration, play again | ⏳ Pending |
+| F-105 | Game over dialog (RN) | A podium for the best three players with points, everyone’s bars, Play again and Home | ✅ Complete |
 | F-106 | AI turn visualization (RN) | "Computer 3 is thinking…". Animated card play comes with KI-22 | 🔶 Partially Complete |
 
 ### 5.5 Visual & UX (Mobile)
@@ -226,7 +226,7 @@ This document tracks all features of the Huedown card game within the **karkhani
 | F-109 | Safe area handling | Proper insets for notched devices | ✅ Complete |
 | F-110 | Screen rotation | Portrait on phones, both directions on tablets | ⏳ Pending |
 | F-111 | Save and resume | The current game is kept on the device and can be continued after the app closes | ⏳ Pending |
-| F-112 | Countdown pauses in the background | An interruption such as a phone call does not cost the Huedown penalty | ⏳ Pending |
+| F-112 | Countdown pauses in the background | The Huedown and Catch countdowns stop while the app is in the background, and so do the computer players | ✅ Complete |
 
 ### 5.6 More Games (Mobile)
 

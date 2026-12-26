@@ -1,4 +1,4 @@
-# Set up a game with a name and one computer player, play a whole round, and play again.
+# Set up a game with a name and one computer player, play a whole round, see the scores, and play on.
 appId: com.interactive.huedown
 name: A round against 1 computer player
 ---
@@ -18,6 +18,15 @@ name: A round against 1 computer player
 - runFlow: parts/play-round.yaml
 - assertVisible: 'You won!|Computer 1 won'
 
-- tapOn: 'Play again'
+- assertVisible: 'Round 1\. (You|They) get \d+ points?'
+- assertVisible: 'Asha, \d+ points?.*'
+- assertVisible: 'Computer 1, \d+ points?.*'
+
+# Quitting between rounds asks first.
+- tapOn: 'Quit'
+- assertVisible: 'Quit this game\?'
+- tapOn: '(?i)Keep playing'
+
+- tapOn: 'Next round'
 - assertVisible: 'Asha: \d+ cards'
-- assertNotVisible: 'Play again'
+- assertNotVisible: 'Next round'

@@ -1,0 +1,20 @@
+# Answers "Quit this game?" on the score screen, which has a Quit button of its own.
+appId: com.interactive.huedown
+---
+- assertVisible: 'Quit this game\?'
+# Maestro sees the score screen behind the question on iOS, but not on Android.
+- runFlow:
+    when:
+      platform: iOS
+    commands:
+      - tapOn:
+          text: 'Quit'
+          below: 'Your scores will be lost.'
+          above: 'Next round'
+- runFlow:
+    when:
+      platform: Android
+    commands:
+      - tapOn:
+          text: '(?i)Quit'
+          below: 'Your scores will be lost.'

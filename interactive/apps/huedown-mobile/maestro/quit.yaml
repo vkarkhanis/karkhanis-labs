@@ -23,5 +23,5 @@ name: Quit a game
 - tapOn: 'Quit'
 - tapOn:
     text: '(?i)Quit'
-    below: 'You will lose this round.'
+    below: 'Your scores will be lost.'
 - assertVisible: 'Huedown Classic'

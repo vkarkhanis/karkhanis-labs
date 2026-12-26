@@ -2,7 +2,7 @@
  * Huedown GameState — the complete state of a Huedown game at any point in time.
  */
 
-import { CardColor } from './Card';
+import { Card, CardColor } from './Card';
 import { DeckState } from './Deck';
 import { Player } from './Player';
 
@@ -40,6 +40,8 @@ export enum GamePhase {
  * Configuration for creating a new game.
  */
 export interface GameConfig {
+  /** Which game to play, for example "classic", which is the default. See `GameRules` */
+  game?: string;
   /** Game mode */
   mode: GameMode;
   /** Player names (for human players) */
@@ -53,7 +55,28 @@ export interface GameConfig {
 }
 
 /**
- * The complete game state.
+ * Something players must answer before the game goes on, such as a bid. Nobody can play, draw or
+ * pass until then. A game can add its own details.
+ */
+export interface Question {
+  /** What is asked */
+  readonly kind: string;
+  /** Indexes of the players who still have to answer, in any order */
+  readonly waitingFor: readonly number[];
+  readonly [detail: string]: unknown;
+}
+
+/**
+ * A move that is not playing, drawing or passing: an answer to a `Question`, or something the
+ * current player may choose to do. A game can add its own details.
+ */
+export interface SpecialMove {
+  readonly kind: string;
+  readonly [detail: string]: unknown;
+}
+
+/**
+ * The complete game state. It is plain data, so it can be saved as JSON.
  * Every field needed to reconstruct the game at any point.
  */
 export interface GameState {
@@ -81,4 +104,17 @@ export interface GameState {
   roundNumber: number;
   /** Whether Huedown penalty window is open for a given player index */
   huedownPenaltyTarget: number | null;
+  /** What players must answer now, if anything. Classic has no questions */
+  question?: Question;
+  /** What only this game needs to remember, as plain data. Classic has none */
+  gameData?: unknown;
+}
+
+/**
+ * Gets the top card of the discard pile.
+ */
+export function getTopDiscard(state: GameState): Card | null {
+  const { discardPile } = state.deck;
+  if (discardPile.length === 0) return null;
+  return discardPile[discardPile.length - 1]!;
 }

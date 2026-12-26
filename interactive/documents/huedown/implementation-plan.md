@@ -416,6 +416,10 @@ The engine is a **pure TypeScript library** with zero UI dependencies. It import
                     └─────────────┘
 ```
 
+**More than one game:** `GameConfig.game` names the game, with Classic as the default. Each game is a `GameRules` object in `src/games/` with its deck, legal plays, card effects, points, special moves and computer player. `GameEngine` runs what all games share and asks the rules for the rest. `RuleEngine`, `ActionResolver` and `AIPlayer` belong to Classic.
+
+**Questions:** a game can stop and ask players something, such as a bid, through `state.question`. The answer is a special move. The shared store lets computer players answer after their usual delay, and waits for the person. The engine's README explains how to add a game.
+
 **Key design principles:**
 - **Immutable state transitions**: Every action returns a new `GameState`, making it easy to test, debug, and undo.
 - **Event-driven**: The engine emits events (card played, turn changed, Huedown called, etc.) that UI layers subscribe to via `@ki/shared-utils/eventEmitter`.
@@ -424,7 +428,7 @@ The engine is a **pure TypeScript library** with zero UI dependencies. It import
 
 ### 5.2 AI Player Architecture
 
-The AI system lives inside `@ki/huedown-engine` and uses a **rule-based weighted strategy**:
+Each game brings its own computer player. The one for Classic lives in `AIPlayer.ts` and uses a **rule-based weighted strategy**:
 
 ```
 AIPlayer.chooseAction(gameState, playerIndex)
@@ -713,7 +717,7 @@ The first version is for **one player against 1 to 9 computer players**, with th
 | 5 ✅ | KI-33 | A Home screen button for each game | Classic opens, and the other two say "Coming soon" |
 | 6 ✅ | KI-20 | Classic: Huedown countdown and challenge, scores and game over | A full game to 500 works against the computer |
 | 7 ✅ | KI-47 | Rules for Ruthless and Two-Face, and this plan | [game-rules.md](game-rules.md) is agreed |
-| 8 | KI-48 | Let the engine and store run more than one game | Classic is unchanged, and a test-only game can be plugged in |
+| 8 ✅ | KI-48 | Let the engine and store run more than one game | Classic is unchanged, and a test-only game can be plugged in |
 | 9 | KI-49 | Ruthless: rules and computer players | Every rule is tested, and simulated rounds all finish |
 | 10 | KI-50 | Ruthless: cards and screens | A full game works on a small phone, and its button is on |
 | 11 | KI-51 | Two-Face: rules and computer players | Every rule is tested, and simulated rounds all finish |

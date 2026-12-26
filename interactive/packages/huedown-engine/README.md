@@ -2,7 +2,7 @@
 
 Pure TypeScript Huedown game engine — platform-agnostic, zero UI dependencies.
 
-Implements **classic color-matching rules** including card matching, action card resolution, Huedown call/challenge mechanics, scoring, multi-round play, and a rule-based AI opponent.
+Runs more than one game. **Huedown Classic** is the default, with classic color-matching rules including card matching, action card resolution, Huedown call/challenge mechanics, scoring, multi-round play, and a rule-based AI opponent.
 
 ## Prerequisites
 
@@ -44,7 +44,7 @@ All modules target **≥85% branch coverage**. Current coverage:
 
 | Module | Statements | Branches | Functions | Lines |
 |--------|-----------|----------|-----------|-------|
-| **Overall** | 98.67% | 92.52% | 100% | 98.67% |
+| **Overall** | 97.94% | 95.22% | 100% | 99.28% |
 | `core/RuleEngine` | 100% | 100% | 100% | 100% |
 | `core/ActionResolver` | 97% | 97% | 100% | 97% |
 | `core/GameEngine` | 98.65% | 86.25% | 100% | 98.65% |
@@ -79,6 +79,17 @@ The simulation will:
 - Log every turn: card played, cards drawn, Huedown calls, direction changes
 - Display round scores, cumulative scoreboard, and the final game winner
 - Verify card integrity (108 cards accounted for)
+
+### Many Rounds at Once
+
+This plays many separate rounds between computer players, who always call Huedown:
+
+```bash
+# [game] [players] [rounds] [seed]. The defaults are: classic 4 1000 1
+pnpm --filter @ki/huedown-engine simulate:rounds classic 7 1000
+```
+
+It reports the length of a round in turns, the wins for each seat, how often each special move was made, and the rounds that never ended. The first seat starts every round. A stuck round is listed with its seed, and playing 1 round with that seed repeats it. The command fails if any round is stuck.
 
 ### Example Output
 
@@ -134,6 +145,8 @@ import {
 | `playCard(state, cardIndex, chosenColor?)` | Play a card from the current player's hand |
 | `drawCardAction(state)` | Current player draws one card from the draw pile |
 | `passTurn(state)` | Current player passes (after drawing) |
+| `makeSpecialMove(state, playerIndex, move)` | A player answers the open question, or the current player makes a special move of the game |
+| `movingPlayers(state)` | The players the game is waiting for |
 | `callHuedown(state, playerIndex)` | Player calls "Huedown!" before playing second-to-last card |
 | `challengeHuedown(state, challengerIndex, targetIndex)` | Challenge a player who forgot to call Huedown (target draws 2) |
 | `getTopDiscard(state)` | Get the top card of the discard pile |
@@ -141,7 +154,20 @@ import {
 | `endRound(state)` | Apply round scoring, check for game winner |
 | `startNewRound(state)` | Start a new round with fresh deck and hands |
 
+### More Than One Game
+
+`GameConfig.game` names the game, and `classic` is the default. Each game is a `GameRules` object (`src/games/GameRules.ts`) with its own deck, first card, legal plays, card effects, points, special moves and computer player. The engine does what all games share: dealing, drawing, passing, the Huedown call, winning a round and the winning score.
+
+To add a game, write its `GameRules` and add it to the list in `src/games/index.ts`. `biddingGame` in `src/testing.ts` is a small example that only tests use. Tests add it with `registerGame`.
+
+- **Questions:** a card effect can set `state.question` to ask one or more players something. Until everyone in `waitingFor` has answered with `makeSpecialMove`, nobody can play, draw or pass.
+- **Special moves by choice:** without a question, `makeSpecialMove` is for the current player, for example to pay something back instead of playing.
+- **Game data:** a game keeps what only it needs in `state.gameData`. It must be plain data, so a game can be saved as JSON.
+- **Computer players:** `rulesOf(state).computer` chooses for the game being played. The exported `chooseAction` and `chooseAfterDraw` are the ones for Classic. A computer player answers a question with an action of type `AIActionType.SpecialMove`.
+
 ### Rule Helpers
+
+`canPlayCard`, `getPlayableCards` and `wasWildDrawFourLegal` are for Classic. For any game, use `getCurrentPlayerPlayableCards`.
 
 | Function | Description |
 |----------|-------------|
@@ -172,6 +198,7 @@ import {
 ```typescript
 const config: GameConfig = {
   mode: GameMode.SinglePlayer,    // or GameMode.LocalMultiplayer
+  game: 'classic',                // Optional: which game to play
   playerNames: ['Alice'],         // Human player names
   aiPlayerCount: 3,               // Number of AI opponents
   seed: 42,                       // Optional: deterministic shuffle
@@ -210,7 +237,13 @@ packages/huedown-engine/
 │   │   └── GameState.ts         # Full game state interface
 │   ├── utils/
 │   │   └── validators.ts        # Game config validation
-│   ├── simulation.ts            # CLI simulation runner
+│   ├── games/
+│   │   ├── GameRules.ts         # What each game must supply
+│   │   ├── classic.ts           # Huedown Classic
+│   │   └── index.ts             # The list of games
+│   ├── simulation.ts            # Plays one game in the terminal
+│   ├── simulateRounds.ts        # Plays many rounds and reports on them
+│   ├── testing.ts               # A small game for tests
 │   └── index.ts                 # Public API barrel export
 ├── __tests__/
 │   ├── unit/
@@ -223,10 +256,15 @@ packages/huedown-engine/
 │   │   ├── Deck.test.ts
 │   │   ├── Player.test.ts
 │   │   ├── GameState.test.ts
+│   │   ├── games.test.ts            # Choosing a game, questions, special moves
 │   │   └── validators.test.ts
 │   └── integration/
+│       ├── classicUnchanged.test.ts # Classic, move by move, against a recording
+│       ├── simulateRounds.test.ts   # Many rounds of each game
 │       ├── fullGame.test.ts         # Single-round simulation tests
 │       └── multiRoundAI.test.ts     # Multi-round AI game tests
+├── scripts/
+│   └── simulate-rounds.ts       # The simulate:rounds command
 ├── package.json
 ├── tsconfig.json
 ├── vitest.config.ts
@@ -235,7 +273,7 @@ packages/huedown-engine/
 
 ## Rules Implemented
 
-All game logic follows the **classic color-matching rules**:
+Huedown Classic follows the **classic color-matching rules**. The rules of every game are in `documents/huedown/game-rules.md`.
 
 - **Card matching**: Play by color, number, or symbol
 - **Wild cards**: Playable on any card; player chooses next color

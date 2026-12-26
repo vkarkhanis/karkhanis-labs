@@ -10,7 +10,11 @@ export { createPlayer, addCardsToHand, removeCardFromHand, getHandSize, resetHue
 export type { Player } from './models/Player';
 
 export { PlayDirection, GameMode, GamePhase } from './models/GameState';
-export type { GameConfig, GameState } from './models/GameState';
+export type { GameConfig, GameState, Question, SpecialMove } from './models/GameState';
+
+// Games
+export { registerGame, getGameRules, rulesOf } from './games';
+export type { GameRules, ComputerPlayer, RandomFn } from './games/GameRules';
 
 // Core
 export { canPlayCard, getPlayableCards, wasWildDrawFourLegal, isValidFirstDiscard } from './core/RuleEngine';
@@ -28,6 +32,8 @@ export {
   playCard,
   drawCardAction,
   passTurn,
+  makeSpecialMove,
+  movingPlayers,
   callHuedown,
   challengeHuedown,
   getTopDiscard,

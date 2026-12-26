@@ -1,5 +1,5 @@
 /**
- * Huedown AI Player — rule-based AI with weighted card selection strategy.
+ * The computer player of Huedown Classic — rule-based AI with weighted card selection strategy.
  *
  * Strategy hierarchy:
  * 1. Play action cards (Skip, Reverse, DrawTwo) — high disruption value
@@ -13,8 +13,8 @@
  */
 
 import { Card, CardColor, CardType, ALL_COLORS, isWildCard } from '../models/Card';
-import { GameState, GamePhase } from '../models/GameState';
-import { getCurrentPlayerPlayableCards } from './GameEngine';
+import { GameState, GamePhase, SpecialMove, getTopDiscard } from '../models/GameState';
+import { getPlayableCards } from './RuleEngine';
 
 /**
  * AI decision types.
@@ -23,6 +23,7 @@ export enum AIActionType {
   PlayCard = 'PLAY_CARD',
   DrawCard = 'DRAW_CARD',
   CallHuedown = 'CALL_HUEDOWN',
+  SpecialMove = 'SPECIAL_MOVE',
 }
 
 /**
@@ -36,6 +37,8 @@ export interface AIAction {
   chosenColor?: CardColor;
   /** Whether the AI should call Huedown before this play */
   shouldCallHuedown?: boolean;
+  /** The answer or other special move to make (only for SpecialMove) */
+  move?: SpecialMove;
 }
 
 /**
@@ -46,6 +49,13 @@ interface ScoredCard {
   card: Card;
   handIndex: number;
   score: number;
+}
+
+/** The cards the current player can play in Classic. */
+function currentPlayableCards(state: GameState): Card[] {
+  const top = getTopDiscard(state);
+  if (!top) return [];
+  return getPlayableCards(state.players[state.currentPlayerIndex]!.hand, top, state.currentColor);
 }
 
 /**
@@ -65,7 +75,7 @@ export function chooseAction(state: GameState, playerIndex: number): AIAction {
     return { type: AIActionType.DrawCard };
   }
 
-  const playableCards = getCurrentPlayerPlayableCards(state);
+  const playableCards = currentPlayableCards(state);
 
   // No playable cards — must draw
   if (playableCards.length === 0) {
@@ -115,7 +125,7 @@ export function chooseAfterDraw(
   if (!player) return null;
 
   // Check if drawn card is in the playable set
-  const playableCards = getCurrentPlayerPlayableCards(state);
+  const playableCards = currentPlayableCards(state);
   const drawnIsPlayable = playableCards.some((c) => c.id === drawnCard.id);
 
   if (!drawnIsPlayable) {

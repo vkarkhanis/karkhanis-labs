@@ -1,16 +1,17 @@
 /**
  * Huedown Game Engine — main game loop, setup, turn management, and state transitions.
  *
- * Implements the full game lifecycle per classic color-matching rules:
+ * Runs the full game lifecycle, which every game shares. What differs between games (the deck,
+ * legal plays, card effects, points and special moves) comes from its `GameRules`.
  * - Game creation and dealing
- * - First discard card handling (reshuffle if Wild/WD4, apply action effects)
- * - Turn flow: play card, draw card
+ * - First discard card handling (reshuffle if the card can't start a round)
+ * - Turn flow: play card, draw card, special moves and answers
  * - Huedown call and challenge mechanics
  * - Round end detection
  * - Draw pile exhaustion and reshuffle
  */
 
-import { Card, CardColor, CardType, isWildCard } from '../models/Card';
+import { Card, CardColor } from '../models/Card';
 import { DeckState, createDeckState, drawCard as drawFromDeck } from '../models/Deck';
 import { Player, createPlayer, addCardsToHand, removeCardFromHand } from '../models/Player';
 import {
@@ -18,16 +19,17 @@ import {
   GameConfig,
   GamePhase,
   PlayDirection,
+  SpecialMove,
+  getTopDiscard,
 } from '../models/GameState';
+import { rulesOf } from '../games';
+import type { GameRules } from '../games/GameRules';
 import { validateGameConfig } from '../utils/validators';
-import { canPlayCard, getPlayableCards, isValidFirstDiscard } from './RuleEngine';
-import {
-  resolveAction,
-  resolveFirstDiscardAction,
-  getNextPlayerIndex,
-} from './ActionResolver';
+import { getNextPlayerIndex } from './ActionResolver';
 import { applyRoundScore } from './ScoreEngine';
 import { SeededRandom, shuffle } from '@ki/shared-utils';
+
+export { getTopDiscard };
 
 /**
  * Events emitted by the game engine.
@@ -60,9 +62,6 @@ export function createGame(config: GameConfig): GameState {
     throw new Error(`Invalid game config: ${validation.error}`);
   }
 
-  const rng = config.seed !== undefined ? new SeededRandom(config.seed) : undefined;
-  const randomFn = rng?.randomFn();
-
   // Create players
   const players: Player[] = [];
 
@@ -76,67 +75,23 @@ export function createGame(config: GameConfig): GameState {
     players.push(createPlayer(`ai-${i}`, `AI Player ${i + 1}`, true));
   }
 
-  // Create and shuffle deck
-  let deck = createDeckState(randomFn);
-
-  // Deal 7 cards to each player
-  const dealtPlayers = dealCards(players, deck, 7, randomFn);
-  const updatedPlayers = dealtPlayers.players;
-  deck = dealtPlayers.deck;
-
-  // Flip first discard card — reshuffle if Wild/WD4
-  const { firstCard, finalDeck } = flipFirstDiscard(deck, randomFn);
-  deck = finalDeck;
-
-  // Place the first card on the discard pile
-  deck = {
-    drawPile: deck.drawPile,
-    discardPile: [firstCard],
-  };
-
-  // Determine the current color from the first discard
-  const currentColor = firstCard.color;
-
-  // Build initial state
-  let state: GameState = {
-    config,
-    phase: GamePhase.Playing,
-    players: updatedPlayers,
-    deck,
-    currentPlayerIndex: 0,
-    direction: PlayDirection.Clockwise,
-    currentColor,
-    scores: {},
-    roundWinner: null,
-    gameWinner: null,
-    roundNumber: 1,
-    huedownPenaltyTarget: null,
-  };
-
-  // Initialize scores
-  for (const p of state.players) {
-    state.scores[p.id] = 0;
-  }
-
-  // Apply first discard card effects (if it's an action card)
-  if (firstCard.type !== CardType.Number) {
-    const result = resolveFirstDiscardAction(
-      firstCard,
-      state.players,
-      state.deck,
-      state.direction,
-      randomFn,
-    );
-    state = {
-      ...state,
-      players: result.players,
-      deck: result.deck,
-      direction: result.direction,
-      currentPlayerIndex: result.nextPlayerIndex,
-    };
-  }
-
-  return state;
+  return dealRound(
+    {
+      config,
+      phase: GamePhase.Playing,
+      players,
+      deck: { drawPile: [], discardPile: [] },
+      currentPlayerIndex: 0,
+      direction: PlayDirection.Clockwise,
+      currentColor: null,
+      scores: Object.fromEntries(players.map((p) => [p.id, 0])),
+      roundWinner: null,
+      gameWinner: null,
+      roundNumber: 1,
+      huedownPenaltyTarget: null,
+    },
+    seededRandom(config.seed),
+  );
 }
 
 /**
@@ -144,7 +99,7 @@ export function createGame(config: GameConfig): GameState {
  *
  * @param state Current game state
  * @param cardIndex Index of the card in the player's hand to play
- * @param chosenColor Color chosen if playing a Wild or Wild Draw Four
+ * @param chosenColor Color chosen, if the card needs one
  * @returns Updated game state, or null if the play is invalid
  */
 export function playCard(
@@ -152,7 +107,7 @@ export function playCard(
   cardIndex: number,
   chosenColor?: CardColor,
 ): GameState | null {
-  if (state.phase !== GamePhase.Playing) {
+  if (!canTakeTurn(state)) {
     return null;
   }
 
@@ -165,39 +120,37 @@ export function playCard(
   }
 
   const card = currentPlayer.hand[cardIndex]!;
-  const topDiscard = getTopDiscard(state);
-  if (!topDiscard) return null;
+  const rules = rulesOf(state);
 
   // Check if the card can be played
-  if (!canPlayCard(card, topDiscard, state.currentColor, currentPlayer.hand)) {
+  if (!rules.canPlay(state, card)) {
     return null;
   }
 
-  // Wild/WD4 require a chosen color
-  if (isWildCard(card) && !chosenColor) {
+  const needsColor = rules.needsColor(card);
+  if (needsColor && !chosenColor) {
     return null;
   }
 
-  const rng = state.config.seed !== undefined ? new SeededRandom(state.config.seed + state.roundNumber + state.currentPlayerIndex) : undefined;
-  const randomFn = rng?.randomFn();
+  const randomFn = seededRandom(state.config.seed, state.roundNumber + state.currentPlayerIndex);
 
   // Remove card from player's hand
   const [removedCard, updatedPlayer] = removeCardFromHand(currentPlayer, card.id);
   if (!removedCard) return null;
 
   // Update the players array
-  let players = state.players.map((p, i) =>
+  const players = state.players.map((p, i) =>
     i === state.currentPlayerIndex ? updatedPlayer : p,
   );
 
   // Place card on discard pile
-  let deck: DeckState = {
+  const deck: DeckState = {
     drawPile: state.deck.drawPile,
     discardPile: [...state.deck.discardPile, removedCard],
   };
 
   // Determine new current color
-  const newColor: CardColor | null = isWildCard(card) ? chosenColor! : card.color;
+  const newColor: CardColor | null = needsColor ? chosenColor! : card.color;
 
   // Check for Huedown penalty window:
   // If the player now has 1 card and hasn't called Huedown, open the penalty window
@@ -219,34 +172,46 @@ export function playCard(
     };
   }
 
-  // Resolve the action of the played card
-  const actionResult = resolveAction(
+  // The game applies the card's effect and says who is next
+  const played = rules.applyCard(
+    { ...state, players, deck, currentColor: newColor, huedownPenaltyTarget },
     removedCard,
-    state.currentPlayerIndex,
-    players,
-    deck,
-    state.direction,
     chosenColor,
     randomFn,
   );
 
-  // Reset the Huedown call flag for the next player
-  const nextPlayers = actionResult.players.map((p, i) => {
-    if (i === actionResult.nextPlayerIndex) {
-      return { ...p, hasCalledHuedown: false };
-    }
-    return p;
-  });
+  return resetNextCall(played);
+}
 
-  return {
-    ...state,
-    players: nextPlayers,
-    deck: actionResult.deck,
-    direction: actionResult.direction,
-    currentPlayerIndex: actionResult.nextPlayerIndex,
-    currentColor: newColor,
-    huedownPenaltyTarget,
-  };
+/**
+ * A player answers the open question, or the current player makes a special move of this game.
+ *
+ * @returns Updated game state, or null if it is not this player's move or the game refuses it
+ */
+export function makeSpecialMove(
+  state: GameState,
+  playerIndex: number,
+  move: SpecialMove,
+): GameState | null {
+  if (state.phase !== GamePhase.Playing || !movingPlayers(state).includes(playerIndex)) {
+    return null;
+  }
+
+  const randomFn = seededRandom(
+    state.config.seed,
+    state.roundNumber + playerIndex + state.deck.drawPile.length,
+  );
+  const next = rulesOf(state).makeSpecialMove?.(state, playerIndex, move, randomFn) ?? null;
+  if (!next || next.currentPlayerIndex === state.currentPlayerIndex) return next;
+  return resetNextCall(next);
+}
+
+/**
+ * Indexes of the players the game is waiting for: those who must answer the open question, or else
+ * the current player.
+ */
+export function movingPlayers(state: GameState): readonly number[] {
+  return state.question ? state.question.waitingFor : [state.currentPlayerIndex];
 }
 
 /**
@@ -259,15 +224,17 @@ export function playCard(
 export function drawCardAction(
   state: GameState,
 ): { state: GameState; drawnCard: Card } | null {
-  if (state.phase !== GamePhase.Playing) {
+  if (!canTakeTurn(state)) {
     return null;
   }
 
   const currentPlayer = state.players[state.currentPlayerIndex];
   if (!currentPlayer) return null;
 
-  const rng = state.config.seed !== undefined ? new SeededRandom(state.config.seed + state.roundNumber + state.deck.drawPile.length) : undefined;
-  const randomFn = rng?.randomFn();
+  const randomFn = seededRandom(
+    state.config.seed,
+    state.roundNumber + state.deck.drawPile.length,
+  );
 
   const [drawn, newDeck] = drawFromDeck(state.deck, randomFn);
   if (!drawn) return null;
@@ -291,7 +258,7 @@ export function drawCardAction(
  * Current player passes their turn (after drawing a card they can't or don't want to play).
  */
 export function passTurn(state: GameState): GameState | null {
-  if (state.phase !== GamePhase.Playing) {
+  if (!canTakeTurn(state)) {
     return null;
   }
 
@@ -301,20 +268,11 @@ export function passTurn(state: GameState): GameState | null {
     state.players.length,
   );
 
-  // Reset Huedown call for next player
-  const players = state.players.map((p, i) => {
-    if (i === nextIndex) {
-      return { ...p, hasCalledHuedown: false };
-    }
-    return p;
-  });
-
-  return {
+  return resetNextCall({
     ...state,
-    players,
     currentPlayerIndex: nextIndex,
     huedownPenaltyTarget: null,
-  };
+  });
 }
 
 /**
@@ -390,8 +348,7 @@ export function challengeHuedown(
   }
 
   // Penalty: target draws 2 cards
-  const rng = state.config.seed !== undefined ? new SeededRandom(state.config.seed + state.roundNumber + 999) : undefined;
-  const randomFn = rng?.randomFn();
+  const randomFn = seededRandom(state.config.seed, state.roundNumber + 999);
 
   let deck = state.deck;
   const drawnCards: Card[] = [];
@@ -418,25 +375,14 @@ export function challengeHuedown(
 }
 
 /**
- * Gets the top card of the discard pile.
- */
-export function getTopDiscard(state: GameState): Card | null {
-  const { discardPile } = state.deck;
-  if (discardPile.length === 0) return null;
-  return discardPile[discardPile.length - 1]!;
-}
-
-/**
- * Returns the playable cards for the current player.
+ * Returns the playable cards for the current player. There are none while a question is open.
  */
 export function getCurrentPlayerPlayableCards(state: GameState): Card[] {
   const currentPlayer = state.players[state.currentPlayerIndex];
-  if (!currentPlayer) return [];
+  if (!currentPlayer || state.question) return [];
 
-  const topDiscard = getTopDiscard(state);
-  if (!topDiscard) return [];
-
-  return getPlayableCards(currentPlayer.hand, topDiscard, state.currentColor);
+  const rules = rulesOf(state);
+  return currentPlayer.hand.filter((card) => rules.canPlay(state, card));
 }
 
 /**
@@ -472,76 +418,63 @@ export function startNewRound(state: GameState): GameState | null {
     ? state.config.seed + newRoundNumber * 1000
     : undefined;
 
-  const rng = newSeed !== undefined ? new SeededRandom(newSeed) : undefined;
-  const randomFn = rng?.randomFn();
-
-  // Reset players — clear hands and Huedown flags, keep IDs and names
-  let players: Player[] = state.players.map((p) => ({
-    ...p,
-    hand: [],
-    hasCalledHuedown: false,
-  }));
-
-  // Create and shuffle a fresh deck
-  let deck = createDeckState(randomFn);
-
-  // Deal 7 cards to each player
-  const dealtPlayers = dealCards(players, deck, 7, randomFn);
-  players = dealtPlayers.players;
-  deck = dealtPlayers.deck;
-
-  // Flip first discard card
-  const { firstCard, finalDeck } = flipFirstDiscard(deck, randomFn);
-  deck = finalDeck;
-
-  // Place first card on discard pile
-  deck = {
-    drawPile: deck.drawPile,
-    discardPile: [firstCard],
-  };
-
-  const currentColor = firstCard.color;
-
-  // Rotate starting player: player 0 starts round 1, player 1 starts round 2, and so on
-  const startingPlayerIndex = (newRoundNumber - 1) % state.players.length;
-
-  let newState: GameState = {
-    ...state,
-    phase: GamePhase.Playing,
-    players,
-    deck,
-    currentPlayerIndex: startingPlayerIndex,
-    direction: PlayDirection.Clockwise,
-    currentColor,
-    roundWinner: null,
-    roundNumber: newRoundNumber,
-    huedownPenaltyTarget: null,
-  };
-
-  // Apply first discard card effects
-  if (firstCard.type !== CardType.Number) {
-    const result = resolveFirstDiscardAction(
-      firstCard,
-      newState.players,
-      newState.deck,
-      newState.direction,
-      randomFn,
-      startingPlayerIndex,
-    );
-
-    newState = {
-      ...newState,
-      players: result.players,
-      deck: result.deck,
-      direction: result.direction,
-      currentPlayerIndex: result.nextPlayerIndex,
-    };
-  }
-
-  return newState;
+  return dealRound(
+    {
+      ...state,
+      // Player 0 starts round 1, player 1 starts round 2, and so on
+      currentPlayerIndex: (newRoundNumber - 1) % state.players.length,
+      roundNumber: newRoundNumber,
+    },
+    seededRandom(newSeed),
+  );
 }
 
 // ---- Internal helpers ----
+
+/** Whether the current player can play, draw or pass now. */
+function canTakeTurn(state: GameState): boolean {
+  return state.phase === GamePhase.Playing && !state.question;
+}
+
+/** The random function of a seeded game, or undefined to use Math.random. */
+function seededRandom(seed: number | undefined, offset = 0): (() => number) | undefined {
+  return seed === undefined ? undefined : new SeededRandom(seed + offset).randomFn();
+}
+
+/** Forgets the last Huedown call of the player who is now to move. */
+function resetNextCall(state: GameState): GameState {
+  return {
+    ...state,
+    players: state.players.map((p, i) =>
+      i === state.currentPlayerIndex ? { ...p, hasCalledHuedown: false } : p,
+    ),
+  };
+}
+
+/** Starts a round with a fresh deck: deals 7 cards each and turns over the first card. */
+function dealRound(state: GameState, randomFn?: () => number): GameState {
+  const rules = rulesOf(state);
+  const emptyHands = state.players.map((p) => ({ ...p, hand: [], hasCalledHuedown: false }));
+  const shuffled = createDeckState(randomFn, rules.buildDeck(randomFn));
+  const { players, deck } = dealCards(emptyHands, shuffled, 7, randomFn);
+  const { firstCard, finalDeck } = flipFirstDiscard(deck, rules, randomFn);
+
+  return rules.startRound(
+    {
+      ...state,
+      phase: GamePhase.Playing,
+      players,
+      deck: { drawPile: finalDeck.drawPile, discardPile: [firstCard] },
+      direction: PlayDirection.Clockwise,
+      currentColor: firstCard.color,
+      roundWinner: null,
+      huedownPenaltyTarget: null,
+      question: undefined,
+    },
+    firstCard,
+    randomFn,
+  );
+}
 
 /**
  * Deals `count` cards to each player from the deck.
@@ -573,27 +506,28 @@ function dealCards(
 
 /**
  * Flips the first discard card from the draw pile.
- * If it's a Wild or Wild Draw Four, keep drawing until a valid card is found,
- * putting the wild cards back into the deck and reshuffling.
+ * If it can't start a round, keep drawing until a valid card is found,
+ * putting the others back into the deck and reshuffling.
  */
 function flipFirstDiscard(
   deck: DeckState,
+  rules: GameRules,
   randomFn?: () => number,
 ): { firstCard: Card; finalDeck: DeckState } {
   let currentDeck = deck;
-  const wildCards: Card[] = [];
+  const setAside: Card[] = [];
 
   while (true) {
     const [card, newDeck] = drawFromDeck(currentDeck, randomFn);
     if (card === null) {
-      // Extremely unlikely: all cards are wild (impossible in standard deck, but handle gracefully)
+      // Extremely unlikely: no card can start a round (impossible in the standard deck)
       throw new Error('Cannot find a valid first discard card');
     }
 
-    if (isValidFirstDiscard(card)) {
-      // Put any wild cards back into the draw pile and reshuffle
-      if (wildCards.length > 0) {
-        const newDrawPile = [...wildCards, ...newDeck.drawPile];
+    if (rules.isValidFirstDiscard(card)) {
+      // Put any cards set aside back into the draw pile and reshuffle
+      if (setAside.length > 0) {
+        const newDrawPile = [...setAside, ...newDeck.drawPile];
         // Simple reshuffle of draw pile
         const reshuffled = shuffle(newDrawPile, randomFn);
         return {
@@ -604,8 +538,8 @@ function flipFirstDiscard(
       return { firstCard: card, finalDeck: newDeck };
     }
 
-    // Card is Wild/WD4 — set it aside and try again
-    wildCards.push(card);
+    // Set the card aside and try again
+    setAside.push(card);
     currentDeck = newDeck;
   }
 }

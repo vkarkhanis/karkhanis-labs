@@ -18,6 +18,8 @@ export function card(id: string, color: string | null, face: number | string): C
 }
 
 export interface TestGame {
+  /** The game's id. Without one, the game is Classic. */
+  game?: string;
   /** One hand per player. The first player to act is player 0 unless `state` says otherwise. */
   hands: Card[][];
   /** With 'ai', player 0 is human and the rest are computer players. */
@@ -33,6 +35,7 @@ const NAMES = ['Asha', 'Ben', 'Chen', 'Dev'];
 export function gameFixtures(store: TestStore) {
   /** Puts a known game in the store: red 5 on the discard pile, player 0 to act. */
   function setGame({
+    game: id,
     hands,
     opponents = 'human',
     drawPile = [card('d1', 'GREEN', 1), card('d2', 'GREEN', 2), card('d3', 'GREEN', 3)],
@@ -42,6 +45,7 @@ export function gameFixtures(store: TestStore) {
     const mode = opponents === 'ai' ? 'SINGLE_PLAYER' : 'LOCAL_MULTIPLAYER';
     const humans = opponents === 'ai' ? 1 : hands.length;
     const game = createGame({
+      game: id,
       mode: mode as GameConfig['mode'],
       playerNames: NAMES.slice(0, humans),
       aiPlayerCount: hands.length - humans,

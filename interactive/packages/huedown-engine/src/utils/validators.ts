@@ -2,6 +2,7 @@
  * Huedown-specific input validation helpers.
  */
 
+import { isKnownGame } from '../games';
 import { GameConfig, GameMode } from '../models/GameState';
 
 export interface ValidationResult {
@@ -20,6 +21,10 @@ export function getTotalPlayerCount(config: GameConfig): number {
  * Validates a GameConfig before starting a new game.
  */
 export function validateGameConfig(config: GameConfig): ValidationResult {
+  if (!isKnownGame(config.game)) {
+    return { valid: false, error: `Unknown game "${config.game}"` };
+  }
+
   // Mode-specific validation first
   if (config.mode === GameMode.SinglePlayer) {
     if (config.playerNames.length !== 1) {

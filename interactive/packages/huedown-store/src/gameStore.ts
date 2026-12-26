@@ -8,11 +8,12 @@ import {
   endRound,
   startNewRound,
   getCurrentPlayerPlayableCards,
-  chooseAction,
-  chooseAfterDraw,
+  makeSpecialMove,
+  movingPlayers,
+  rulesOf,
   AIActionType,
 } from '@ki/huedown-engine';
-import type { AIAction, CardColor, GameConfig, GameState } from '@ki/huedown-engine';
+import type { AIAction, CardColor, GameConfig, GameState, SpecialMove } from '@ki/huedown-engine';
 
 export interface GameStore {
   /** Current game state (null if no game active) */
@@ -57,6 +58,11 @@ export interface GameStore {
   playCardAction: (cardIndex: number, chosenColor?: CardColor) => void;
   drawCard: () => void;
   passAction: () => void;
+  /**
+   * A person answers `gameState.question`, or makes a special move of this game on their turn.
+   * Computer players answer by themselves. Classic has no special moves
+   */
+  specialMoveAction: (playerIndex: number, move: SpecialMove) => void;
   callHuedownAction: () => void;
   pressHuedownButton: () => void;
   challengeHuedownAction: (targetIndex: number) => void;
@@ -133,8 +139,7 @@ export const createGameStore = (set: SetState, get: GetState): GameStore => ({
 
     let newState = playCard(gameState, cardIndex, chosenColor);
     if (!newState) {
-      set({ message: 'Invalid move!' });
-      setTimeout(() => set({ message: null }), 2000);
+      refuseMove(set);
       return;
     }
 
@@ -156,21 +161,12 @@ export const createGameStore = (set: SetState, get: GetState): GameStore => ({
       hasDrawn: false,
     });
 
-    // Check if human just dropped to 1 card and didn't call Huedown yet → start timer
-    if (newState.huedownPenaltyTarget !== null) {
-      const targetPlayer = newState.players[newState.huedownPenaltyTarget];
-      if (targetPlayer && !targetPlayer.isAI) {
-        startHuedownTimer(newState.huedownPenaltyTarget, set, get);
-        return; // Don't schedule AI until Huedown timer resolves
-      }
-    }
-
-    scheduleAITurn(newState, set, get);
+    carryOn(newState, set, get);
   },
 
   drawCard: () => {
     const { gameState, hasDrawn } = get();
-    if (!gameState || hasDrawn) return;
+    if (!gameState || gameState.question || hasDrawn) return;
 
     closeCatch(set, get);
     const settled = settleHuedownTimer(gameState, set, get);
@@ -200,6 +196,36 @@ export const createGameStore = (set: SetState, get: GetState): GameStore => ({
     if (!gameState || !hasDrawn) return;
 
     endTurn(gameState, set, get);
+  },
+
+  specialMoveAction: (playerIndex: number, move: SpecialMove) => {
+    const { gameState, huedownTimerPlayerIndex, _huedownTimerHandle, _aiTurnHandle } = get();
+    if (!gameState) return;
+
+    let newState = makeSpecialMove(gameState, playerIndex, move);
+    if (!newState) {
+      refuseMove(set);
+      return;
+    }
+
+    // Answering does not end a player's own time to call Huedown. Only somebody else's move does
+    const isOwnTimer = huedownTimerPlayerIndex === playerIndex;
+    const settled = isOwnTimer ? gameState : settleHuedownTimer(gameState, set, get);
+    if (settled !== gameState) newState = makeSpecialMove(settled, playerIndex, move) ?? settled;
+
+    // The computer players look at the new state before they move
+    if (_aiTurnHandle) clearTimeout(_aiTurnHandle);
+    closeCatch(set, get);
+    const sameTurn = newState.currentPlayerIndex === gameState.currentPlayerIndex;
+    set({ gameState: newState, aiThinking: false, hasDrawn: sameTurn && get().hasDrawn });
+
+    if (isOwnTimer) {
+      if (applyHuedownPenalty(newState, playerIndex)) return;
+      // They no longer have one card, so there is nothing left to call
+      clearTimeout(_huedownTimerHandle!);
+      set(NO_HUEDOWN_TIMER);
+    }
+    carryOn(newState, set, get, settled.huedownPenaltyTarget);
   },
 
   callHuedownAction: () => {
@@ -338,6 +364,29 @@ function cancelTimers(get: GetState): void {
   if (_aiTurnHandle) clearTimeout(_aiTurnHandle);
 }
 
+function refuseMove(set: SetState): void {
+  set({ message: 'Invalid move!' });
+  setTimeout(() => set({ message: null }), 2000);
+}
+
+/**
+ * Goes on after a move. A player who is down to one card without calling Huedown first gets time to
+ * call, or can be caught if they are a computer player. Then the computer players move.
+ *
+ * @param oldTarget Who could already be penalised before this move, so their time doesn't start again
+ */
+function carryOn(
+  state: GameState,
+  set: SetState,
+  get: GetState,
+  oldTarget: number | null = null,
+): void {
+  const target = state.huedownPenaltyTarget;
+  if (target === null || target === oldTarget) scheduleAITurn(state, set, get);
+  else if (state.players[target]!.isAI) startCatch(target, set, get);
+  else startHuedownTimer(target, set, get);
+}
+
 /** Ends the current player's turn without playing a card. */
 function endTurn(state: GameState, set: SetState, get: GetState): void {
   const passed = passTurn(state);
@@ -435,17 +484,19 @@ function startHuedownTimer(
   });
 }
 
-/** Schedules AI turns if the current player is an AI. */
+/** Schedules the computer players' next move, if the game is waiting for one of them. */
 function scheduleAITurn(state: GameState, set: SetState, get: GetState): void {
   if (state.phase !== 'PLAYING' || get().pausedAt !== null) return;
-
-  const currentPlayer = state.players[state.currentPlayerIndex];
-  if (!currentPlayer?.isAI) return;
+  if (!movingPlayers(state).some((i) => state.players[i]?.isAI)) return;
 
   const handle = setTimeout(() => {
     const latestState = get().gameState;
     if (!latestState || latestState.phase !== 'PLAYING') {
       set({ aiThinking: false });
+      return;
+    }
+    if (latestState.question) {
+      answerAsComputers(latestState, set, get);
       return;
     }
 
@@ -456,8 +507,13 @@ function scheduleAITurn(state: GameState, set: SetState, get: GetState): void {
       return;
     }
 
-    const action = chooseAction(latestState, currentIdx);
-    if (playAsComputer(latestState, action, set, get)) return;
+    const { computer } = rulesOf(latestState);
+    const action = computer.chooseAction(latestState, currentIdx, Math.random);
+    const moved = moveAsComputer(latestState, currentIdx, action, set, get);
+    if (moved) {
+      carryOn(moved, set, get, oldTargetFor(action, latestState));
+      return;
+    }
 
     // Draw
     const drawResult = drawCardAction(latestState);
@@ -474,8 +530,13 @@ function scheduleAITurn(state: GameState, set: SetState, get: GetState): void {
     set({ lastAiAction: `${aiPlayer.name} drew a card` });
 
     // Try to play drawn card
-    const afterDraw = chooseAfterDraw(updatedState, currentIdx, drawResult.drawnCard);
-    if (afterDraw && playAsComputer(updatedState, afterDraw, set, get)) return;
+    const { drawnCard } = drawResult;
+    const afterDraw = computer.chooseAfterDraw(updatedState, currentIdx, drawnCard, Math.random);
+    const played = afterDraw && moveAsComputer(updatedState, currentIdx, afterDraw, set, get);
+    if (played) {
+      carryOn(played, set, get, oldTargetFor(afterDraw, updatedState));
+      return;
+    }
 
     // Pass
     const passed = passTurn(updatedState);
@@ -488,25 +549,58 @@ function scheduleAITurn(state: GameState, set: SetState, get: GetState): void {
   set({ aiThinking: true, _aiTurnHandle: handle });
 }
 
-/** Plays the card a computer player chose, calling Huedown if they remember. False if it can't be played. */
-function playAsComputer(state: GameState, action: AIAction, set: SetState, get: GetState): boolean {
-  if (action.type !== AIActionType.PlayCard) return false;
+/** Playing a card decides again who can be penalised. A special move can leave it as it was. */
+function oldTargetFor(action: AIAction, before: GameState): number | null {
+  return action.type === AIActionType.SpecialMove ? before.huedownPenaltyTarget : null;
+}
 
-  const playerIndex = state.currentPlayerIndex;
+/** Every computer player who was asked answers now. A person may still have to. */
+function answerAsComputers(asked: GameState, set: SetState, get: GetState): void {
+  let state = asked;
+  for (const playerIndex of asked.question!.waitingFor) {
+    if (!state.players[playerIndex]!.isAI) continue;
+
+    const action = rulesOf(state).computer.chooseAction(state, playerIndex, Math.random);
+    const answered = moveAsComputer(state, playerIndex, action, set, get);
+    if (!answered) break;
+    state = answered;
+    // The answer can end the question, or leave somebody with one card
+    if (!state.question || state.huedownPenaltyTarget !== asked.huedownPenaltyTarget) break;
+  }
+
+  set({ aiThinking: false });
+  if (state !== asked) carryOn(state, set, get, asked.huedownPenaltyTarget);
+}
+
+/**
+ * Makes the move a computer player chose, calling Huedown if they remember. Returns null if they
+ * chose to draw, or if the move is not allowed.
+ */
+function moveAsComputer(
+  state: GameState,
+  playerIndex: number,
+  action: AIAction,
+  set: SetState,
+  get: GetState,
+): GameState | null {
+  if (action.type !== AIActionType.PlayCard && action.type !== AIActionType.SpecialMove)
+    return null;
+
   const { name } = state.players[playerIndex]!;
   const calls = !!action.shouldCallHuedown && Math.random() >= get().aiForgetChance;
   const ready = calls ? callHuedown(state, playerIndex)! : state;
 
-  const newState = playCard(ready, action.cardIndex!, action.chosenColor);
-  if (!newState) return false;
+  const isCard = action.type === AIActionType.PlayCard;
+  const newState = isCard
+    ? playCard(ready, action.cardIndex!, action.chosenColor)
+    : makeSpecialMove(ready, playerIndex, action.move!);
+  if (!newState) return null;
 
   if (calls) {
     set({ message: `${name} calls Huedown!` });
     setTimeout(() => set({ message: null }), 1500);
   }
-  set({ gameState: newState, aiThinking: false, lastAiAction: `${name} played a card` });
-
-  if (newState.huedownPenaltyTarget === playerIndex) startCatch(playerIndex, set, get);
-  else scheduleAITurn(newState, set, get);
-  return true;
+  const lastAiAction = `${name} ${isCard ? 'played a card' : 'made a move'}`;
+  set({ gameState: newState, aiThinking: false, lastAiAction });
+  return newState;
 }

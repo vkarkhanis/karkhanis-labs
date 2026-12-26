@@ -107,8 +107,8 @@
           <div class="tableWrap"><table>
             <thead><tr><th scope="col">Part</th><th scope="col">Where</th><th scope="col">Job</th></tr></thead>
             <tbody>
-              <tr><td>Engine</td><td><code>packages/huedown-engine/src/core</code></td><td><code>GameEngine</code> runs turns and rounds, <code>RuleEngine</code> decides what can be played, <code>ActionResolver</code> applies card effects, <code>ScoreEngine</code> counts points and <code>AIPlayer</code> picks computer moves.</td></tr>
-              <tr><td>Store</td><td><code>packages/huedown-store/src/gameStore.ts</code></td><td>Holds the current game, takes the computer turns after a 1-second pause, and runs the Huedown countdown. It also runs the time to catch a computer player who forgot to call, and can pause everything while the app is in the background. How often they forget is set by each app: never on web. Starting or quitting a game cancels all of it. Web and mobile share it: each app passes <code>createGameStore</code> to its own copy of Zustand.</td></tr>
+              <tr><td>Engine</td><td><code>packages/huedown-engine/src/core</code></td><td><code>GameEngine</code> runs turns and rounds, <code>RuleEngine</code> decides what can be played, <code>ActionResolver</code> applies card effects, <code>ScoreEngine</code> counts points and <code>AIPlayer</code> picks computer moves. <code>GameEngine</code> can run other games too: each game in <code>src/games</code> brings its own rules, and Classic uses the four parts named here.</td></tr>
+              <tr><td>Store</td><td><code>packages/huedown-store/src/gameStore.ts</code></td><td>Holds the current game, takes the computer turns after a 1-second pause, and runs the Huedown countdown. It also runs the time to catch a computer player who forgot to call, and can pause everything while the app is in the background. How often they forget is set by each app: never on web. Starting or quitting a game cancels all of it. When a game asks players a question, it lets the computer players answer and waits for the person. Classic asks none. Web and mobile share it: each app passes <code>createGameStore</code> to its own copy of Zustand.</td></tr>
               <tr><td>Web screens</td><td><code>apps/huedown-web/src/screens</code></td><td>Home (<code>/</code>), Lobby (<code>/lobby</code>), Game (<code>/game</code>) and Score (<code>/score</code>). Game and Score return to Home when no game is running.</td></tr>
               <tr><td>App screens</td><td><code>apps/huedown-mobile/src/screens</code></td><td>Home, Setup and Game. On Game, the computer players sit around the piles and the hand is one row that swipes sideways. The scores after each round, and the podium at the end of the game, open on top of Game. Leaving Game ends the game.</td></tr>
               <tr><td>Look</td><td><code>packages/huedown-theme</code></td><td>The colours for every card and screen, and each card’s label and symbol, on web and mobile. In both apps, <code>CardFace</code> and <code>CardBack</code> draw the cards.</td></tr>
@@ -130,6 +130,8 @@
         <div class="bd">
           <div class="section"><p>From <code>interactive/</code>, this plays a full game in the terminal. The numbers are the seed, the number of players and the winning score:</p></div>
           <pre><code>pnpm --filter @ki/huedown-engine simulate 42 4 200</code></pre>
+          <div class="section"><p>This plays 1,000 separate rounds with 4 computer players, and reports how long rounds are, which seat wins and whether any round gets stuck:</p></div>
+          <pre><code>pnpm --filter @ki/huedown-engine simulate:rounds classic 4 1000</code></pre>
         </div>
       </div>
 

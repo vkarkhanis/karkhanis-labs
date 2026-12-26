@@ -89,9 +89,12 @@ export interface DeckState {
 /**
  * Creates a new shuffled deck state ready for a game.
  * @param randomFn Optional random function for deterministic shuffling
+ * @param allCards The cards to shuffle: the standard deck, unless a game has its own
  */
-export function createDeckState(randomFn?: () => number): DeckState {
-  const allCards = buildDeck();
+export function createDeckState(
+  randomFn?: () => number,
+  allCards: Card[] = buildDeck(),
+): DeckState {
   const shuffled = shuffle(allCards, randomFn);
   return {
     drawPile: shuffled,

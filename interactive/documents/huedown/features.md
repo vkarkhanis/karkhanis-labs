@@ -234,7 +234,7 @@ The rules are in [game-rules.md](game-rules.md).
 
 | # | Feature | Description | Status |
 |---|---------|-------------|--------|
-| F-154 | More than one game | The engine and store run different decks and rules, with Classic unchanged (KI-48) | ⏳ Pending |
+| F-154 | More than one game | The engine and store run different decks and rules, with Classic unchanged (KI-48) | ✅ Complete |
 | F-155 | Ruthless deck and growing penalties | 140 cards, with draw cards that add up (KI-49) | ⏳ Pending |
 | F-156 | Debt | Take tokens instead of drawing, repay them, and pay interest on every 0 (KI-49) | ⏳ Pending |
 | F-157 | Shield | A number card in the current color makes a penalty smaller (KI-49) | ⏳ Pending |

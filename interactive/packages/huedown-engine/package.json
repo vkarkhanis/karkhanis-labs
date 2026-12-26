@@ -5,6 +5,16 @@
   "description": "Huedown game engine — pure TypeScript, platform-agnostic",
   "main": "./dist/index.js",
   "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./testing": {
+      "types": "./dist/testing.d.ts",
+      "default": "./dist/testing.js"
+    }
+  },
   "scripts": {
     "build": "tsc",
     "test": "vitest run",
@@ -12,7 +22,8 @@
     "test:watch": "vitest",
     "clean": "rm -rf dist coverage",
     "lint": "eslint src/",
-    "simulate": "tsx src/simulation.ts"
+    "simulate": "tsx src/simulation.ts",
+    "simulate:rounds": "tsx scripts/simulate-rounds.ts"
   },
   "dependencies": {
     "@ki/shared-utils": "workspace:*"

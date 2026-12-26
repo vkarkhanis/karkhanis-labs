@@ -10,6 +10,7 @@
  * remaining in opponents' hands.
  */
 
+import { rulesOf } from '../games';
 import { Card, getCardPoints } from '../models/Card';
 import { GameState, GamePhase } from '../models/GameState';
 
@@ -42,8 +43,11 @@ export interface RoundScoreResult {
 /**
  * Calculates the total point value of a hand.
  */
-export function calculateHandPoints(hand: Card[]): number {
-  return hand.reduce((sum, card) => sum + getCardPoints(card), 0);
+export function calculateHandPoints(
+  hand: Card[],
+  cardPoints: (card: Card) => number = getCardPoints,
+): number {
+  return hand.reduce((sum, card) => sum + cardPoints(card), 0);
 }
 
 /**
@@ -58,10 +62,11 @@ export function calculateRoundScore(state: GameState): RoundScoreResult | null {
     return null;
   }
 
+  const { cardPoints } = rulesOf(state);
   const breakdown: PlayerScoreBreakdown[] = state.players.map((player) => ({
     playerId: player.id,
     playerName: player.name,
-    points: calculateHandPoints(player.hand),
+    points: calculateHandPoints(player.hand, cardPoints),
     cardCount: player.hand.length,
   }));
 

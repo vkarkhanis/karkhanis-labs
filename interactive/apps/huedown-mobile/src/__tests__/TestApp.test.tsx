@@ -11,8 +11,8 @@ describe('TestApp', () => {
     expect(screen.getByRole('button', { name: 'Huedown Classic' })).toBeOnTheScreen();
 
     await press('All cards');
-    // 52 coloured and 2 wild cards, and 6 samples of each state.
-    expect(screen.getAllByTestId('card-face')).toHaveLength(54 + 12);
+    // 52 coloured and 2 wild cards, 6 only in Ruthless, and 6 samples of each state.
+    expect(screen.getAllByTestId('card-face')).toHaveLength(54 + 6 + 12);
     expect(screen.getAllByTestId('playable-ring')).toHaveLength(6);
     expect(screen.getByTestId('card-back')).toBeOnTheScreen();
 
@@ -47,6 +47,19 @@ describe('TestApp', () => {
     await press('Quit');
     expect(useGameStore.getState().aiForgetChance).toBe(AI_FORGET_CHANCE);
     jest.useRealTimers();
+  });
+
+  it.each([
+    ['Penalty', 'penalty-panel'],
+    ['Nearly a ghost', 'hand'],
+    ['Last player', 'hand'],
+    ['Bounty', 'crown'],
+    ['Comeback', 'ghost'],
+  ])('opens a round of Ruthless for "%s"', async (scene, testID) => {
+    await render(<TestApp />);
+    await press(scene);
+    expect(screen.getAllByTestId(testID).length).toBeGreaterThan(0);
+    expect(useGameStore.getState().gameState!.config.game).toBe('ruthless');
   });
 
   it('opens a game that the person can win in two cards', async () => {

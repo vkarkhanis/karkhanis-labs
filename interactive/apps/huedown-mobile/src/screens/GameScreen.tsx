@@ -12,16 +12,23 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 import {
   GamePhase,
+  canDrawOrPass,
   getCurrentPlayerPlayableCards,
-  isWildCard,
+  isShield,
+  movingPlayers,
+  rulesOf,
   type Card,
   type CardColor,
+  type Penalty,
 } from '@ki/huedown-engine';
 import { BOARD_COLORS, CARD_COLORS, INK, PAPER } from '@ki/huedown-theme';
 import { ColorPicker } from '../components/game/ColorPicker';
 import { CountdownButton } from '../components/game/CountdownButton';
 import { GameTable } from '../components/game/GameTable';
 import { Hand } from '../components/game/Hand';
+import { MyMarks } from '../components/game/MyMarks';
+import { NewsBubble } from '../components/game/NewsBubble';
+import { PenaltyPanel } from '../components/game/PenaltyPanel';
 import { RoundOver } from '../components/game/RoundOver';
 import type { ScreenProps } from '../navigation/types';
 import { useGameStore } from '../store/gameStore';
@@ -29,23 +36,57 @@ import { MUTED } from '../theme/colors';
 import { gameSizesFor } from '../theme/gameSizes';
 import { cardCount, inAppWords, playerName } from '../theme/names';
 import { getRoundResult } from '../theme/roundResult';
+import { marksOf, newsFrom, planPenalty, type News, type PenaltyPlan } from '../theme/ruthless';
+
+interface PenaltyChoice {
+  penalty: Penalty;
+  shieldId: string | null;
+  tokens: number;
+}
 
 /** The person always sits first. The rest are computer players. */
 const ME = 0;
 const DOUBLE_TAP_MS = 350;
 const NOTICE_MS = 2000;
+const BIG_NEWS_MS = 4000;
+
+/** A value that goes away by itself after a while. */
+function useFading<T>(ms: number) {
+  const [value, setValue] = useState<T | null>(null);
+  useEffect(() => {
+    if (value === null) return;
+    const timer = setTimeout(() => setValue(null), ms);
+    return () => clearTimeout(timer);
+  }, [value, ms]);
+  return [value, setValue] as const;
+}
+
+/** What the person is told when draw cards are coming. */
+function penaltyWarning(cards: number, { draws, makesGhost, endsRound }: PenaltyPlan): string {
+  if (endsRound) return `${cards} + ${draws} cards: you'd be a ghost, and the round ends!`;
+  if (makesGhost) return `${cards} + ${draws} cards turns you into a ghost!`;
+  if (draws === 0) return 'No cards for you!';
+  return `You have ${cards}. ${cardCount(draws)} coming!`;
+}
 
 export function GameScreen({ navigation }: ScreenProps<'Game'>) {
   const { width, height } = useWindowDimensions();
   const store = useGameStore();
   const { gameState: game, resetGame, pauseGame, resumeGame } = store;
 
-  const [notice, setNotice] = useState<string | null>(null);
+  const [notice, setNotice] = useFading<string>(NOTICE_MS);
+  const [bigNews, setBigNews] = useFading<News>(BIG_NEWS_MS);
+  const lastGame = useRef(game);
   useEffect(() => {
-    if (!notice) return;
-    const timer = setTimeout(() => setNotice(null), NOTICE_MS);
-    return () => clearTimeout(timer);
-  }, [notice]);
+    const before = lastGame.current;
+    lastGame.current = game;
+    const news = before && game && newsFrom(before, game);
+    if (news?.big) setBigNews(news);
+    else if (news) setNotice(news.text);
+  }, [game, setBigNews, setNotice]);
+
+  /** What the person has chosen for a penalty. It counts only for that penalty. */
+  const [choice, setChoice] = useState<PenaltyChoice | null>(null);
 
   // The game ends when this screen closes, so the table stays in view while it slides away.
   useEffect(() => resetGame, [resetGame]);
@@ -87,19 +128,41 @@ export function GameScreen({ navigation }: ScreenProps<'Game'>) {
   if (!game) return null;
 
   const me = game.players[ME]!;
-  const current = game.players[game.currentPlayerIndex]!;
-  const myTurn = game.phase === GamePhase.Playing && game.currentPlayerIndex === ME;
-  const playableIds = new Set(
-    myTurn ? getCurrentPlayerPlayableCards(game).map((card) => card.id) : [],
-  );
+  const thinker = game.players[movingPlayers(game)[0]!]!;
+  const isPlaying = game.phase === GamePhase.Playing;
+  const isMyBounty = isPlaying && !!game.question?.waitingFor.includes(ME);
+  const myTurn = isPlaying && !game.question && game.currentPlayerIndex === ME;
+  const marks = marksOf(game, ME);
+
+  const penalty = myTurn ? planPenalty(game, null, 0)?.penalty : undefined;
+  const { shieldId, tokens } =
+    choice && choice.penalty === penalty ? choice : { shieldId: null, tokens: 0 };
+  const plan = penalty ? planPenalty(game, shieldId, tokens) : null;
+
+  const idsOf = (cards: Card[]) => new Set(cards.map((card) => card.id));
+  const shieldIds = idsOf(plan ? me.hand.filter((card) => isShield(game, card)) : []);
+  let playable: Card[] = [];
+  if (isMyBounty) playable = me.hand;
+  else if (myTurn) playable = getCurrentPlayerPlayableCards(game);
+  const playableIds = idsOf(playable);
+  const owesOnLastCard = marks.debt > 0 && me.hand.length === 1;
   const forgot = store.catchTargetIndex === null ? null : game.players[store.catchTargetIndex]!;
   const sizes = gameSizesFor(width, height);
 
   const play = (card: Card) =>
     once(() => {
       const index = me.hand.indexOf(card);
-      if (isWildCard(card)) store.openColorPicker(index);
+      if (isMyBounty) store.specialMoveAction(ME, { kind: 'bounty', cardId: card.id });
+      else if (penalty && shieldIds.has(card.id)) {
+        setChoice({ penalty, tokens, shieldId: shieldId === card.id ? null : card.id });
+      } else if (rulesOf(game).needsColor(card)) store.openColorPicker(index);
       else store.playCardAction(index);
+    });
+
+  const takePenalty = () =>
+    once(() => {
+      const move = { kind: 'takePenalty', shieldCardId: plan!.shield?.id, debt: plan!.tokens };
+      store.specialMoveAction(ME, move);
     });
 
   const chooseColor = (color: CardColor) =>
@@ -116,10 +179,13 @@ export function GameScreen({ navigation }: ScreenProps<'Game'>) {
   };
 
   let status = '';
-  if (notice) status = notice;
+  if (isMyBounty) status = 'Bounty! Tap a card to throw it away';
+  else if (notice) status = notice;
   else if (forgot) status = `${playerName(forgot)} didn't call Huedown!`;
   else if (store.message) status = inAppWords(store.message);
-  else if (store.aiThinking) status = `${playerName(current)} is thinking…`;
+  else if (plan) status = penaltyWarning(me.hand.length, plan);
+  else if (store.aiThinking) status = `${playerName(thinker)} is thinking…`;
+  else if (myTurn && owesOnLastCard) status = 'Repay before your last card';
   else if (myTurn) status = store.hasDrawn ? 'Play a card or pass' : 'Your turn!';
 
   return (
@@ -139,7 +205,7 @@ export function GameScreen({ navigation }: ScreenProps<'Game'>) {
         <GameTable
           game={game}
           cardSize={sizes.pile}
-          canDraw={myTurn && !store.hasDrawn}
+          canDraw={myTurn && !store.hasDrawn && canDrawOrPass(game)}
           onDraw={() => once(store.drawCard)}
         />
         {store.huedownTimerDeadline !== null && (
@@ -164,6 +230,7 @@ export function GameScreen({ navigation }: ScreenProps<'Game'>) {
             onPress={() => atOnce(store.catchAction)}
           />
         )}
+        {bigNews && <NewsBubble news={bigNews} />}
       </View>
 
       <Text
@@ -177,31 +244,57 @@ export function GameScreen({ navigation }: ScreenProps<'Game'>) {
         {status}
       </Text>
 
-      <View style={styles.meRow}>
-        <Text
-          numberOfLines={1}
-          maxFontSizeMultiplier={1.3}
-          style={[styles.me, myTurn && styles.myTurn]}
-        >
-          {me.name}: {cardCount(me.hand.length)}
-        </Text>
-        {myTurn && store.hasDrawn && (
-          <Pressable
-            accessibilityRole="button"
-            style={({ pressed }) => [styles.pass, pressed && styles.pressed]}
-            onPress={() => once(store.passAction)}
+      {plan ? (
+        <PenaltyPanel
+          plan={plan}
+          color={game.currentColor!}
+          canPassOn={playableIds.size > 0}
+          canShield={shieldIds.size > 0}
+          marks={marks}
+          onTokens={(count) => setChoice({ penalty: plan.penalty, shieldId, tokens: count })}
+          onTake={takePenalty}
+        />
+      ) : (
+        <View style={styles.meRow}>
+          <Text
+            numberOfLines={1}
+            maxFontSizeMultiplier={1.3}
+            style={[styles.me, myTurn && styles.myTurn]}
           >
-            <Text style={styles.passText} maxFontSizeMultiplier={1.3}>
-              Pass
-            </Text>
-          </Pressable>
-        )}
-      </View>
+            {me.name}: {cardCount(me.hand.length)}
+          </Text>
+          <MyMarks marks={marks} />
+          {myTurn && store.hasDrawn && (
+            <Pressable
+              accessibilityRole="button"
+              style={({ pressed }) => [styles.pass, pressed && styles.pressed]}
+              onPress={() => once(store.passAction)}
+            >
+              <Text style={styles.passText} maxFontSizeMultiplier={1.3}>
+                Pass
+              </Text>
+            </Pressable>
+          )}
+          {myTurn && !store.hasDrawn && marks.debt > 0 && (
+            <Pressable
+              accessibilityRole="button"
+              style={({ pressed }) => [styles.pass, pressed && styles.pressed]}
+              onPress={() => once(() => store.specialMoveAction(ME, { kind: 'repay' }))}
+            >
+              <Text style={styles.passText} maxFontSizeMultiplier={1.3}>
+                Repay 1 token
+              </Text>
+            </Pressable>
+          )}
+        </View>
+      )}
 
       <Hand
         cards={me.hand}
         playableIds={playableIds}
-        active={myTurn}
+        shieldIds={shieldIds}
+        chosenShieldId={shieldId}
+        active={myTurn || isMyBounty}
         cardSize={sizes.hand}
         width={width}
         onPlay={play}

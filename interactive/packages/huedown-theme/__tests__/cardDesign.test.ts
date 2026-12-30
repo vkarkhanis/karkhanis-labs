@@ -25,6 +25,24 @@ describe('getCardDesign', () => {
     expect(getCardDesign(card(type, color))).toMatchObject({ label, symbol, isWild });
   });
 
+  it('gives a bigger draw card a bigger burst that stays on the card', () => {
+    const reach = ['DRAW_THREE', 'WILD_DRAW_FIVE', 'WILD_DRAW_TEN'].map((type) => {
+      const points = getCardDesign(card(type)).burst!.match(/-?[\d.]+,-?[\d.]+/g)!;
+      return Math.max(...points.map((point) => Math.hypot(...point.split(',').map(Number))));
+    });
+    expect(reach).toEqual([...reach].sort((a, b) => a - b));
+    expect(new Set(reach).size).toBe(3);
+    // A card is 100 wide
+    expect(reach.at(-1)).toBeLessThan(49);
+  });
+
+  it.each(['NUMBER', 'SKIP', 'DRAW_TWO', 'WILD', 'WILD_DRAW_FOUR'])(
+    'keeps the diamond on %s',
+    (type) => {
+      expect(getCardDesign(card(type)).burst).toBeUndefined();
+    },
+  );
+
   it.each([
     ['SKIP', 'Skip'],
     ['REVERSE', 'Rev'],

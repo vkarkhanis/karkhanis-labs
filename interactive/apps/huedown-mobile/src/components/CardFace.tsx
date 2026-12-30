@@ -1,5 +1,5 @@
 import { StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
-import Svg, { G, Path, Rect } from 'react-native-svg';
+import Svg, { ClipPath, Defs, G, Path, Rect } from 'react-native-svg';
 import type { Card } from '@ki/huedown-engine';
 import { HUE_ORDER, INK, PAPER, SIGN_STROKE, getCardDesign } from '@ki/huedown-theme';
 import type { CardSize } from '../theme/cardSize';
@@ -16,9 +16,16 @@ interface CardFaceProps {
   style?: StyleProp<ViewStyle>;
 }
 
-/** The front of a card. Keep it the same as CardFace in the web app. */
+const BURST_BAND = 25;
+
+/**
+ * The front of a card. Keep it the same as CardFace in the web app, which has no bursts because it has
+ * no Ruthless.
+ */
 export function CardFace({ card, size, playable, disabled, style }: CardFaceProps) {
-  const { background, labelColor, label, symbol, isWild } = getCardDesign(card);
+  const { background, labelColor, label, symbol, isWild, burst } = getCardDesign(card);
+
+  const symbolSize = burst ? 36 : 32;
 
   return (
     <View
@@ -30,16 +37,45 @@ export function CardFace({ card, size, playable, disabled, style }: CardFaceProp
     >
       <Svg width="100%" height="100%" viewBox={VIEW_BOX}>
         <CardShape fill={background} />
-        <Rect
-          x={24}
-          y={49}
-          width={52}
-          height={52}
-          rx={8}
-          fill={PAPER}
-          transform="rotate(45 50 75)"
-        />
+        {burst ? (
+          <G testID="card-burst" transform="translate(50 75)">
+            <Path d={burst} fill={PAPER} />
+            {isWild && (
+              <>
+                <Defs>
+                  <ClipPath id="burst">
+                    <Path d={burst} />
+                  </ClipPath>
+                </Defs>
+                <G clipPath="url(#burst)">
+                  {HUE_ORDER.map((hue, i) => (
+                    <Rect
+                      key={hue}
+                      testID="hue-band"
+                      x={-50}
+                      y={(i - 2) * BURST_BAND}
+                      width={100}
+                      height={BURST_BAND}
+                      fill={hue}
+                    />
+                  ))}
+                </G>
+              </>
+            )}
+          </G>
+        ) : (
+          <Rect
+            x={24}
+            y={49}
+            width={52}
+            height={52}
+            rx={8}
+            fill={PAPER}
+            transform="rotate(45 50 75)"
+          />
+        )}
         {isWild &&
+          !burst &&
           HUE_ORDER.map((hue, i) => (
             <Rect
               key={hue}
@@ -55,11 +91,11 @@ export function CardFace({ card, size, playable, disabled, style }: CardFaceProp
         {typeof symbol === 'string' ? (
           <>
             {isWild && (
-              <CardText x={50} y={77} fontSize={32} centered fill={PAPER} strokeWidth={5}>
+              <CardText x={50} y={77} fontSize={symbolSize} centered fill={PAPER} strokeWidth={5}>
                 {symbol}
               </CardText>
             )}
-            <CardText x={50} y={77} fontSize={32} centered fill={INK}>
+            <CardText x={50} y={77} fontSize={symbolSize} centered fill={INK}>
               {symbol}
             </CardText>
           </>

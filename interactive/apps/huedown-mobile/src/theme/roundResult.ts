@@ -1,5 +1,6 @@
 import { endRound, type GameState } from '@ki/huedown-engine';
 import { playerName } from './names';
+import { lastPlayerReason } from './ruthless';
 
 /** One player's points after a round, ready to show. */
 export interface Standing {
@@ -20,6 +21,8 @@ export interface RoundResult {
   target: number;
   winner: Standing;
   isGameOver: boolean;
+  /** Why the round ended, if nobody ran out of cards. */
+  reason: string | null;
   /** Most points first. */
   standings: Standing[];
 }
@@ -51,6 +54,7 @@ export function getRoundResult(game: GameState): RoundResult | null {
     target: scored.config.winningScore ?? 500,
     winner: standings[scored.gameWinner ?? scored.roundWinner!]!,
     isGameOver: scored.gameWinner !== null,
+    reason: lastPlayerReason(scored),
     standings: [...standings].sort((a, b) => b.total - a.total),
   };
 }

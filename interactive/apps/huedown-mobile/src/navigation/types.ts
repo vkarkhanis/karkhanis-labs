@@ -2,7 +2,8 @@ import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 
 export type RootStackParamList = {
   Home: undefined;
-  Setup: undefined;
+  /** Without a game, it sets up Classic. */
+  Setup: { game: string } | undefined;
   Game: undefined;
 };
 

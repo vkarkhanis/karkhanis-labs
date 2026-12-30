@@ -1,0 +1,24 @@
+# Nine computer players need the fewest rounds to reach 500 points.
+appId: com.interactive.huedown
+name: A whole game of Ruthless to 500 points
+---
+- launchApp:
+    clearState: true
+- tapOn: 'Huedown Ruthless'
+- tapOn: '9 computer players'
+- tapOn: 'Start Game'
+- assertVisible: 'Computer 9, .*'
+- repeat:
+    while:
+      notVisible: 'Play again'
+    commands:
+      - runFlow: parts/play-ruthless-round.yaml
+      - tapOn:
+          text: 'Next round'
+          optional: true
+
+- assertVisible: '(You win|Computer \d wins) the game!'
+- assertVisible: '\d+ points in \d+ rounds?'
+- assertVisible: 'Place 1: .*'
+- tapOn: 'Home'
+- assertVisible: 'Huedown Ruthless'

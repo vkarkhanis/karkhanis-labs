@@ -5,7 +5,7 @@ The exact rules of the three Huedown games, for building and testing them. The r
 | Game | In short | Status |
 |---|---|---|
 | Huedown Classic | Match the color, number or symbol, and empty your hand | ✅ Built |
-| Huedown Ruthless | Penalties grow, but you can borrow, block and come back as a ghost | ⏳ Pending (KI-49, KI-50) |
+| Huedown Ruthless | Penalties grow, but you can borrow, block and come back as a ghost | 🔶 Rules and computer players built (KI-49). Screens pending (KI-50) |
 | Huedown Two-Face | Every card has two sides, and you can't see your own backs | ⏳ Pending (KI-51, KI-52) |
 
 The numbers for Ruthless and Two-Face are a starting point: cards in the deck, debt size, the 25-card limit, the bounty of 4, the 4 cards in a row and how often computer players lie. Simulated rounds test them before any screens are built, and the user approves changes.
@@ -15,7 +15,7 @@ The numbers for Ruthless and Two-Face are a starting point: cards in the deck, d
 - One person plays against 1 to 9 computer players. Everyone starts a round with 7 cards.
 - On your turn, play a card that matches the current color, the number or the symbol, or draw one card. If you can play after drawing, you may play or pass.
 - The first card of a round is always a number card in Ruthless and Two-Face. If another card is turned over, it goes back and the pile is shuffled. In Classic, only Wild cards go back.
-- When you are down to one card, call Huedown within 4 seconds and before the next player moves, or draw 2 cards.
+- When you are down to one card, call Huedown within 4 seconds and before the next player moves, or draw 2 cards. If a move leaves you on the one card you already had, you don't call again.
 - In the app, a computer player forgets to call 1 time in 5. You can catch them within 4 seconds and before the next player moves, and they draw 2 cards. If nobody catches them, nothing happens. The next computer player waits for the 4 seconds.
 - When the draw pile is empty, the discard pile is shuffled into it, except for the top card. If there are still too few cards, a player draws what is left.
 - With 2 players, Reverse works as a Skip.
@@ -69,6 +69,7 @@ Play one number card of the current color to make the penalty smaller by that nu
 - Only one Shield for each penalty. A number bigger than the penalty brings it to nothing, and the rest is lost.
 - The Shield becomes the top card.
 - If the Shield was your last card and the penalty is now nothing, you win the round. If some of it is left, you draw it, and can't use debt.
+- You can't use your last card as a Shield while you hold a debt token (3.4).
 
 *Example: you face 10 and the color is blue. You play a blue 6 and take 4.*
 
@@ -78,7 +79,7 @@ Instead of drawing, take debt tokens. Each covers up to 3 cards of the penalty. 
 
 - Debt only covers penalties from draw cards. It doesn't cover the Huedown penalty, interest or a normal draw.
 - **Repay:** use your whole turn to give back one token. You don't play or draw.
-- **Interest:** each time anyone plays a 0, also as a Shield, every player draws 1 card for each token they hold. This starts with the player after the one who played it.
+- **Interest:** each time anyone plays a 0, also as a Shield, every player draws 1 card for each token they hold. This starts with the player after the one who played it. If the 0 is a Shield, interest comes before you take new debt and draw what is left.
 - You can't play your last card while you hold a token.
 - Debt ends with the round and is worth no points.
 
@@ -89,7 +90,10 @@ Instead of drawing, take debt tokens. Each covers up to 3 cards of the penalty. 
 A player who holds 25 or more cards becomes a ghost. Their cards go under the discard pile, their debt is cleared, and they draw 3 cards.
 
 - Ghosts take turns and can use Shields. They can't take debt, wear the crown or win the round.
-- A ghost whose hand runs out, or reaches 25 cards, starts again with 3 new cards.
+- A ghost whose hand runs out, or reaches 25 cards, starts again with 3 new cards. If a ghost plays its last card, the card still has its effect.
+- A ghost whose last card is a Shield draws what is left of the penalty. It gets 3 new cards only if nothing is left.
+- Ghosts must call Huedown too, when they are down to one card.
+- A player who becomes a ghost by drawing a card ends their turn.
 - **Coming back:** if a ghost's play pushes a player who isn't a ghost to 25 cards, the ghost swaps their hand for 7 new cards and is a normal player again.
 - For a penalty, the play belongs to whoever played its last draw card. For interest, it belongs to whoever played the 0. A normal draw or a Huedown penalty belongs to nobody.
 - If only one player is not a ghost, that player wins the round. Check this after any ghost has come back. If one 0 affects several players, finish them one at a time.
@@ -102,6 +106,7 @@ The player with the fewest cards wears the crown. Ghosts don't count, and nobody
 - The crown is checked when the penalty is taken, before any Shield. Only cards that are drawn count, not cards covered by debt.
 - The discarded card goes under the pile and has no effect. Nobody can discard their last card this way.
 - If it leaves the player with one card, they must call Huedown.
+- After a penalty, ghosts and comebacks come first, then the check for a round winner, and then the bounty.
 
 ## 4. Huedown Two-Face
 
@@ -177,6 +182,26 @@ At least 1,000 simulated rounds of each new game for 2, 4, 7 and 10 players must
 - That no seat wins much more often than the others
 
 Two things to watch: Pressure flip may happen very often, because playing the same color is common, and Ruthless rounds may run long, because debt and ghosts keep players in.
+
+### Results for Ruthless
+
+1,000 rounds between computer players for each number of players, seed 1 (KI-49). No round got stuck.
+
+| Players | Turns on average, Ruthless | Turns on average, Classic | Longest Ruthless round | Wins of the first seat | New ghosts | Ghosts who came back | Bounties |
+|---|---|---|---|---|---|---|---|
+| 2 | 28.3 | 30.7 | 206 | 49.3% | 3 | 0 | 20 |
+| 3 | 34.4 | 37.9 | 269 | 35.0% | 13 | 0 | 13 |
+| 4 | 41.8 | 44.2 | 136 | 25.6% | 20 | 0 | 13 |
+| 5 | 48.4 | 52.5 | 150 | 22.9% | 37 | 0 | 4 |
+| 6 | 56.3 | 57.6 | 184 | 18.8% | 33 | 0 | 7 |
+| 7 | 63.6 | 64.0 | 220 | 15.5% | 50 | 0 | 9 |
+| 8 | 70.2 | 69.2 | 238 | 15.1% | 70 | 0 | 9 |
+| 9 | 74.6 | 75.7 | 287 | 14.0% | 80 | 0 | 6 |
+| 10 | 81.2 | 80.8 | 498 | 12.9% | 104 | 1 | 10 |
+
+- Rounds are about as long as in Classic, and no seat wins much more often than the others.
+- Shields, debt, interest and penalties that are passed on are common.
+- Ghosts and bounties are rare, because the computer players borrow and shield well. Ghosts almost never come back.
 
 ## 6. Not in the first version
 

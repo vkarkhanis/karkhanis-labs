@@ -10,7 +10,8 @@ import { buildDeck } from '../models/Deck';
 import { getTopDiscard, type GameState } from '../models/GameState';
 import type { GameRules } from './GameRules';
 
-function withResult(state: GameState, result: ActionResult): GameState {
+/** The state after `resolveAction`. */
+export function withResult(state: GameState, result: ActionResult): GameState {
   return {
     ...state,
     players: result.players,

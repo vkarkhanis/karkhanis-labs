@@ -230,16 +230,16 @@ This document tracks all features of the Huedown card game within the **karkhani
 
 ### 5.6 More Games (Mobile)
 
-The rules are in [game-rules.md](game-rules.md).
+The rules are in [game-rules.md](game-rules.md). The Ruthless rules and computer players are built, but players can't open the game until its screens are ready (F-164).
 
 | # | Feature | Description | Status |
 |---|---------|-------------|--------|
 | F-154 | More than one game | The engine and store run different decks and rules, with Classic unchanged (KI-48) | ✅ Complete |
-| F-155 | Ruthless deck and growing penalties | 140 cards, with draw cards that add up (KI-49) | ⏳ Pending |
-| F-156 | Debt | Take tokens instead of drawing, repay them, and pay interest on every 0 (KI-49) | ⏳ Pending |
-| F-157 | Shield | A number card in the current color makes a penalty smaller (KI-49) | ⏳ Pending |
-| F-158 | Ghosts | At 25 cards a player becomes a ghost, and can come back (KI-49) | ⏳ Pending |
-| F-159 | Bounty | Make the player with the fewest cards draw 4 or more, and discard a card (KI-49) | ⏳ Pending |
+| F-155 | Ruthless deck and growing penalties | 140 cards, with draw cards that add up (KI-49) | ✅ Complete |
+| F-156 | Debt | Take tokens instead of drawing, repay them, and pay interest on every 0 (KI-49) | ✅ Complete |
+| F-157 | Shield | A number card in the current color makes a penalty smaller (KI-49) | ✅ Complete |
+| F-158 | Ghosts | At 25 cards a player becomes a ghost, and can come back (KI-49) | ✅ Complete |
+| F-159 | Bounty | Make the player with the fewest cards draw 4 or more, and discard a card (KI-49) | ✅ Complete |
 | F-160 | Two-sided cards | A light and a dark side, and a Flip card that turns everything over (KI-51) | ⏳ Pending |
 | F-161 | Liar's flip | Ask an opponent about your hidden backs before flipping. They may lie (KI-51) | ⏳ Pending |
 | F-162 | Pressure flip | 4 cards of one color in a row flip the game (KI-51) | ⏳ Pending |
@@ -338,8 +338,8 @@ The rules are in [game-rules.md](game-rules.md).
 | **AI Player** | 8 | 8 | 0 | 0 |
 | **Web App** | 30 | 30 | 0 | 0 |
 | **Mobile App** | 30 | 17 | 4 | 9 |
-| **More Games (Mobile)** | 13 | 0 | 0 | 13 |
+| **More Games (Mobile)** | 13 | 6 | 0 | 7 |
 | **Shared Packages** | 21 | 13 | 0 | 8 |
 | **Testing & Quality** | 13 | 8 | 2 | 3 |
 | **Infrastructure & DevOps** | 7 | 4 | 1 | 2 |
-| **TOTAL** | **166** | **124** | **7** | **35** |
+| **TOTAL** | **166** | **130** | **7** | **29** |

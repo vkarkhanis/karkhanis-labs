@@ -295,3 +295,13 @@ describe('ActionResolver — resolveFirstDiscardAction', () => {
     expect(result.players.map((p) => p.hand.length)).toEqual([0, 0, starterDraws, 0]);
   });
 });
+
+describe('cards that are not in Classic', () => {
+  it('refuses them', () => {
+    const card = { id: 'x', type: CardType.WildDrawTen, color: null, value: null };
+    const deck = makeDeckWithCards([]);
+    expect(() =>
+      resolveAction(card, 0, makePlayers(2), deck, PlayDirection.Clockwise),
+    ).toThrow('Classic has no card of type WILD_DRAW_TEN');
+  });
+});

@@ -29,7 +29,13 @@ beforeAll(() => [biddingGame, endless, refused].forEach(registerGame));
 describe('simulateRounds', () => {
   it.each([2, 4, 7, 10])('finishes every Classic round with %i players', (players) => {
     const report = simulateRounds({ players, rounds: 100 });
-    expect(report).toMatchObject({ rounds: 100, finished: 100, stuckSeeds: [], specialMoves: {} });
+    expect(report).toMatchObject({
+      rounds: 100,
+      finished: 100,
+      stuckSeeds: [],
+      specialMoves: {},
+      twists: {},
+    });
     expect(report.winsBySeat).toHaveLength(players);
     expect(sum(report.winsBySeat)).toBe(100);
     const { shortest, median, average, longest } = report.turns;
@@ -87,6 +93,7 @@ describe('formatReport', () => {
       turns: { shortest: 10, median: 20, average: 21.25, longest: 40 },
       winsBySeat: [3, 1],
       specialMoves: { bid: 6 },
+      twists: { flip: 7, 'rare thing': 0.1 },
     };
     expect(formatReport({ players: 2, rounds: 4 }, report).split('\n')).toEqual([
       'Game: classic | Players: 2 | Rounds: 4 | Seed: 1',
@@ -98,6 +105,9 @@ describe('formatReport', () => {
       '  Seat 2: 1 (25.0%)',
       'Special moves:',
       '  bid: 6 (1.5 in a round)',
+      'Twists:',
+      '  flip: 7 (1.8 in a round)',
+      '  rare thing: 0.1 (0.025 in a round)',
     ]);
   });
 });

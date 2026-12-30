@@ -40,11 +40,14 @@ const SPECIAL_CARDS: Record<`${CardType}`, Pick<CardDesign, 'label' | 'symbol'> 
   DRAW_TWO: { label: '+2', symbol: '+2' },
   WILD: { label: 'Wild', symbol: 'W' },
   WILD_DRAW_FOUR: { label: '+4', symbol: '+4' },
+  DRAW_THREE: { label: '+3', symbol: '+3' },
+  WILD_DRAW_FIVE: { label: '+5', symbol: '+5' },
+  WILD_DRAW_TEN: { label: '+10', symbol: '+10' },
 };
 
 /** Everything that makes one card look different from another, shared by web and mobile. */
 export function getCardDesign(card: Card): CardDesign {
-  const isWild = card.type === 'WILD' || card.type === 'WILD_DRAW_FOUR';
+  const isWild = card.type.startsWith('WILD');
   const number = String(card.value);
   return {
     ...(SPECIAL_CARDS[card.type] ?? { label: number, symbol: number }),

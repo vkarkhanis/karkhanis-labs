@@ -15,6 +15,21 @@ export type { GameConfig, GameState, Question, SpecialMove } from './models/Game
 // Games
 export { registerGame, getGameRules, rulesOf } from './games';
 export type { GameRules, ComputerPlayer, RandomFn } from './games/GameRules';
+export {
+  BOUNTY_DRAW,
+  COMEBACK_CARDS,
+  DEBT_COVERS,
+  GHOST_CARDS,
+  GHOST_LIMIT,
+  MAX_DEBT,
+  crownHolder,
+  drawSize,
+  isShield,
+  mostNewDebt,
+  penaltyLeft,
+  ruthlessData,
+} from './games/ruthlessState';
+export type { Penalty, RuthlessData, RuthlessMove } from './games/ruthlessState';
 
 // Core
 export { canPlayCard, getPlayableCards, wasWildDrawFourLegal, isValidFirstDiscard } from './core/RuleEngine';
@@ -32,6 +47,7 @@ export {
   playCard,
   drawCardAction,
   passTurn,
+  canDrawOrPass,
   makeSpecialMove,
   movingPlayers,
   callHuedown,

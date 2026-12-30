@@ -159,28 +159,19 @@ export function playCard(
     huedownPenaltyTarget = state.currentPlayerIndex;
   }
 
-  // Check if the player won the round (hand is empty)
+  let played: GameState = { ...state, players, deck, currentColor: newColor, huedownPenaltyTarget };
+
+  // An empty hand wins the round, unless the game gives this player new cards
   if (updatedPlayer.hand.length === 0) {
-    return {
-      ...state,
-      players,
-      deck,
-      currentColor: newColor,
-      phase: GamePhase.RoundEnd,
-      roundWinner: state.currentPlayerIndex,
-      huedownPenaltyTarget: null,
-    };
+    const refilled = rules.refillHand?.(played, state.currentPlayerIndex, randomFn);
+    if (!refilled) {
+      return { ...played, phase: GamePhase.RoundEnd, roundWinner: state.currentPlayerIndex };
+    }
+    played = refilled;
   }
 
   // The game applies the card's effect and says who is next
-  const played = rules.applyCard(
-    { ...state, players, deck, currentColor: newColor, huedownPenaltyTarget },
-    removedCard,
-    chosenColor,
-    randomFn,
-  );
-
-  return resetNextCall(played);
+  return resetNextCall(rules.applyCard(played, removedCard, chosenColor, randomFn));
 }
 
 /**
@@ -214,6 +205,11 @@ export function movingPlayers(state: GameState): readonly number[] {
   return state.question ? state.question.waitingFor : [state.currentPlayerIndex];
 }
 
+/** Whether the current player can draw or pass now. */
+export function canDrawOrPass(state: GameState): boolean {
+  return canTakeTurn(state) && (rulesOf(state).canDrawOrPass?.(state) ?? true);
+}
+
 /**
  * Current player draws a card from the draw pile.
  * Per the classic rules: draw ONE card. If it's playable, the player MAY play it.
@@ -224,7 +220,7 @@ export function movingPlayers(state: GameState): readonly number[] {
 export function drawCardAction(
   state: GameState,
 ): { state: GameState; drawnCard: Card } | null {
-  if (!canTakeTurn(state)) {
+  if (!canDrawOrPass(state)) {
     return null;
   }
 
@@ -244,12 +240,9 @@ export function drawCardAction(
     i === state.currentPlayerIndex ? updatedPlayer : p,
   );
 
+  const next = { ...state, players, deck: newDeck };
   return {
-    state: {
-      ...state,
-      players,
-      deck: newDeck,
-    },
+    state: rulesOf(state).afterDraw?.(next, randomFn) ?? next,
     drawnCard: drawn,
   };
 }
@@ -258,7 +251,7 @@ export function drawCardAction(
  * Current player passes their turn (after drawing a card they can't or don't want to play).
  */
 export function passTurn(state: GameState): GameState | null {
-  if (!canTakeTurn(state)) {
+  if (!canDrawOrPass(state)) {
     return null;
   }
 
@@ -269,7 +262,7 @@ export function passTurn(state: GameState): GameState | null {
   );
 
   return resetNextCall({
-    ...state,
+    ...(rulesOf(state).beforePass?.(state) ?? state),
     currentPlayerIndex: nextIndex,
     huedownPenaltyTarget: null,
   });
@@ -431,7 +424,7 @@ export function startNewRound(state: GameState): GameState | null {
 
 // ---- Internal helpers ----
 
-/** Whether the current player can play, draw or pass now. */
+/** Whether it is the current player's turn, with no question open. */
 function canTakeTurn(state: GameState): boolean {
   return state.phase === GamePhase.Playing && !state.question;
 }

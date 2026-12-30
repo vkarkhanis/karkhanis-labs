@@ -18,6 +18,9 @@ describe('getCardDesign', () => {
     ['DRAW_TWO', 'RED', '+2', '+2', false],
     ['WILD', null, 'Wild', 'W', true],
     ['WILD_DRAW_FOUR', null, '+4', '+4', true],
+    ['DRAW_THREE', 'RED', '+3', '+3', false],
+    ['WILD_DRAW_FIVE', null, '+5', '+5', true],
+    ['WILD_DRAW_TEN', null, '+10', '+10', true],
   ])('labels %s', (type, color, label, symbol, isWild) => {
     expect(getCardDesign(card(type, color))).toMatchObject({ label, symbol, isWild });
   });

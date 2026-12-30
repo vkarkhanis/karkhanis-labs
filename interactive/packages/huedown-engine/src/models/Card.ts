@@ -16,6 +16,10 @@ export enum CardType {
   DrawTwo = 'DRAW_TWO',
   Wild = 'WILD',
   WildDrawFour = 'WILD_DRAW_FOUR',
+  /** Only in Ruthless, like the next two */
+  DrawThree = 'DRAW_THREE',
+  WildDrawFive = 'WILD_DRAW_FIVE',
+  WildDrawTen = 'WILD_DRAW_TEN',
 }
 
 export interface Card {
@@ -23,17 +27,17 @@ export interface Card {
   readonly id: string;
   /** Card type */
   readonly type: CardType;
-  /** Card color. `null` for Wild and WildDrawFour (color is chosen on play). */
+  /** Card color. `null` for wild cards (color is chosen on play). */
   readonly color: CardColor | null;
   /** Number value (0–9). `null` for action and wild cards. */
   readonly value: number | null;
 }
 
 /**
- * Returns the point value of a card per classic scoring rules.
+ * Returns the point value of a card, in Classic and Ruthless.
  * - Number cards: face value (0–9)
- * - Skip, Reverse, DrawTwo: 20 points
- * - Wild, WildDrawFour: 50 points
+ * - Skip, Reverse, DrawTwo, DrawThree: 20 points
+ * - All wild cards: 50 points
  */
 export function getCardPoints(card: Card): number {
   switch (card.type) {
@@ -42,9 +46,12 @@ export function getCardPoints(card: Card): number {
     case CardType.Skip:
     case CardType.Reverse:
     case CardType.DrawTwo:
+    case CardType.DrawThree:
       return 20;
     case CardType.Wild:
     case CardType.WildDrawFour:
+    case CardType.WildDrawFive:
+    case CardType.WildDrawTen:
       return 50;
   }
 }
@@ -68,25 +75,37 @@ export function getCardLabel(card: Card): string {
       return 'wild';
     case CardType.WildDrawFour:
       return 'wild-draw4';
+    case CardType.DrawThree:
+      return `${colorStr}-draw3`;
+    case CardType.WildDrawFive:
+      return 'wild-draw5';
+    case CardType.WildDrawTen:
+      return 'wild-draw10';
   }
 }
 
 /**
- * Checks if a card is an action card (Skip, Reverse, or DrawTwo).
+ * Checks if a card is an action card (Skip, Reverse, DrawTwo or DrawThree).
  */
 export function isActionCard(card: Card): boolean {
   return (
     card.type === CardType.Skip ||
     card.type === CardType.Reverse ||
-    card.type === CardType.DrawTwo
+    card.type === CardType.DrawTwo ||
+    card.type === CardType.DrawThree
   );
 }
 
 /**
- * Checks if a card is a wild card (Wild or WildDrawFour).
+ * Checks if a card is a wild card, with or without cards to draw.
  */
 export function isWildCard(card: Card): boolean {
-  return card.type === CardType.Wild || card.type === CardType.WildDrawFour;
+  return (
+    card.type === CardType.Wild ||
+    card.type === CardType.WildDrawFour ||
+    card.type === CardType.WildDrawFive ||
+    card.type === CardType.WildDrawTen
+  );
 }
 
 /**

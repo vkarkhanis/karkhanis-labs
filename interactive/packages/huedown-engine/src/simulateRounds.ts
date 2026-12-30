@@ -35,6 +35,8 @@ export interface SimulationReport {
   winsBySeat: number[];
   /** How often each kind of special move or answer was made, in all rounds */
   specialMoves: Record<string, number>;
+  /** How often each of the game's `twists` happened, in all rounds */
+  twists: Record<string, number>;
 }
 
 const MAX_MOVES = 10_000;
@@ -57,6 +59,7 @@ export function simulateRounds(options: SimulationOptions): SimulationReport {
   const stuckSeeds: number[] = [];
   const winsBySeat = Array.from({ length: players }, () => 0);
   const specialMoves: Record<string, number> = {};
+  const twists: Record<string, number> = {};
 
   for (let roundSeed = seed; roundSeed < seed + rounds; roundSeed++) {
     const random = mixed(roundSeed);
@@ -67,7 +70,7 @@ export function simulateRounds(options: SimulationOptions): SimulationReport {
       aiPlayerCount: 0,
       seed: random.nextInt(1, 1_000_000_000),
     });
-    const round = playRound(start, random.randomFn(), maxMoves, specialMoves);
+    const round = playRound(start, random.randomFn(), maxMoves, specialMoves, twists);
     if (round.winner === null) {
       stuckSeeds.push(roundSeed);
     } else {
@@ -90,6 +93,7 @@ export function simulateRounds(options: SimulationOptions): SimulationReport {
     },
     winsBySeat,
     specialMoves,
+    twists,
   };
 }
 
@@ -99,8 +103,13 @@ function playRound(
   randomFn: RandomFn,
   maxMoves: number,
   specialMoves: Record<string, number>,
+  twists: Record<string, number>,
 ): { winner: number | null; turns: number } {
-  const { computer } = rulesOf(start);
+  const { computer, twists: twistsIn } = rulesOf(start);
+  const watch = (before: GameState, after: GameState | null) => {
+    if (after) twistsIn?.(before, after).forEach((name) => count(twists, name));
+    return after;
+  };
   let state: GameState | null = start;
   let turns = 0;
 
@@ -110,9 +119,9 @@ function playRound(
 
     if (action.type === AIActionType.SpecialMove) {
       const { kind } = action.move!;
-      specialMoves[kind] = (specialMoves[kind] ?? 0) + 1;
+      count(specialMoves, kind);
       const wasAsked = !!state.question;
-      const next = makeSpecialMove(state, player, action.move!);
+      const next = watch(state, makeSpecialMove(state, player, action.move!));
       if (!wasAsked && next?.currentPlayerIndex !== player) turns++;
       state = next;
       continue;
@@ -120,16 +129,22 @@ function playRound(
 
     turns++;
     if (action.type === AIActionType.PlayCard) {
-      state = play(state, player, action);
+      state = watch(state, play(state, player, action));
       continue;
     }
     const draw = drawCardAction(state);
-    const afterDraw =
-      draw && computer.chooseAfterDraw(draw.state, player, draw.drawnCard, randomFn);
-    state = afterDraw ? play(draw.state, player, afterDraw) : passTurn(draw?.state ?? state);
+    if (draw) state = watch(state, draw.state)!;
+    if (state.phase !== GamePhase.Playing) break;
+    const afterDraw: AIAction | null =
+      draw && computer.chooseAfterDraw(state, player, draw.drawnCard, randomFn);
+    state = afterDraw ? watch(state, play(state, player, afterDraw)) : passTurn(state);
   }
 
   return { winner: state?.roundWinner ?? null, turns };
+}
+
+function count(counts: Record<string, number>, name: string): void {
+  counts[name] = (counts[name] ?? 0) + 1;
 }
 
 function play(state: GameState, player: number, action: AIAction): GameState | null {
@@ -142,9 +157,16 @@ export function formatReport(
   { game, players, seed = 1 }: SimulationOptions,
   report: SimulationReport,
 ) {
-  const { rounds, finished, stuckSeeds, turns, winsBySeat, specialMoves } = report;
+  const { rounds, finished, stuckSeeds, turns, winsBySeat, specialMoves, twists } = report;
   const percent = (count: number) => `${((100 * count) / (finished || 1)).toFixed(1)}%`;
-  const moves = Object.entries(specialMoves);
+  // Rare things need more digits
+  const perRound = (times: number) => times.toFixed(times < 0.1 ? 3 : 1);
+  const list = (title: string, counts: Record<string, number>) => {
+    const lines = Object.entries(counts).map(
+      ([name, total]) => `  ${name}: ${total} (${perRound(total / rounds)} in a round)`,
+    );
+    return lines.length > 0 ? [title, ...lines] : [];
+  };
   const stuck = stuckSeeds.length;
 
   return [
@@ -157,9 +179,7 @@ export function formatReport(
     ...winsBySeat.map(
       (wins, i) => `  Seat ${i + 1}${i === 0 ? ' (starts)' : ''}: ${wins} (${percent(wins)})`,
     ),
-    ...(moves.length > 0 ? ['Special moves:'] : []),
-    ...moves.map(
-      ([kind, count]) => `  ${kind}: ${count} (${(count / rounds).toFixed(1)} in a round)`,
-    ),
+    ...list('Special moves:', specialMoves),
+    ...list('Twists:', twists),
   ].join('\n');
 }

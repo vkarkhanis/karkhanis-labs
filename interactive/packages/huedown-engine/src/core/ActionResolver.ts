@@ -98,6 +98,9 @@ export function resolveAction(
 
     case CardType.WildDrawFour:
       return resolveWildDrawFour(currentPlayerIndex, players, deck, direction, playerCount, randomFn);
+
+    default:
+      throw new Error(`Classic has no card of type ${card.type}`);
   }
 }
 
@@ -254,7 +257,7 @@ function resolveWildDrawFour(
  * Draws N cards for a given player from the deck.
  * Handles draw pile exhaustion (reshuffling).
  */
-function drawCardsForPlayer(
+export function drawCardsForPlayer(
   players: Player[],
   deck: DeckState,
   playerIndex: number,

@@ -3,6 +3,7 @@ import {
   playCard,
   drawCardAction,
   passTurn,
+  canDrawOrPass,
   callHuedown,
   challengeHuedown,
   endRound,
@@ -166,7 +167,7 @@ export const createGameStore = (set: SetState, get: GetState): GameStore => ({
 
   drawCard: () => {
     const { gameState, hasDrawn } = get();
-    if (!gameState || gameState.question || hasDrawn) return;
+    if (!gameState || !canDrawOrPass(gameState) || hasDrawn) return;
 
     closeCatch(set, get);
     const settled = settleHuedownTimer(gameState, set, get);
@@ -527,7 +528,12 @@ function scheduleAITurn(state: GameState, set: SetState, get: GetState): void {
     }
 
     const updatedState = drawResult.state;
-    set({ lastAiAction: `${aiPlayer.name} drew a card` });
+    set({ gameState: updatedState, lastAiAction: `${aiPlayer.name} drew a card` });
+    // In some games a drawn card can end the round
+    if (updatedState.phase !== 'PLAYING') {
+      set({ aiThinking: false });
+      return;
+    }
 
     // Try to play drawn card
     const { drawnCard } = drawResult;

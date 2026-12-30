@@ -2,7 +2,7 @@
 
 Pure TypeScript Huedown game engine — platform-agnostic, zero UI dependencies.
 
-Runs more than one game. **Huedown Classic** is the default, with classic color-matching rules including card matching, action card resolution, Huedown call/challenge mechanics, scoring, multi-round play, and a rule-based AI opponent.
+Runs more than one game. **Huedown Ruthless** has growing penalties, debt and ghosts. **Huedown Classic** is the default, with classic color-matching rules including card matching, action card resolution, Huedown call/challenge mechanics, scoring, multi-round play, and a rule-based AI opponent.
 
 ## Prerequisites
 
@@ -44,12 +44,13 @@ All modules target **≥85% branch coverage**. Current coverage:
 
 | Module | Statements | Branches | Functions | Lines |
 |--------|-----------|----------|-----------|-------|
-| **Overall** | 97.94% | 95.22% | 100% | 99.28% |
+| **Overall** | 98.6% | 96.8% | 100% | 99.63% |
 | `core/RuleEngine` | 100% | 100% | 100% | 100% |
 | `core/ActionResolver` | 97% | 97% | 100% | 97% |
 | `core/GameEngine` | 98.65% | 86.25% | 100% | 98.65% |
 | `core/ScoreEngine` | 100% | 87% | 100% | 100% |
 | `core/AIPlayer` | 100% | 95% | 100% | 100% |
+| `games/*` | 100% | 99.53% | 100% | 100% |
 | `models/*` | 100% | 100% | 100% | 100% |
 
 ## Run Simulation
@@ -89,7 +90,7 @@ This plays many separate rounds between computer players, who always call Huedow
 pnpm --filter @ki/huedown-engine simulate:rounds classic 7 1000
 ```
 
-It reports the length of a round in turns, the wins for each seat, how often each special move was made, and the rounds that never ended. The first seat starts every round. A stuck round is listed with its seed, and playing 1 round with that seed repeats it. The command fails if any round is stuck.
+It reports the length of a round in turns, the wins for each seat, how often each special move was made, the game's own twists (such as ghosts in Ruthless), and the rounds that never ended. The first seat starts every round. A stuck round is listed with its seed, and playing 1 round with that seed repeats it. The command fails if any round is stuck.
 
 ### Example Output
 
@@ -147,6 +148,7 @@ import {
 | `passTurn(state)` | Current player passes (after drawing) |
 | `makeSpecialMove(state, playerIndex, move)` | A player answers the open question, or the current player makes a special move of the game |
 | `movingPlayers(state)` | The players the game is waiting for |
+| `canDrawOrPass(state)` | Whether the current player can draw or pass now |
 | `callHuedown(state, playerIndex)` | Player calls "Huedown!" before playing second-to-last card |
 | `challengeHuedown(state, challengerIndex, targetIndex)` | Challenge a player who forgot to call Huedown (target draws 2) |
 | `getTopDiscard(state)` | Get the top card of the discard pile |
@@ -164,6 +166,30 @@ To add a game, write its `GameRules` and add it to the list in `src/games/index.
 - **Special moves by choice:** without a question, `makeSpecialMove` is for the current player, for example to pay something back instead of playing.
 - **Game data:** a game keeps what only it needs in `state.gameData`. It must be plain data, so a game can be saved as JSON.
 - **Computer players:** `rulesOf(state).computer` chooses for the game being played. The exported `chooseAction` and `chooseAfterDraw` are the ones for Classic. A computer player answers a question with an action of type `AIActionType.SpecialMove`.
+
+Optional rules, which Classic doesn't use:
+
+| Rule | When the engine asks |
+|---|---|
+| `refillHand` | A player played their last card, but may get new cards instead of winning |
+| `canDrawOrPass` | Before a draw or a pass, for example to stop both during a penalty |
+| `afterDraw` | After a normal draw. It can end the round |
+| `beforePass` | Before the turn passes |
+| `twists` | After each move of a simulation, for things worth counting |
+
+### Ruthless
+
+The rules are in `documents/huedown/game-rules.md`, section 3. `ruthlessData(state)` gives the debt tokens, the ghosts and the open penalty. `crownHolder`, `isShield`, `penaltyLeft`, `mostNewDebt` and `drawSize` answer questions a screen may have.
+
+| Special move | When |
+|---|---|
+| `{ kind: 'takePenalty', shieldCardId?, debt? }` | The current player faces a penalty and doesn't pass it on. `debt` is the number of new tokens |
+| `{ kind: 'repay' }` | The current player gives back a token, before drawing and not during a penalty |
+| `{ kind: 'bounty', cardId }` | The answer to the `bounty` question |
+
+To pass a penalty on, play a draw card with `playCard`. `getCurrentPlayerPlayableCards` lists the ones that are big enough.
+
+A computer player passes a penalty on if it can, and otherwise picks the Shield and debt that cost it least. It repays when it can't play, or when debt would soon stop it from winning. It keeps big draw cards for a player who is close to winning, and ghosts play them at once.
 
 ### Rule Helpers
 
@@ -240,6 +266,9 @@ packages/huedown-engine/
 │   ├── games/
 │   │   ├── GameRules.ts         # What each game must supply
 │   │   ├── classic.ts           # Huedown Classic
+│   │   ├── ruthless.ts          # Huedown Ruthless
+│   │   ├── ruthlessState.ts     # What Ruthless remembers, and questions about it
+│   │   ├── ruthlessComputer.ts  # The computer players of Ruthless
 │   │   └── index.ts             # The list of games
 │   ├── simulation.ts            # Plays one game in the terminal
 │   ├── simulateRounds.ts        # Plays many rounds and reports on them
@@ -257,9 +286,12 @@ packages/huedown-engine/
 │   │   ├── Player.test.ts
 │   │   ├── GameState.test.ts
 │   │   ├── games.test.ts            # Choosing a game, questions, special moves
+│   │   ├── ruthless.test.ts         # Every rule and example of Ruthless
+│   │   ├── ruthlessComputer.test.ts # How its computer players decide
 │   │   └── validators.test.ts
 │   └── integration/
 │       ├── classicUnchanged.test.ts # Classic, move by move, against a recording
+│       ├── ruthlessRounds.test.ts   # Rounds of Ruthless, with the rules checked after every move
 │       ├── simulateRounds.test.ts   # Many rounds of each game
 │       ├── fullGame.test.ts         # Single-round simulation tests
 │       └── multiRoundAI.test.ts     # Multi-round AI game tests

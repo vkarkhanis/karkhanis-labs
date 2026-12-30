@@ -48,7 +48,7 @@ export interface GameRules {
   needsColor(card: Card): boolean;
   /**
    * Applies the effect of a played card and moves on to the next player, or opens a `question`.
-   * The card is already on the discard pile. Not called for a player's last card, which wins.
+   * The card is already on the discard pile. Not called for a last card that wins.
    */
   applyCard(state: GameState, card: Card, chosenColor?: CardColor, randomFn?: RandomFn): GameState;
   /** Points the round winner gets for this card in somebody else's hand. */
@@ -65,6 +65,20 @@ export interface GameRules {
     move: SpecialMove,
     randomFn?: RandomFn,
   ): GameState | null;
+
+  /**
+   * Gives new cards to a player who just played their last card. Returns null if they win the round
+   * instead, which is what happens in a game without this rule. The card's effect comes after it.
+   */
+  refillHand?(state: GameState, playerIndex: number, randomFn?: RandomFn): GameState | null;
+  /** Whether the current player can draw or pass now. If not, they must play or make a special move. */
+  canDrawOrPass?(state: GameState): boolean;
+  /** Called when the current player has drawn a card for their turn. It can end the round. */
+  afterDraw?(state: GameState, randomFn?: RandomFn): GameState;
+  /** Called when the current player passes, before the next player's turn. */
+  beforePass?(state: GameState): GameState;
+  /** Names of the notable things that happened in one move, for the simulation to count. */
+  twists?(before: GameState, after: GameState): string[];
 
   readonly computer: ComputerPlayer;
 }

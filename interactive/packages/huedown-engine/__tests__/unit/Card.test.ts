@@ -26,9 +26,9 @@ describe('Card model', () => {
   });
 
   describe('CardType enum', () => {
-    it('should have exactly 6 types', () => {
+    it('should have exactly 9 types', () => {
       const types = Object.values(CardType);
-      expect(types).toHaveLength(6);
+      expect(types).toHaveLength(9);
     });
 
     it('should contain all expected types', () => {
@@ -38,6 +38,9 @@ describe('Card model', () => {
       expect(CardType.DrawTwo).toBe('DRAW_TWO');
       expect(CardType.Wild).toBe('WILD');
       expect(CardType.WildDrawFour).toBe('WILD_DRAW_FOUR');
+      expect(CardType.DrawThree).toBe('DRAW_THREE');
+      expect(CardType.WildDrawFive).toBe('WILD_DRAW_FIVE');
+      expect(CardType.WildDrawTen).toBe('WILD_DRAW_TEN');
     });
   });
 
@@ -183,6 +186,26 @@ describe('Card model', () => {
     it('should return false for DrawTwo', () => {
       const card: Card = { id: 't', type: CardType.DrawTwo, color: CardColor.Yellow, value: null };
       expect(isWildCard(card)).toBe(false);
+    });
+  });
+
+  describe('the draw cards of Ruthless', () => {
+    const card = (type: CardType, color: CardColor | null): Card => ({
+      id: 'x',
+      type,
+      color,
+      value: null,
+    });
+
+    it.each([
+      [CardType.DrawThree, CardColor.Red, 'red-draw3', 20, false],
+      [CardType.WildDrawFive, null, 'wild-draw5', 50, true],
+      [CardType.WildDrawTen, null, 'wild-draw10', 50, true],
+    ])('%s has a label, points and a group', (type, color, label, points, wild) => {
+      expect(getCardLabel(card(type, color))).toBe(label);
+      expect(getCardPoints(card(type, color))).toBe(points);
+      expect(isWildCard(card(type, color))).toBe(wild);
+      expect(isActionCard(card(type, color))).toBe(!wild);
     });
   });
 });

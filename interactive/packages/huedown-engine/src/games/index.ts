@@ -1,8 +1,11 @@
 import type { GameState } from '../models/GameState';
 import { classicRules } from './classic';
 import type { GameRules } from './GameRules';
+import { ruthlessRules } from './ruthless';
 
-const games = new Map<string, GameRules>([[classicRules.id, classicRules]]);
+const games = new Map<string, GameRules>(
+  [classicRules, ruthlessRules].map((rules) => [rules.id, rules]),
+);
 
 /** Adds a game, so `GameConfig.game` can name it. */
 export function registerGame(rules: GameRules): void {

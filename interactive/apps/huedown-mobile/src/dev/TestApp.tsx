@@ -138,6 +138,27 @@ const startPenalty = () =>
     { penalty: { total: 10, size: 5, playedBy: 3, byGhost: false }, debt: [0, 2, 0, 0] },
   );
 
+/** The fullest table: ten players with every mark, 14 cards in hand and a penalty. */
+const startBigPenalty = () =>
+  startRuthless(
+    [
+      ...YELLOWS,
+      'RED-0',
+      'RED-9',
+      'BLUE-2',
+      'GREEN-SKIP',
+      'BLUE-DRAW_THREE',
+      'WILD',
+      'WILD_DRAW_TEN',
+    ],
+    Array.from({ length: 9 }, (_, i) => YELLOWS.slice(0, i === 4 ? 2 : 7)),
+    {
+      penalty: { total: 25, size: 3, playedBy: 9, byGhost: false },
+      debt: [1, 3, 0, 3, 2, 0, 3, 1, 0, 3],
+      ghosts: Array.from({ length: 10 }, (_, i) => i === 2 || i === 8),
+    },
+  );
+
 /** Two players. The person holds 14 cards, so one more makes them a ghost and ends the round. */
 const startLastPlayer = () =>
   startRuthless([...YELLOWS, ...YELLOWS], [YELLOWS.slice(0, 5)], { debt: [1, 0] });
@@ -149,7 +170,7 @@ const startNearlyGhost = () =>
 /** Computer 1 has the crown and can't block or borrow, so a +5 earns a bounty. */
 const startBounty = () =>
   startRuthless(
-    ['WILD_DRAW_FIVE', 'BLUE-2', 'GREEN-8', 'BLUE-9'],
+    ['WILD_DRAW_FIVE', 'BLUE-2', 'GREEN-8', 'BLUE-9', 'BLUE-4', 'BLUE-5'],
     [YELLOWS.slice(0, 3), YELLOWS, YELLOWS],
     { debt: [0, 3, 0, 0] },
   );
@@ -167,6 +188,7 @@ const SCENES = {
   Catch: startCatching,
   'Nearly 500': startNearlyWon,
   Penalty: startPenalty,
+  'Big penalty': startBigPenalty,
   'Nearly a ghost': startNearlyGhost,
   'Last player': startLastPlayer,
   Bounty: startBounty,

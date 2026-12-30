@@ -78,7 +78,7 @@ describe('a penalty for the person', () => {
 
   it('shows the choices and how many cards are coming, and stops normal drawing', async () => {
     await play([[red6, ...yellows('h', 4)], yellows('a', 5), yellows('b', 6)], penalty(10));
-    expect(status()).toBe('5 + 10 cards turns you into a ghost!');
+    expect(status()).toBe('5 + 10 cards make you a ghost!');
     expect(screen.getByLabelText('Penalty: 10 cards')).toBeOnTheScreen();
     expect(panel().getByText(/you need \+2 or bigger/)).toBeOnTheScreen();
     expect(panel().getByText(/tap a red number to block some/)).toBeOnTheScreen();
@@ -203,8 +203,18 @@ describe('a penalty for the person', () => {
 
 describe('the warning about 15 cards', () => {
   it.each([
+    [13, false, 'Your turn!'],
+    [14, false, 'Careful! 1 more card makes you a ghost'],
+    [14, true, 'Your turn!'],
+  ])('comes before drawing with %i cards (already a ghost: %s)', async (count, ghost, words) => {
+    const ghosts = [ghost, false, false];
+    await play([yellows('h', count), yellows('a', 5), yellows('b', 5)], { ghosts });
+    expect(status()).toBe(words);
+  });
+
+  it.each([
     [7, 7, {}, 'You have 7. 7 cards coming!'],
-    [7, 8, {}, '7 + 8 cards turns you into a ghost!'],
+    [7, 8, {}, '7 + 8 cards make you a ghost!'],
     [14, 8, { ghosts: [true, false, false] }, 'You have 14. 8 cards coming!'],
   ])('with %i cards and a penalty of %i', async (count, total, changes, words) => {
     const hands = [yellows('h', count), yellows('a', 5), yellows('b', 5)];
@@ -218,15 +228,15 @@ describe('the warning about 15 cards', () => {
     expect(status()).toBe('You have 12. 2 cards coming!');
     // 11 cards stay, 2 are interest and 2 are left of the penalty
     await press('RED 0');
-    expect(status()).toBe('12 + 2 cards turns you into a ghost!');
+    expect(status()).toBe('12 + 2 cards make you a ghost!');
     await press('Draw 2 cards');
     expect(data().ghosts[0]).toBe(true);
   });
 
   it.each([
-    [false, "7 + 10 cards: you'd be a ghost, and the round ends!"],
+    [false, '7 + 10 cards make you a ghost, and the round ends!'],
     // The ghost who sent it comes back, so there are still two players
-    [true, '7 + 10 cards turns you into a ghost!'],
+    [true, '7 + 10 cards make you a ghost!'],
   ])('says when the round would end (sent by a ghost: %s)', async (byGhost, words) => {
     const ghosts = [false, byGhost];
     const hands = [yellows('h', 7), yellows('a', 3)];

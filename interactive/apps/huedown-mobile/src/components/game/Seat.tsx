@@ -73,7 +73,7 @@ const styles = StyleSheet.create({
   active: { borderColor: CARD_COLORS.YELLOW, backgroundColor: BOARD_COLORS.feltDark },
   ghost: { borderColor: MUTED, borderStyle: 'dashed', backgroundColor: BOARD_COLORS.feltDark },
   crown: { position: 'absolute', top: -11 },
-  tokens: { position: 'absolute', bottom: -8, flexDirection: 'row', gap: 1 },
+  tokens: { position: 'absolute', bottom: -12, flexDirection: 'row', gap: 1 },
   count: { fontFamily: DISPLAY_FONT, fontSize: 19, lineHeight: 23 },
   name: { flexDirection: 'row', alignItems: 'center', gap: 3 },
   number: { fontSize: 13, fontWeight: '700' },

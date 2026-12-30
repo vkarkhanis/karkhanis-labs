@@ -21,4 +21,4 @@ name: Ruthless - repay a token, and earn a bounty
     timeout: 10000
 - takeScreenshot: bounty
 - tapOn: 'GREEN 8'
-- assertVisible: 'Asha: 2 cards'
+- assertVisible: 'Asha: 4 cards'

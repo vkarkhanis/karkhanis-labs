@@ -30,13 +30,21 @@ import { MyMarks } from '../components/game/MyMarks';
 import { NewsBubble } from '../components/game/NewsBubble';
 import { PenaltyPanel } from '../components/game/PenaltyPanel';
 import { RoundOver } from '../components/game/RoundOver';
+import { Token } from '../components/game/RuthlessIcon';
 import type { ScreenProps } from '../navigation/types';
 import { useGameStore } from '../store/gameStore';
 import { MUTED } from '../theme/colors';
 import { gameSizesFor } from '../theme/gameSizes';
 import { cardCount, inAppWords, playerName } from '../theme/names';
 import { getRoundResult } from '../theme/roundResult';
-import { marksOf, newsFrom, planPenalty, type News, type PenaltyPlan } from '../theme/ruthless';
+import {
+  isNearlyGhost,
+  marksOf,
+  newsFrom,
+  planPenalty,
+  type News,
+  type PenaltyPlan,
+} from '../theme/ruthless';
 
 interface PenaltyChoice {
   penalty: Penalty;
@@ -63,8 +71,8 @@ function useFading<T>(ms: number) {
 
 /** What the person is told when draw cards are coming. */
 function penaltyWarning(cards: number, { draws, makesGhost, endsRound }: PenaltyPlan): string {
-  if (endsRound) return `${cards} + ${draws} cards: you'd be a ghost, and the round ends!`;
-  if (makesGhost) return `${cards} + ${draws} cards turns you into a ghost!`;
+  if (endsRound) return `${cards} + ${draws} cards make you a ghost, and the round ends!`;
+  if (makesGhost) return `${cards} + ${draws} cards make you a ghost!`;
   if (draws === 0) return 'No cards for you!';
   return `You have ${cards}. ${cardCount(draws)} coming!`;
 }
@@ -145,6 +153,7 @@ export function GameScreen({ navigation }: ScreenProps<'Game'>) {
   if (isMyBounty) playable = me.hand;
   else if (myTurn) playable = getCurrentPlayerPlayableCards(game);
   const playableIds = idsOf(playable);
+  const canDraw = myTurn && !store.hasDrawn && canDrawOrPass(game);
   const owesOnLastCard = marks.debt > 0 && me.hand.length === 1;
   const forgot = store.catchTargetIndex === null ? null : game.players[store.catchTargetIndex]!;
   const sizes = gameSizesFor(width, height);
@@ -186,6 +195,7 @@ export function GameScreen({ navigation }: ScreenProps<'Game'>) {
   else if (plan) status = penaltyWarning(me.hand.length, plan);
   else if (store.aiThinking) status = `${playerName(thinker)} is thinking…`;
   else if (myTurn && owesOnLastCard) status = 'Repay before your last card';
+  else if (canDraw && isNearlyGhost(game, ME)) status = 'Careful! 1 more card makes you a ghost';
   else if (myTurn) status = store.hasDrawn ? 'Play a card or pass' : 'Your turn!';
 
   return (
@@ -205,7 +215,7 @@ export function GameScreen({ navigation }: ScreenProps<'Game'>) {
         <GameTable
           game={game}
           cardSize={sizes.pile}
-          canDraw={myTurn && !store.hasDrawn && canDrawOrPass(game)}
+          canDraw={canDraw}
           onDraw={() => once(store.drawCard)}
         />
         {store.huedownTimerDeadline !== null && (
@@ -258,6 +268,8 @@ export function GameScreen({ navigation }: ScreenProps<'Game'>) {
         <View style={styles.meRow}>
           <Text
             numberOfLines={1}
+            // Keeps the number of cards in view after a long name
+            ellipsizeMode="middle"
             maxFontSizeMultiplier={1.3}
             style={[styles.me, myTurn && styles.myTurn]}
           >
@@ -278,12 +290,14 @@ export function GameScreen({ navigation }: ScreenProps<'Game'>) {
           {myTurn && !store.hasDrawn && marks.debt > 0 && (
             <Pressable
               accessibilityRole="button"
+              accessibilityLabel="Repay 1 token"
               style={({ pressed }) => [styles.pass, pressed && styles.pressed]}
               onPress={() => once(() => store.specialMoveAction(ME, { kind: 'repay' }))}
             >
               <Text style={styles.passText} maxFontSizeMultiplier={1.3}>
-                Repay 1 token
+                Repay 1
               </Text>
+              <Token size={20} />
             </Pressable>
           )}
         </View>
@@ -352,8 +366,11 @@ const styles = StyleSheet.create({
   myTurn: { color: CARD_COLORS.YELLOW, borderColor: CARD_COLORS.YELLOW },
   pass: {
     minHeight: 44,
+    flexDirection: 'row',
+    alignItems: 'center',
     justifyContent: 'center',
-    paddingHorizontal: 24,
+    gap: 6,
+    paddingHorizontal: 20,
     borderRadius: 12,
     backgroundColor: PAPER,
   },

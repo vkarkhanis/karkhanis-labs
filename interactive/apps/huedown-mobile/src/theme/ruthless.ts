@@ -44,6 +44,13 @@ export function marksOf(game: GameState, playerIndex: number): Marks {
   };
 }
 
+/** Whether one more card turns this player into a ghost. */
+export function isNearlyGhost(game: GameState, playerIndex: number): boolean {
+  const data = ruthlessIn(game);
+  const cards = game.players[playerIndex]!.hand.length;
+  return !!data && !data.ghosts[playerIndex] && cards === GHOST_LIMIT - 1;
+}
+
 /** The marks for screen readers, such as "ghost" and "owes 2 tokens". */
 export function marksInWords({ crown, ghost, debt }: Marks): string[] {
   return [

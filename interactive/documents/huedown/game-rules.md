@@ -5,7 +5,7 @@ The exact rules of the three Huedown games, for building and testing them. The r
 | Game | In short | Status |
 |---|---|---|
 | Huedown Classic | Match the color, number or symbol, and empty your hand | ✅ Built |
-| Huedown Ruthless | Penalties grow, but you can borrow, block and come back as a ghost | 🔶 Rules and computer players built (KI-49). Screens pending (KI-50) |
+| Huedown Ruthless | Penalties grow, but you can borrow, block and come back as a ghost | ✅ Built |
 | Huedown Two-Face | Every card has two sides, and you can't see your own backs | ⏳ Pending (KI-51, KI-52) |
 
 The numbers for Ruthless and Two-Face are a starting point: cards in the deck, debt size, the 15-card limit for ghosts, the bounty of 4, the 4 cards in a row and how often computer players lie. Simulated rounds test them before any screens are built, and the user approves changes.

@@ -64,7 +64,7 @@ appId: com.interactive.huedown
                 optional: true
       - runFlow:
           when:
-            visible: 'Your turn!'
+            visible: 'Your turn!|Careful! .*'
             notVisible:
               id: 'playable-card'
           commands:

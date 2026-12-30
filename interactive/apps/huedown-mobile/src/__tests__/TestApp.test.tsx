@@ -51,6 +51,7 @@ describe('TestApp', () => {
 
   it.each([
     ['Penalty', 'penalty-panel'],
+    ['Big penalty', 'penalty-panel'],
     ['Nearly a ghost', 'hand'],
     ['Last player', 'hand'],
     ['Bounty', 'crown'],

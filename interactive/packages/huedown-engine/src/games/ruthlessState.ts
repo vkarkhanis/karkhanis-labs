@@ -7,7 +7,7 @@ export const MAX_DEBT = 3;
 /** Cards of a penalty that one debt token covers. */
 export const DEBT_COVERS = 3;
 /** A player with this many cards becomes a ghost. */
-export const GHOST_LIMIT = 25;
+export const GHOST_LIMIT = 15;
 /** New cards for a player who becomes a ghost, and for a ghost whose hand runs out. */
 export const GHOST_CARDS = 3;
 /** New cards for a ghost who comes back. */

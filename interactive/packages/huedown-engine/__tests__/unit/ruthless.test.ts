@@ -136,10 +136,10 @@ describe('Growing penalties (3.2)', () => {
     const late = draw2(Blue);
     let state = table({
       hands: [
-        [draw2(Red), ...filler(5)],
+        [draw2(Red), ...filler(4)],
         [draw3(Blue), ...filler(5)],
         [late, wild5(), ...filler(5)],
-        [num(Green, 6), ...filler(5)],
+        [num(Green, 6), ...filler(3)],
       ],
     });
     state = playCard(state, 0)!;
@@ -152,10 +152,10 @@ describe('Growing penalties (3.2)', () => {
     expect(playCard(state, 0)).toBeNull();
     state = playCard(state, 1, Green)!;
     expect(ruthlessData(state).penalty).toMatchObject({ total: 10, size: 5, playedBy: 2 });
-    expect(handSizes(state)).toEqual([5, 5, 6, 6]);
+    expect(handSizes(state)).toEqual([4, 5, 6, 4]);
 
     state = take(state)!;
-    expect(handSizes(state)).toEqual([5, 5, 6, 16]);
+    expect(handSizes(state)).toEqual([4, 5, 6, 14]);
     expect(state.currentPlayerIndex).toBe(0);
     expect(ruthlessData(state).penalty).toBeNull();
     expect(canDrawOrPass(state)).toBe(true);
@@ -395,11 +395,11 @@ describe('Debt (3.4)', () => {
 });
 
 describe('Ghosts (3.5)', () => {
-  it('24 cards are not enough, and 25 are', () => {
-    const hands = [filler(22), filler(5), filler(5)];
+  it('14 cards are not enough, and 15 are', () => {
+    const hands = [filler(12), filler(5), filler(5)];
     const safe = take(table({ hands, data: { penalty: penalty(2) } }))!;
     expect(ruthlessData(safe).ghosts).toEqual([false, false, false]);
-    expect(handSizes(safe)).toEqual([24, 5, 5]);
+    expect(handSizes(safe)).toEqual([14, 5, 5]);
 
     const state = table({ hands, data: { penalty: penalty(3), debt: [2, 1, 0] } });
     const ghost = take(state)!;
@@ -415,7 +415,7 @@ describe('Ghosts (3.5)', () => {
   it('a normal draw can make a ghost, which ends the turn and brings nobody back', () => {
     const drawn = num(Red, 9);
     const state = table({
-      hands: [filler(24), filler(5), filler(5), filler(5)],
+      hands: [filler(14), filler(5), filler(5), filler(5)],
       data: { ghosts: ghosts(3).slice(0, 4), debt: [1, 0, 0, 0] },
       drawPile: [drawn, ...filler(9)],
     });
@@ -469,9 +469,9 @@ describe('Ghosts (3.5)', () => {
     expect(handSizes(take(facing(5), { shieldCardId: four.id })!)).toEqual([1, 5, 5]);
   });
 
-  it('starts again with 3 cards at 25, and brings no other ghost back', () => {
+  it('starts again with 3 cards at 15, and brings no other ghost back', () => {
     const state = table({
-      hands: [filler(23), filler(5), filler(5), filler(5)],
+      hands: [filler(13), filler(5), filler(5), filler(5)],
       data: { penalty: penalty(2, { byGhost: true }), ghosts: ghosts(0, 1).slice(0, 4) },
     });
     const taken = take(state)!;
@@ -481,7 +481,7 @@ describe('Ghosts (3.5)', () => {
 
   it('comes back with 7 new cards when its draw card makes somebody a ghost', () => {
     const state = table({
-      hands: [filler(23), filler(2), filler(5)],
+      hands: [filler(13), filler(2), filler(5)],
       data: { penalty: penalty(2, { byGhost: true }), ghosts: [false, true, false] },
     });
     const taken = take(state)!;
@@ -493,7 +493,7 @@ describe('Ghosts (3.5)', () => {
 
   it('only the player of the last draw card counts, and not a normal player', () => {
     const state = table({
-      hands: [filler(20), [draw3(Blue), ...filler(3)], filler(5), filler(4)],
+      hands: [filler(10), [draw3(Blue), ...filler(3)], filler(5), filler(4)],
       currentPlayerIndex: 1,
       direction: PlayDirection.CounterClockwise,
       data: { penalty: penalty(2, { playedBy: 3, byGhost: true }), ghosts: ghosts(3).slice(0, 4) },
@@ -505,7 +505,7 @@ describe('Ghosts (3.5)', () => {
 
   it('comes back when its 0 makes somebody a ghost, but only once', () => {
     const state = table({
-      hands: [[num(Red, 0), num(Red, 1)], filler(24), filler(24), filler(5), filler(5)],
+      hands: [[num(Red, 0), num(Red, 1)], filler(14), filler(14), filler(5), filler(5)],
       data: { ghosts: ghosts(0).slice(0, 5), debt: [0, 1, 1, 0, 0] },
     });
     const played = playCard(state, 0)!;
@@ -521,7 +521,7 @@ describe('Ghosts (3.5)', () => {
 
   it('the last player who is not a ghost wins the round', () => {
     const state = table({
-      hands: [filler(24), filler(5)],
+      hands: [filler(14), filler(5)],
       data: { penalty: penalty(2) },
     });
     const won = take(state)!;
@@ -532,7 +532,7 @@ describe('Ghosts (3.5)', () => {
   });
 
   it('a draw can end the round too', () => {
-    const state = table({ hands: [filler(24), filler(5)] });
+    const state = table({ hands: [filler(14), filler(5)] });
     const won = drawCardAction(state)!.state;
     expect(won).toMatchObject({ phase: GamePhase.RoundEnd, roundWinner: 1 });
     expect(passTurn(won)).toBeNull();
@@ -540,7 +540,7 @@ describe('Ghosts (3.5)', () => {
 
   it('checks for a winner after a ghost has come back', () => {
     const state = table({
-      hands: [filler(24), filler(3)],
+      hands: [filler(14), filler(3)],
       data: { penalty: penalty(2, { byGhost: true }), ghosts: [false, true] },
     });
     // This can't happen in a real round of two, but it shows the order
@@ -551,7 +551,7 @@ describe('Ghosts (3.5)', () => {
 
   it('stops charging interest once somebody has won', () => {
     const state = table({
-      hands: [[num(Red, 0), num(Red, 1)], filler(24), filler(4)],
+      hands: [[num(Red, 0), num(Red, 1)], filler(14), filler(4)],
       data: { ghosts: [false, false, true], debt: [1, 1, 0] },
     });
     const won = playCard(state, 0)!;
@@ -566,7 +566,7 @@ describe('Ghosts (3.5)', () => {
   it('a 0 used as a Shield can end the round before the penalty is drawn', () => {
     const zero = num(Red, 0);
     const state = table({
-      hands: [[zero, ...filler(3)], filler(24)],
+      hands: [[zero, ...filler(3)], filler(14)],
       data: { penalty: penalty(5), debt: [0, 1] },
     });
     const won = take(state, { shieldCardId: zero.id, debt: 1 })!;
@@ -577,7 +577,7 @@ describe('Ghosts (3.5)', () => {
   it('a player made a ghost by their own 0 draws the penalty without debt', () => {
     const zero = num(Red, 0);
     const state = table({
-      hands: [[zero, ...filler(23)], filler(5), filler(5)],
+      hands: [[zero, ...filler(13)], filler(5), filler(5)],
       data: { penalty: penalty(5), debt: [2, 0, 0] },
     });
     const taken = take(state, { shieldCardId: zero.id, debt: 1 })!;
@@ -667,12 +667,12 @@ describe('Bounty (3.6)', () => {
 
   it('comes after a ghost has come back, and not after the round has ended', () => {
     const data = { penalty: penalty(10, { byGhost: true }), ghosts: [false, true, false] };
-    const asked = take(facing([20, 9, 21], 10, data))!;
+    const asked = take(facing([10, 9, 11], 10, data))!;
     expect(ruthlessData(asked).ghosts).toEqual([true, false, false]);
     expect(asked.players[1]!.hand).toHaveLength(7);
     expect(asked.question).toEqual({ kind: 'bounty', waitingFor: [1] });
 
-    expect(take(facing([20, 21], 10))).toMatchObject({ roundWinner: 1, question: undefined });
+    expect(take(facing([10, 11], 10))).toMatchObject({ roundWinner: 1, question: undefined });
   });
 
   it('must be followed by a Huedown call if one card is left', () => {

@@ -119,7 +119,7 @@ describe('a computer player after drawing', () => {
   });
 
   it('passes if the card made them a ghost', () => {
-    expect(after(filler(24), num(Red, 1))).toBeNull();
+    expect(after(filler(14), num(Red, 1))).toBeNull();
   });
 });
 

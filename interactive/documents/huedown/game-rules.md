@@ -8,7 +8,7 @@ The exact rules of the three Huedown games, for building and testing them. The r
 | Huedown Ruthless | Penalties grow, but you can borrow, block and come back as a ghost | 🔶 Rules and computer players built (KI-49). Screens pending (KI-50) |
 | Huedown Two-Face | Every card has two sides, and you can't see your own backs | ⏳ Pending (KI-51, KI-52) |
 
-The numbers for Ruthless and Two-Face are a starting point: cards in the deck, debt size, the 25-card limit, the bounty of 4, the 4 cards in a row and how often computer players lie. Simulated rounds test them before any screens are built, and the user approves changes.
+The numbers for Ruthless and Two-Face are a starting point: cards in the deck, debt size, the 15-card limit for ghosts, the bounty of 4, the 4 cards in a row and how often computer players lie. Simulated rounds test them before any screens are built, and the user approves changes.
 
 ## 1. Rules for all three games
 
@@ -87,14 +87,14 @@ Instead of drawing, take debt tokens. Each covers up to 3 cards of the penalty. 
 
 ### 3.5 Ghosts
 
-A player who holds 25 or more cards becomes a ghost. Their cards go under the discard pile, their debt is cleared, and they draw 3 cards.
+A player who holds 15 or more cards becomes a ghost. Their cards go under the discard pile, their debt is cleared, and they draw 3 cards.
 
 - Ghosts take turns and can use Shields. They can't take debt, wear the crown or win the round.
-- A ghost whose hand runs out, or reaches 25 cards, starts again with 3 new cards. If a ghost plays its last card, the card still has its effect.
+- A ghost whose hand runs out, or reaches 15 cards, starts again with 3 new cards. If a ghost plays its last card, the card still has its effect.
 - A ghost whose last card is a Shield draws what is left of the penalty. It gets 3 new cards only if nothing is left.
 - Ghosts must call Huedown too, when they are down to one card.
 - A player who becomes a ghost by drawing a card ends their turn.
-- **Coming back:** if a ghost's play pushes a player who isn't a ghost to 25 cards, the ghost swaps their hand for 7 new cards and is a normal player again.
+- **Coming back:** if a ghost's play pushes a player who isn't a ghost to 15 cards, the ghost swaps their hand for 7 new cards and is a normal player again.
 - For a penalty, the play belongs to whoever played its last draw card. For interest, it belongs to whoever played the 0. A normal draw or a Huedown penalty belongs to nobody.
 - If only one player is not a ghost, that player wins the round. Check this after any ghost has come back. If one 0 affects several players, finish them one at a time.
 
@@ -189,19 +189,21 @@ Two things to watch: Pressure flip may happen very often, because playing the sa
 
 | Players | Turns on average, Ruthless | Turns on average, Classic | Longest Ruthless round | Wins of the first seat | New ghosts | Ghosts who came back | Bounties |
 |---|---|---|---|---|---|---|---|
-| 2 | 28.3 | 30.7 | 206 | 49.3% | 3 | 0 | 20 |
-| 3 | 34.4 | 37.9 | 269 | 35.0% | 13 | 0 | 13 |
-| 4 | 41.8 | 44.2 | 136 | 25.6% | 20 | 0 | 13 |
-| 5 | 48.4 | 52.5 | 150 | 22.9% | 37 | 0 | 4 |
-| 6 | 56.3 | 57.6 | 184 | 18.8% | 33 | 0 | 7 |
-| 7 | 63.6 | 64.0 | 220 | 15.5% | 50 | 0 | 9 |
-| 8 | 70.2 | 69.2 | 238 | 15.1% | 70 | 0 | 9 |
-| 9 | 74.6 | 75.7 | 287 | 14.0% | 80 | 0 | 6 |
-| 10 | 81.2 | 80.8 | 498 | 12.9% | 104 | 1 | 10 |
+| 2 | 27.2 | 30.7 | 206 | 49.3% | 38 | 0 | 17 |
+| 3 | 34.4 | 37.9 | 164 | 35.0% | 107 | 0 | 10 |
+| 4 | 41.4 | 44.2 | 140 | 26.1% | 162 | 0 | 11 |
+| 5 | 48.5 | 52.5 | 167 | 23.0% | 234 | 8 | 5 |
+| 6 | 55.6 | 57.6 | 182 | 19.1% | 265 | 0 | 5 |
+| 7 | 63.8 | 64.0 | 220 | 16.5% | 383 | 9 | 8 |
+| 8 | 69.0 | 69.2 | 269 | 14.5% | 507 | 9 | 7 |
+| 9 | 74.3 | 75.7 | 222 | 14.6% | 589 | 14 | 7 |
+| 10 | 80.4 | 80.8 | 197 | 12.3% | 697 | 18 | 8 |
 
 - Rounds are about as long as in Classic, and no seat wins much more often than the others.
 - Shields, debt, interest and penalties that are passed on are common.
-- Ghosts and bounties are rare, because the computer players borrow and shield well. Ghosts almost never come back.
+- The limit for ghosts was 25 cards at first. That gave only 410 ghosts in these 9,000 rounds, and 1 of them came back. The user chose 15.
+- Bounties and comebacks are still rare, because the computer players borrow and shield well.
+- With 2 players, the round ends as soon as one of them is a ghost. A Wild Draw Ten against 7 cards does that, unless they borrow, shield or pass it on.
 
 ## 6. Not in the first version
 

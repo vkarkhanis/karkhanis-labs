@@ -177,7 +177,7 @@ describe('a bounty', () => {
 
 describe('ghosts', () => {
   it('a person who becomes a ghost by drawing ends their turn', () => {
-    start([cards('h', 24), cards('a', 5), cards('b', 5)]);
+    start([cards('h', 14), cards('a', 5), cards('b', 5)]);
     store().drawCard();
     expect(data().ghosts).toEqual([true, false, false]);
     expect(handSizes()).toEqual([3, 5, 5]);
@@ -186,14 +186,14 @@ describe('ghosts', () => {
   });
 
   it('a person who becomes a ghost by drawing can end the round', () => {
-    start([cards('h', 24), cards('a', 5)]);
+    start([cards('h', 14), cards('a', 5)]);
     store().drawCard();
     expect(currentGame()).toMatchObject({ phase: 'ROUND_END', roundWinner: 1 });
     expect(store().aiThinking).toBe(false);
   });
 
   it('a computer player who becomes a ghost by drawing can end the round', () => {
-    start([cards('h', 5), cards('a', 24)], {}, { currentPlayerIndex: 1 });
+    start([cards('h', 5), cards('a', 14)], {}, { currentPlayerIndex: 1 });
     letComputerMove();
     expect(currentGame()).toMatchObject({ phase: 'ROUND_END', roundWinner: 0 });
     expect(handSizes()).toEqual([5, 3]);

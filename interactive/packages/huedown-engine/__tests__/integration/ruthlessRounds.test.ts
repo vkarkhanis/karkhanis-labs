@@ -39,7 +39,7 @@ function brokenRules(state: GameState): string[] {
 
   const rules: Record<string, boolean> = {
     'no card is lost': cardCount(state) === 140,
-    'nobody holds 25 cards': hands.every((size) => size < GHOST_LIMIT),
+    'nobody holds 15 cards': hands.every((size) => size < GHOST_LIMIT),
     'nobody has too much debt': debt.every((tokens) => tokens <= MAX_DEBT),
     'ghosts have no debt': ghosts.every((ghost, i) => !ghost || debt[i] === 0),
     'nobody faces their own penalty': isOver || penalty?.playedBy !== state.currentPlayerIndex,

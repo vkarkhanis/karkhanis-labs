@@ -238,7 +238,7 @@ The rules are in [game-rules.md](game-rules.md). The Ruthless rules and computer
 | F-155 | Ruthless deck and growing penalties | 140 cards, with draw cards that add up (KI-49) | ✅ Complete |
 | F-156 | Debt | Take tokens instead of drawing, repay them, and pay interest on every 0 (KI-49) | ✅ Complete |
 | F-157 | Shield | A number card in the current color makes a penalty smaller (KI-49) | ✅ Complete |
-| F-158 | Ghosts | At 25 cards a player becomes a ghost, and can come back (KI-49) | ✅ Complete |
+| F-158 | Ghosts | At 15 cards a player becomes a ghost, and can come back (KI-49) | ✅ Complete |
 | F-159 | Bounty | Make the player with the fewest cards draw 4 or more, and discard a card (KI-49) | ✅ Complete |
 | F-160 | Two-sided cards | A light and a dark side, and a Flip card that turns everything over (KI-51) | ⏳ Pending |
 | F-161 | Liar's flip | Ask an opponent about your hidden backs before flipping. They may lie (KI-51) | ⏳ Pending |

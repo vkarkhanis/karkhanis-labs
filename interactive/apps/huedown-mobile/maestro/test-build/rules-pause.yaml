@@ -1,0 +1,34 @@
+# Needs a build made with EXPO_PUBLIC_SHOW_ALL_CARDS=1. For phones: the taps on a point miss on tablets.
+appId: com.interactive.huedown
+name: Reading the rules pauses the Huedown countdown
+---
+# On a busy computer, Maestro's own taps can use up the 4 seconds, so it may try again.
+# This can't hide a broken pause: the button would be gone after 10 seconds, every time.
+- retry:
+    maxRetries: 3
+    commands:
+      - launchApp:
+          clearState: true
+      - tapOn: 'Nearly 500'
+      # The moving ring would make Maestro wait for most of the countdown.
+      - tapOn:
+          text: 'RED 1'
+          waitToSettleTimeoutMs: 50
+      # Rules. Looking for the text takes more than a second.
+      - tapOn:
+          point: '91%,7%'
+          waitToSettleTimeoutMs: 50
+      - assertVisible: 'Classic rules'
+      # Much longer than the 4-second countdown.
+      - extendedWaitUntil:
+          visible: 'This text never appears'
+          timeout: 10000
+          optional: true
+      # Back to the game
+      - tapOn:
+          point: '20%,7%'
+          waitToSettleTimeoutMs: 50
+      - extendedWaitUntil:
+          visible:
+            id: 'huedown-button'
+          timeout: 3000

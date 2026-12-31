@@ -1,6 +1,6 @@
 import { ScrollView, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { BOARD_COLORS, CARD_COLORS, INK } from '@ki/huedown-theme';
+import { BOARD_COLORS, CARD_COLORS, INK, PAPER } from '@ki/huedown-theme';
 import { CardFan } from '../components/CardFan';
 import { GameButton } from '../components/GameButton';
 import { Heading } from '../components/Heading';
@@ -36,6 +36,12 @@ export function HomeScreen({ navigation }: ScreenProps<'Home'>) {
               color={CARD_COLORS.YELLOW}
               secondColor={CARD_COLORS.GREEN}
               textColor={INK}
+            />
+            <GameButton
+              title="How to play"
+              color={PAPER}
+              textColor={INK}
+              onPress={() => navigation.navigate('HowToPlay')}
             />
           </View>
         </View>

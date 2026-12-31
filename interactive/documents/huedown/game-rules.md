@@ -1,6 +1,6 @@
 # Huedown Game Rules
 
-The exact rules of the three Huedown games, for building and testing them. The rule books that players read (KI-25) are written from this page.
+The exact rules of the three Huedown games, for building and testing them. The rule books that players read in the app are written from this page. Their text is in `apps/huedown-mobile/src/theme/ruleBooks.ts`, so change both together.
 
 | Game | In short | Status |
 |---|---|---|
@@ -13,8 +13,9 @@ The numbers for Ruthless and Two-Face are a starting point: cards in the deck, d
 ## 1. Rules for all three games
 
 - One person plays against 1 to 9 computer players. Everyone starts a round with 7 cards.
-- On your turn, play a card that matches the current color, the number or the symbol, or draw one card. If you can play after drawing, you may play or pass.
-- The first card of a round is always a number card in Ruthless and Two-Face. If another card is turned over, it goes back and the pile is shuffled. In Classic, only Wild cards go back.
+- The person starts round 1, Computer 1 starts round 2, and so on.
+- On your turn, play a card that matches the current color, the number or the symbol, or draw one card. You can draw even if you could play. If the drawn card can be played, you may play any card that can be played, or pass. If the drawn card can't be played, your turn ends.
+- The first card of a round is always a number card in Ruthless and Two-Face. If another card is turned over, it goes back and the pile is shuffled. In Classic, only Wild cards go back, and a Skip, Reverse or Draw Two takes effect as if the player before the starting player had played it.
 - When you are down to one card, call Huedown within 4 seconds and before the next player moves, or draw 2 cards. If a move leaves you on the one card you already had, you don't call again.
 - In the app, a computer player forgets to call 1 time in 5. You can catch them within 4 seconds and before the next player moves, and they draw 2 cards. If nobody catches them, nothing happens. The next computer player waits for the 4 seconds.
 - When the draw pile is empty, the discard pile is shuffled into it, except for the top card. If there are still too few cards, a player draws what is left.

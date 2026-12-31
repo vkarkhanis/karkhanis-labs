@@ -10,11 +10,16 @@ import { CardBack } from '../CardBack';
 import { CardFace } from '../CardFace';
 import { SEAT_WIDTH, Seat } from './Seat';
 
-function Arrow({ pointsRight }: { pointsRight: boolean }) {
+interface ArrowProps {
+  pointsRight: boolean;
+  width?: number;
+}
+
+export function Arrow({ pointsRight, width = 72 }: ArrowProps) {
   return (
     <Svg
-      width={72}
-      height={16}
+      width={width}
+      height={(width * 16) / 72}
       viewBox="0 0 72 16"
       testID={pointsRight ? 'arrow-right' : 'arrow-left'}
     >

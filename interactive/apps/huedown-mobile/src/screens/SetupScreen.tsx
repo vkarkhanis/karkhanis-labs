@@ -3,6 +3,7 @@ import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { GameMode } from '@ki/huedown-engine';
 import { BOARD_COLORS, CARD_COLORS, HUE_ORDER, INK, PAPER } from '@ki/huedown-theme';
+import { BackButton } from '../components/BackButton';
 import { Button } from '../components/Button';
 import { Heading } from '../components/Heading';
 import type { ScreenProps } from '../navigation/types';
@@ -38,16 +39,7 @@ export function SetupScreen({ navigation, route }: ScreenProps<'Setup'>) {
 
   return (
     <SafeAreaView style={styles.screen}>
-      <Pressable
-        accessibilityRole="button"
-        accessibilityLabel="Back"
-        style={({ pressed }) => [styles.back, pressed && styles.backPressed]}
-        onPress={() => navigation.popToTop()}
-      >
-        <Text style={styles.backText} maxFontSizeMultiplier={1.5}>
-          ‹ Back
-        </Text>
-      </Pressable>
+      <BackButton onPress={() => navigation.popToTop()} />
       <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
         <Heading fontSize={36}>{game === RUTHLESS ? 'Huedown Ruthless' : 'New Game'}</Heading>
         <Text style={styles.label} maxFontSizeMultiplier={1.5}>
@@ -106,9 +98,6 @@ export function SetupScreen({ navigation, route }: ScreenProps<'Setup'>) {
 
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: BOARD_COLORS.felt },
-  back: { alignSelf: 'flex-start', minHeight: 48, justifyContent: 'center', paddingHorizontal: 20 },
-  backPressed: { opacity: 0.6 },
-  backText: { color: PAPER, fontSize: 18, fontWeight: '600' },
   content: {
     flexGrow: 1,
     justifyContent: 'center',

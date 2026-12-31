@@ -3,6 +3,7 @@ import {
   Alert,
   AppState,
   BackHandler,
+  Modal,
   Pressable,
   StyleSheet,
   Text,
@@ -22,6 +23,7 @@ import {
   type Penalty,
 } from '@ki/huedown-engine';
 import { BOARD_COLORS, CARD_COLORS, INK, PAPER } from '@ki/huedown-theme';
+import { RuleBook } from '../components/RuleBook';
 import { ColorPicker } from '../components/game/ColorPicker';
 import { CountdownButton } from '../components/game/CountdownButton';
 import { GameTable } from '../components/game/GameTable';
@@ -58,14 +60,14 @@ const DOUBLE_TAP_MS = 350;
 const NOTICE_MS = 2000;
 const BIG_NEWS_MS = 4000;
 
-/** A value that goes away by itself after a while. */
-function useFading<T>(ms: number) {
+/** A value that goes away by itself after a while. While paused, it stays. */
+function useFading<T>(ms: number, paused: boolean) {
   const [value, setValue] = useState<T | null>(null);
   useEffect(() => {
-    if (value === null) return;
+    if (value === null || paused) return;
     const timer = setTimeout(() => setValue(null), ms);
     return () => clearTimeout(timer);
-  }, [value, ms]);
+  }, [value, ms, paused]);
   return [value, setValue] as const;
 }
 
@@ -86,8 +88,9 @@ export function GameScreen({ navigation }: ScreenProps<'Game'>) {
   const store = useGameStore();
   const { gameState: game, resetGame, pauseGame, resumeGame } = store;
 
-  const [notice, setNotice] = useFading<string>(NOTICE_MS);
-  const [bigNews, setBigNews] = useFading<News>(BIG_NEWS_MS);
+  const [rulesOpen, setRulesOpen] = useState(false);
+  const [notice, setNotice] = useFading<string>(NOTICE_MS, rulesOpen);
+  const [bigNews, setBigNews] = useFading<News>(BIG_NEWS_MS, rulesOpen);
   const lastGame = useRef(game);
   useEffect(() => {
     const before = lastGame.current;
@@ -103,13 +106,24 @@ export function GameScreen({ navigation }: ScreenProps<'Game'>) {
   // The game ends when this screen closes, so the table stays in view while it slides away.
   useEffect(() => resetGame, [resetGame]);
 
-  // A phone call or another app must not cost the person cards.
+  // A phone call or another app must not cost the person cards. The rule book pauses the game too.
   useEffect(() => {
     const listener = AppState.addEventListener('change', (state) =>
-      state === 'active' ? resumeGame() : pauseGame(),
+      state === 'active' && !rulesOpen ? resumeGame() : pauseGame(),
     );
     return () => listener.remove();
-  }, [pauseGame, resumeGame]);
+  }, [pauseGame, resumeGame, rulesOpen]);
+
+  const openRules = () => {
+    // iOS can't open the book over another sheet that is still sliding in
+    if (result || store.colorPickerOpen) return;
+    pauseGame();
+    setRulesOpen(true);
+  };
+  const closeRules = () => {
+    setRulesOpen(false);
+    resumeGame();
+  };
 
   const result = useMemo(() => game && getRoundResult(game), [game]);
 
@@ -204,16 +218,10 @@ export function GameScreen({ navigation }: ScreenProps<'Game'>) {
 
   return (
     <SafeAreaView style={styles.screen}>
-      <Pressable
-        accessibilityRole="button"
-        accessibilityLabel="Quit"
-        style={({ pressed }) => [styles.quit, pressed && styles.pressed]}
-        onPress={askToQuit}
-      >
-        <Text style={styles.quitText} maxFontSizeMultiplier={1.3}>
-          ✕ Quit
-        </Text>
-      </Pressable>
+      <View style={styles.topRow}>
+        <TopButton name="Quit" sign="✕" onPress={askToQuit} />
+        <TopButton name="Rules" sign="?" onPress={openRules} />
+      </View>
 
       <View style={styles.table}>
         <GameTable
@@ -332,14 +340,39 @@ export function GameScreen({ navigation }: ScreenProps<'Game'>) {
         onPlayAgain={() => once(() => store.startGame(game.config))}
         onHome={() => navigation.popToTop()}
       />
+      <Modal visible={rulesOpen} animationType="slide" onRequestClose={closeRules}>
+        <RuleBook game={game.config.game} closeTitle="Back to the game" onClose={closeRules} />
+      </Modal>
     </SafeAreaView>
+  );
+}
+
+interface TopButtonProps {
+  name: string;
+  sign: string;
+  onPress: () => void;
+}
+
+function TopButton({ name, sign, onPress }: TopButtonProps) {
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={name}
+      style={({ pressed }) => [styles.topButton, pressed && styles.pressed]}
+      onPress={onPress}
+    >
+      <Text style={styles.topText} maxFontSizeMultiplier={1.3}>
+        {sign} {name}
+      </Text>
+    </Pressable>
   );
 }
 
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: BOARD_COLORS.felt },
-  quit: { alignSelf: 'flex-start', minHeight: 44, justifyContent: 'center', paddingHorizontal: 16 },
-  quitText: { color: PAPER, fontSize: 16, fontWeight: '600' },
+  topRow: { flexDirection: 'row', justifyContent: 'space-between' },
+  topButton: { minHeight: 44, justifyContent: 'center', paddingHorizontal: 16 },
+  topText: { color: PAPER, fontSize: 16, fontWeight: '600' },
   pressed: { opacity: 0.7 },
   table: { flex: 1 },
   status: {

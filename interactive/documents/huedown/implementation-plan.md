@@ -724,7 +724,9 @@ The first version is for **one player against 1 to 9 computer players**, with th
 | 10 ✅ | KI-50 | Ruthless: cards and screens | A full game works on a small phone, and its button is on |
 | 11 | KI-51 | Two-Face: rules and computer players | Every rule is tested, and simulated rounds all finish |
 | 12 | KI-52 | Two-Face: cards and screens | A full game works on a small phone, and its button is on |
-| 13 | KI-25 | A rule book for every game | All three are in the apps, and Classic is in the web game |
+| 13 ✅ | KI-25 | Rule books for Classic and Ruthless | Both open from Home and during a game, and match the engine's decks. Done before steps 11 and 12 |
+| 13a | KI-55 | Rule book for Two-Face | It matches the finished game |
+| 13b | KI-56 | Rule book for Classic in the web game | It opens without losing the game |
 | 14 | KI-21 | Save and resume | Closing the app does not lose a game of any kind |
 | 15 | KI-22 | Animations, vibration, tablets, screen readers, icon | It works on small phones, large phones and tablets |
 | 16 | KI-23 | Complete the Maestro suite | Every flow of all three games passes on Android and iOS |

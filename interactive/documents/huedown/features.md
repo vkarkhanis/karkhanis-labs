@@ -58,7 +58,7 @@ This document tracks all features of the Huedown card game within the **karkhani
 | F-021 | Symbol matching | Play a card if it matches the discard pile's symbol (Skip on Skip, etc.) | ✅ Complete |
 | F-022 | Wild card play | Wild cards can be played on any card; player chooses next color | ✅ Complete |
 | F-023 | Wild Draw Four play | WD4 can be played only if player has no cards matching current color; player chooses color; next player draws 4 and skips | ✅ Complete |
-| F-024 | Draw from pile | If no playable card, player must draw one card from the draw pile | ✅ Complete |
+| F-024 | Draw from pile | A player can draw one card on their turn, also when they could play | ✅ Complete |
 | F-025 | Play after draw | If drawn card is playable, player may play it immediately or pass | ✅ Complete |
 | F-026 | Turn advancement | After playing or drawing, turn passes to next player (respecting direction) | ✅ Complete |
 | F-027 | Invalid play prevention | Prevent players from playing cards that don't match | ✅ Complete |
@@ -177,9 +177,9 @@ This document tracks all features of the Huedown card game within the **karkhani
 
 | # | Feature | Description | Status |
 |---|---------|-------------|--------|
-| F-083 | Home screen | Title screen with Huedown branding and a button for each game: Huedown Classic, Huedown Ruthless, and Huedown Two-Face, which is coming soon | ✅ Complete |
+| F-083 | Home screen | Title screen with Huedown branding and a button for each game: Huedown Classic, Huedown Ruthless, and Huedown Two-Face, which is coming soon. How to play opens the rule books | ✅ Complete |
 | F-084 | Lobby screen | Player name and 1 to 9 computer players, picked with number cards. Playing with friends is for a later version (KI-53) | ✅ Complete |
-| F-085 | Game screen | Table, messages, hand and Quit, which asks first | ✅ Complete |
+| F-085 | Game screen | Table, messages, hand, Rules, and Quit, which asks first | ✅ Complete |
 | F-086 | Score screen | After each round, a race to 500 with a bar for each player. The light part is new this round. Works with any game’s rules | ✅ Complete |
 | F-087 | Stack navigation | React Navigation stack for screen transitions | ✅ Complete |
 
@@ -246,7 +246,9 @@ The rules are in [game-rules.md](game-rules.md). Ruthless can be played in the a
 | F-163 | Color auction | Everyone bids cards to choose a Wild's color (KI-51) | ⏳ Pending |
 | F-164 | Ruthless in the app | Burst cards, a panel for penalties, a Repay button, bounties, news about ghosts, and the reason a round ended (KI-50) | ✅ Complete |
 | F-165 | Two-Face in the app | Both card sides, screens and computer players (KI-52) | ⏳ Pending |
-| F-166 | Rule books | One for each game, on Home and during a game. Classic is also on web (KI-25) | ⏳ Pending |
+| F-166 | Rule books for Classic and Ruthless | Topics that open when tapped, from Home and during a game. The game pauses while the book is open (KI-25) | ✅ Complete |
+| F-167 | Rule book for Two-Face | Added to the app when the game is finished (KI-55) | ⏳ Pending |
+| F-168 | Rule book in the web game | Classic only (KI-56) | ⏳ Pending |
 
 ---
 
@@ -338,8 +340,8 @@ The rules are in [game-rules.md](game-rules.md). Ruthless can be played in the a
 | **AI Player** | 8 | 8 | 0 | 0 |
 | **Web App** | 30 | 30 | 0 | 0 |
 | **Mobile App** | 30 | 17 | 4 | 9 |
-| **More Games (Mobile)** | 13 | 7 | 0 | 6 |
+| **More Games (Mobile)** | 15 | 8 | 0 | 7 |
 | **Shared Packages** | 21 | 13 | 0 | 8 |
 | **Testing & Quality** | 13 | 8 | 2 | 3 |
 | **Infrastructure & DevOps** | 7 | 4 | 1 | 2 |
-| **TOTAL** | **166** | **131** | **7** | **28** |
+| **TOTAL** | **168** | **132** | **7** | **29** |

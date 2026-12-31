@@ -1,0 +1,48 @@
+# The rule books, from Home and during a game.
+appId: com.interactive.huedown
+name: Read the rule books
+---
+- launchApp:
+    clearState: true
+- tapOn: 'How to play'
+- tapOn: 'Classic rules'
+- assertVisible: 'Match the color, the number or the sign\..*'
+- tapOn: 'Your turn'
+- assertVisible: 'Example: The top card is RED 7 .*'
+- tapOn: 'Your turn'
+- assertNotVisible: 'Example: The top card is RED 7 .*'
+- scrollUntilVisible:
+    element: 'Good to know'
+- tapOn: 'Back'
+
+- tapOn: 'Ruthless rules'
+- scrollUntilVisible:
+    element: 'Shield'
+    centerElement: true
+- tapOn: 'Shield'
+- scrollUntilVisible:
+    element: 'Example: 10 cards are coming, .*'
+- tapOn: 'Back'
+- assertVisible: 'Classic rules'
+- tapOn: 'Back'
+- assertVisible: 'Huedown Classic'
+
+# During a game, the book is the one for that game, and the game is still there afterwards.
+- tapOn: 'Huedown Ruthless'
+- tapOn: 'Start Game'
+- tapOn: 'Rules'
+- assertVisible: 'Ruthless rules'
+- tapOn: 'Back to the game'
+- assertVisible: 'Player 1: 7 cards'
+
+# The phone's own Back button closes the book. It doesn't ask to quit.
+- runFlow:
+    when:
+      platform: Android
+    commands:
+      - tapOn: 'Rules'
+      - assertVisible: 'Ruthless rules'
+      - back
+      - assertNotVisible: 'Ruthless rules'
+      - assertNotVisible: 'Quit this game\?'
+      - assertVisible: 'Player 1: 7 cards'

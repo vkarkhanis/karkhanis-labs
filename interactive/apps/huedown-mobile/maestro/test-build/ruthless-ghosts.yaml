@@ -1,0 +1,35 @@
+# Needs a build made with EXPO_PUBLIC_SHOW_ALL_CARDS=1.
+appId: com.interactive.huedown
+name: Ruthless - turn into a ghost, come back, and win or lose as the last player
+---
+- launchApp:
+    clearState: true
+- tapOn: 'Nearly a ghost'
+- assertVisible: 'Asha: 14 cards'
+- tapOn:
+    id: 'draw-pile'
+- assertVisible: 'Asha: 3 cards'
+- assertVisible: 'You: ghost'
+- takeScreenshot: ghost
+
+- launchApp:
+    clearState: true
+- tapOn: 'Comeback'
+- assertVisible: 'You: ghost'
+- tapOn: 'Wild \+5'
+- tapOn: 'Green'
+- extendedWaitUntil:
+    visible: 'Asha: 7 cards'
+    timeout: 10000
+- assertVisible: 'Computer 1, 3 cards, ghost.*'
+- assertNotVisible: 'You: ghost'
+
+# With 2 players, the round is over as soon as one is a ghost.
+- launchApp:
+    clearState: true
+- tapOn: 'Last player'
+- tapOn:
+    id: 'draw-pile'
+- assertVisible: 'Computer 1 won'
+- assertVisible: 'You turned into a ghost!'
+- takeScreenshot: last-player

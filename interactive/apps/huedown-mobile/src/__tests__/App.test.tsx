@@ -42,22 +42,36 @@ describe('Home', () => {
 });
 
 describe('the games that are coming soon', () => {
-  it.each(['Huedown Ruthless', 'Huedown Two-Face'])('%s does not open', async (game) => {
+  it('do not open', async () => {
     await render(<App />);
-    const soon = button(`${game}, coming soon`);
+    const soon = button('Huedown Two-Face, coming soon');
     expect(soon).toBeDisabled();
     await fireEvent.press(soon);
     expect(screen.queryByText('Computer players')).toBeNull();
   });
 
-  it('does not include Huedown Classic', async () => {
+  it.each(['Huedown Classic', 'Huedown Ruthless'])('do not include %s', async (game) => {
     await render(<App />);
-    expect(button('Huedown Classic')).toBeEnabled();
-    expect(screen.getAllByText('Coming soon')).toHaveLength(2);
+    expect(button(game)).toBeEnabled();
+    expect(screen.getAllByText('Coming soon')).toHaveLength(1);
   });
 });
 
 describe('Setup', () => {
+  it.each([
+    ['Huedown Classic', 'New Game', undefined, 108],
+    ['Huedown Ruthless', 'Huedown Ruthless', 'ruthless', 140],
+  ])('starts %s from its own button', async (name, title, game, cards) => {
+    await render(<App />);
+    await press(name);
+    expect(screen.getByRole('header', { name: title })).toBeOnTheScreen();
+    await press('Start Game');
+    const { config, deck, players: seated } = useGameStore.getState().gameState!;
+    expect(config.game).toBe(game);
+    const inHands = seated.reduce((sum, p) => sum + p.hand.length, 0);
+    expect(deck.drawPile.length + deck.discardPile.length + inHands).toBe(cards);
+  });
+
   it('starts with three computer players', async () => {
     await openSetup();
     expect(screen.getAllByRole('radio')).toHaveLength(9);

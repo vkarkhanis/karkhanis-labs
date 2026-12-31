@@ -35,9 +35,12 @@ describe('CardFace', () => {
       [`${color} Skip`, makeCard(CardType.Skip, color), CARD_COLORS[color]],
       [`${color} Rev`, makeCard(CardType.Reverse, color), CARD_COLORS[color]],
       [`${color} +2`, makeCard(CardType.DrawTwo, color), CARD_COLORS[color]],
+      [`${color} +3`, makeCard(CardType.DrawThree, color), CARD_COLORS[color]],
     ]),
     ['Wild Wild', makeCard(CardType.Wild, null), INK],
     ['Wild +4', makeCard(CardType.WildDrawFour, null), INK],
+    ['Wild +5', makeCard(CardType.WildDrawFive, null), INK],
+    ['Wild +10', makeCard(CardType.WildDrawTen, null), INK],
   ];
 
   it.each(cards)('draws %s', async (name, card, background) => {
@@ -53,6 +56,17 @@ describe('CardFace', () => {
     await render(<CardFace card={makeCard(type, ALL_COLORS[0]!)} size={size} />);
     expect(screen.getByTestId('card-sign')).toBeOnTheScreen();
     expect(JSON.stringify(screen.toJSON()).match(/"RNSVGPath"/g)).toHaveLength(paths);
+  });
+
+  it.each([
+    ['+2', makeCard(CardType.DrawTwo, ALL_COLORS[0]!), 0, 0],
+    ['+3', makeCard(CardType.DrawThree, ALL_COLORS[0]!), 1, 0],
+    ['+5', makeCard(CardType.WildDrawFive, null), 1, 4],
+    ['+10', makeCard(CardType.WildDrawTen, null), 1, 4],
+  ])('gives %s the right shape', async (_name, card, bursts, hues) => {
+    await render(<CardFace card={card} size={size} />);
+    expect(screen.queryAllByTestId('card-burst')).toHaveLength(bursts);
+    expect(screen.queryAllByTestId('hue-band')).toHaveLength(hues);
   });
 
   it('shows all four hues on wild cards only', async () => {

@@ -1,7 +1,7 @@
 import { useRef, type ComponentRef } from 'react';
 import { Modal, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { BOARD_COLORS, PAPER } from '@ki/huedown-theme';
+import { BOARD_COLORS, CARD_COLORS, PAPER } from '@ki/huedown-theme';
 import { points, type RoundResult } from '../../theme/roundResult';
 import { Button } from '../Button';
 import { Heading } from '../Heading';
@@ -30,6 +30,7 @@ export function RoundOver({ result, onNextRound, onQuit, onPlayAgain, onHome }: 
         <Box
           title={result.winner.isAI ? `${result.winner.name} wins the game!` : 'You win the game!'}
           message={`${points(result.winner.total)} in ${result.round} ${result.round === 1 ? 'round' : 'rounds'}`}
+          reason={result.reason}
           next={['Play again', onPlayAgain]}
           leave={['Home', onHome]}
         >
@@ -41,6 +42,7 @@ export function RoundOver({ result, onNextRound, onQuit, onPlayAgain, onHome }: 
         <Box
           title={result.winner.isAI ? `${result.winner.name} won` : 'You won!'}
           message={`Round ${result.round}. ${result.winner.isAI ? 'They' : 'You'} get ${points(result.winner.gained)}`}
+          reason={result.reason}
           next={['Next round', onNextRound]}
           leave={['Quit', onQuit]}
         >
@@ -54,13 +56,14 @@ export function RoundOver({ result, onNextRound, onQuit, onPlayAgain, onHome }: 
 interface BoxProps {
   title: string;
   message: string;
+  reason: string | null;
   /** The two buttons, which stay in view while the scores scroll. */
   next: [title: string, onPress: () => void];
   leave: [title: string, onPress: () => void];
   children: React.ReactNode;
 }
 
-function Box({ title, message, next, leave, children }: BoxProps) {
+function Box({ title, message, reason, next, leave, children }: BoxProps) {
   const scores = useRef<ComponentRef<typeof ScrollView>>(null);
   const { top, bottom } = useSafeAreaInsets();
   return (
@@ -70,6 +73,11 @@ function Box({ title, message, next, leave, children }: BoxProps) {
         <Text style={styles.message} maxFontSizeMultiplier={1.4}>
           {message}
         </Text>
+        {reason && (
+          <Text testID="reason" style={styles.reason} maxFontSizeMultiplier={1.4}>
+            {reason}
+          </Text>
+        )}
         {/* The scroll bar shows that there are more players than fit. */}
         <ScrollView
           ref={scores}
@@ -113,6 +121,7 @@ const styles = StyleSheet.create({
     backgroundColor: BOARD_COLORS.feltLight,
   },
   message: { color: PAPER, fontSize: 16, textAlign: 'center' },
+  reason: { color: CARD_COLORS.YELLOW, fontSize: 16, fontWeight: '700', textAlign: 'center' },
   // Takes only the room its rows need, and scrolls when there is less.
   scores: { flexGrow: 0, flexShrink: 1, marginBottom: 6, marginRight: -14 },
   // Keeps the scroll bar beside the numbers instead of on top of them.

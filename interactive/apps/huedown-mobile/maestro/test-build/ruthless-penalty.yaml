@@ -1,0 +1,32 @@
+# Needs a build made with EXPO_PUBLIC_SHOW_ALL_CARDS=1.
+appId: com.interactive.huedown
+name: Ruthless - block, borrow and draw for one penalty, or pass it on
+---
+- launchApp:
+    clearState: true
+- tapOn: 'Penalty'
+- assertVisible: 'Penalty: 10 cards'
+- assertVisible: 'Draw 10 cards'
+- takeScreenshot: penalty
+- tapOn: 'RED 6'
+- assertVisible: 'Draw 4 cards'
+- assertVisible: 'Your red 6 blocks 6. 4 cards coming!'
+- assertVisible: '.*tap your red 6 again to undo'
+- tapOn: 'RED 6'
+- assertVisible: 'Draw 10 cards'
+- tapOn: 'RED 6'
+- assertVisible: 'Draw 4 cards'
+- tapOn: 'Borrow 1 more'
+- assertVisible: 'Draw 1 card'
+- takeScreenshot: penalty-plan
+- tapOn: 'Draw 1 card'
+- assertVisible: 'Asha: 7 cards'
+- assertVisible: 'You: .*owes 1 token'
+
+- launchApp:
+    clearState: true
+- tapOn: 'Penalty'
+- tapOn: 'Wild \+10'
+- tapOn: 'Green'
+- assertVisible: 'Asha: 6 cards'
+- assertNotVisible: 'Draw 10 cards'

@@ -1,0 +1,73 @@
+# Plays a round of Ruthless until it ends. Like play-round.yaml, and it also borrows, takes penalties,
+# repays tokens and answers bounties (their cards are playable-card too).
+appId: com.interactive.huedown
+---
+- repeat:
+    while:
+      notVisible: 'Next round|Play again'
+    commands:
+      - runFlow:
+          when:
+            visible:
+              id: 'huedown-button'
+          commands:
+            - tapOn:
+                id: 'huedown-button'
+                optional: true
+      - runFlow:
+          when:
+            visible:
+              id: 'catch-button'
+          commands:
+            - tapOn:
+                id: 'catch-button'
+                optional: true
+      - runFlow:
+          when:
+            visible: 'Choose a color'
+          commands:
+            - tapOn:
+                text: 'Green'
+                optional: true
+      - runFlow:
+          when:
+            visible: 'Repay 1 token'
+          commands:
+            - tapOn:
+                text: 'Repay 1 token'
+                optional: true
+      - runFlow:
+          when:
+            visible:
+              id: 'playable-card'
+          commands:
+            - tapOn:
+                id: 'playable-card'
+                index: 0
+                optional: true
+      - runFlow:
+          when:
+            visible:
+              id: 'take-penalty'
+            notVisible:
+              id: 'playable-card'
+          commands:
+            - tapOn:
+                id: 'shield-card'
+                index: 0
+                optional: true
+            - tapOn:
+                text: 'Borrow 1 more'
+                optional: true
+            - tapOn:
+                id: 'take-penalty'
+                optional: true
+      - runFlow:
+          when:
+            visible: 'Your turn!|Careful! .*'
+            notVisible:
+              id: 'playable-card'
+          commands:
+            - tapOn:
+                id: 'draw-pile'
+                optional: true

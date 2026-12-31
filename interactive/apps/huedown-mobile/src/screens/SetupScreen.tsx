@@ -9,6 +9,7 @@ import type { ScreenProps } from '../navigation/types';
 import { useGameStore } from '../store/gameStore';
 import { MUTED } from '../theme/colors';
 import { DISPLAY_FONT } from '../theme/fonts';
+import { RUTHLESS } from '../theme/ruthless';
 
 const DEFAULT_NAME = 'Player 1';
 /** Rows of number cards. */
@@ -18,13 +19,15 @@ const COMPUTER_COUNTS = [
   [7, 8, 9],
 ];
 
-export function SetupScreen({ navigation }: ScreenProps<'Setup'>) {
+export function SetupScreen({ navigation, route }: ScreenProps<'Setup'>) {
+  const game = route.params?.game;
   const startGame = useGameStore((store) => store.startGame);
   const [name, setName] = useState(DEFAULT_NAME);
   const [computers, setComputers] = useState(3);
 
   const start = () => {
     startGame({
+      game,
       mode: GameMode.SinglePlayer,
       playerNames: [name.trim() || DEFAULT_NAME],
       aiPlayerCount: computers,
@@ -46,7 +49,7 @@ export function SetupScreen({ navigation }: ScreenProps<'Setup'>) {
         </Text>
       </Pressable>
       <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
-        <Heading fontSize={36}>New Game</Heading>
+        <Heading fontSize={36}>{game === RUTHLESS ? 'Huedown Ruthless' : 'New Game'}</Heading>
         <Text style={styles.label} maxFontSizeMultiplier={1.5}>
           Your name
         </Text>

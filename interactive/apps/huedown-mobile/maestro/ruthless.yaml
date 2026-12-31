@@ -1,0 +1,22 @@
+# Huedown Ruthless opens from Home. A whole round against 1 computer player, the scores, and play on.
+appId: com.interactive.huedown
+name: A round of Ruthless against 1 computer player
+---
+- launchApp:
+    clearState: true
+- tapOn: 'Huedown Ruthless'
+- assertVisible: 'Computer players'
+- tapOn: '1 computer player'
+- tapOn: 'Start Game'
+- assertVisible: 'Computer 1, .*'
+
+- runFlow: parts/play-ruthless-round.yaml
+- assertVisible: 'You won!|Computer 1 won'
+- assertVisible: 'Round 1\. (You|They) get \d+ points?'
+- tapOn: 'Next round'
+- assertNotVisible: 'Next round'
+- tapOn: 'Quit'
+- tapOn:
+    text: '(?i)Quit'
+    below: 'Your scores will be lost.'
+- assertVisible: 'Huedown Ruthless'

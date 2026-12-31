@@ -7,9 +7,11 @@ name: Home and the three games
 - assertVisible: 'Huedown'
 - assertVisible: 'Huedown Classic'
 
-# These games are not ready, so tapping them does nothing.
-- tapOn: 'Huedown Ruthless.*'
-- assertVisible: 'Huedown Classic'
+- tapOn: 'Huedown Ruthless'
+- assertVisible: 'Computer players'
+- tapOn: 'Back'
+
+# This game is not ready, so tapping it does nothing.
 - tapOn: 'Huedown Two-Face.*'
 - assertVisible: 'Huedown Classic'
 - assertNotVisible: 'Computer players'

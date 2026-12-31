@@ -1,0 +1,24 @@
+# Needs a build made with EXPO_PUBLIC_SHOW_ALL_CARDS=1.
+appId: com.interactive.huedown
+name: Ruthless - repay a token, and earn a bounty
+---
+- launchApp:
+    clearState: true
+- tapOn: 'Last player'
+- assertVisible: 'You: .*owes 1 token'
+- tapOn: 'Repay 1 token'
+- assertNotVisible: 'Repay 1 token'
+- assertNotVisible: 'You: .*owes 1 token'
+
+- launchApp:
+    clearState: true
+- tapOn: 'Bounty'
+- assertVisible: 'Computer 1, 3 cards, has the crown, owes 3 tokens'
+- tapOn: 'Wild \+5'
+- tapOn: 'Green'
+- extendedWaitUntil:
+    visible: 'Bounty! Tap a card to throw it away'
+    timeout: 10000
+- takeScreenshot: bounty
+- tapOn: 'GREEN 8'
+- assertVisible: 'Asha: 4 cards'

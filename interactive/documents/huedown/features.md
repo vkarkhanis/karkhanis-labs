@@ -177,7 +177,7 @@ This document tracks all features of the Huedown card game within the **karkhani
 
 | # | Feature | Description | Status |
 |---|---------|-------------|--------|
-| F-083 | Home screen | Title screen with Huedown branding and a button for each game: Huedown Classic, and Huedown Ruthless and Huedown Two-Face, which are coming soon | ✅ Complete |
+| F-083 | Home screen | Title screen with Huedown branding and a button for each game: Huedown Classic, Huedown Ruthless, and Huedown Two-Face, which is coming soon | ✅ Complete |
 | F-084 | Lobby screen | Player name and 1 to 9 computer players, picked with number cards. Playing with friends is for a later version (KI-53) | ✅ Complete |
 | F-085 | Game screen | Table, messages, hand and Quit, which asks first | ✅ Complete |
 | F-086 | Score screen | After each round, a race to 500 with a bar for each player. The light part is new this round. Works with any game’s rules | ✅ Complete |
@@ -230,7 +230,7 @@ This document tracks all features of the Huedown card game within the **karkhani
 
 ### 5.6 More Games (Mobile)
 
-The rules are in [game-rules.md](game-rules.md). The Ruthless rules and computer players are built, but players can't open the game until its screens are ready (F-164).
+The rules are in [game-rules.md](game-rules.md). Ruthless can be played in the app. Two-Face is next.
 
 | # | Feature | Description | Status |
 |---|---------|-------------|--------|
@@ -244,7 +244,7 @@ The rules are in [game-rules.md](game-rules.md). The Ruthless rules and computer
 | F-161 | Liar's flip | Ask an opponent about your hidden backs before flipping. They may lie (KI-51) | ⏳ Pending |
 | F-162 | Pressure flip | 4 cards of one color in a row flip the game (KI-51) | ⏳ Pending |
 | F-163 | Color auction | Everyone bids cards to choose a Wild's color (KI-51) | ⏳ Pending |
-| F-164 | Ruthless in the app | Cards, screens and computer players (KI-50) | ⏳ Pending |
+| F-164 | Ruthless in the app | Burst cards, a panel for penalties, a Repay button, bounties, news about ghosts, and the reason a round ended (KI-50) | ✅ Complete |
 | F-165 | Two-Face in the app | Both card sides, screens and computer players (KI-52) | ⏳ Pending |
 | F-166 | Rule books | One for each game, on Home and during a game. Classic is also on web (KI-25) | ⏳ Pending |
 
@@ -338,8 +338,8 @@ The rules are in [game-rules.md](game-rules.md). The Ruthless rules and computer
 | **AI Player** | 8 | 8 | 0 | 0 |
 | **Web App** | 30 | 30 | 0 | 0 |
 | **Mobile App** | 30 | 17 | 4 | 9 |
-| **More Games (Mobile)** | 13 | 6 | 0 | 7 |
+| **More Games (Mobile)** | 13 | 7 | 0 | 6 |
 | **Shared Packages** | 21 | 13 | 0 | 8 |
 | **Testing & Quality** | 13 | 8 | 2 | 3 |
 | **Infrastructure & DevOps** | 7 | 4 | 1 | 2 |
-| **TOTAL** | **166** | **130** | **7** | **29** |
+| **TOTAL** | **166** | **131** | **7** | **28** |

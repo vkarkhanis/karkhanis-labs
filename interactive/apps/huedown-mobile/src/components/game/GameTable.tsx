@@ -5,6 +5,7 @@ import { CARD_COLORS, INK, PAPER } from '@ki/huedown-theme';
 import type { CardSize } from '../../theme/cardSize';
 import { MUTED } from '../../theme/colors';
 import { cardCount } from '../../theme/names';
+import { marksOf, ruthlessIn } from '../../theme/ruthless';
 import { CardBack } from '../CardBack';
 import { CardFace } from '../CardFace';
 import { SEAT_WIDTH, Seat } from './Seat';
@@ -49,6 +50,7 @@ export function GameTable({ game, cardSize, canDraw, onDraw }: GameTableProps) {
         player={player}
         seat={i + 1}
         active={game.currentPlayerIndex === i + 1}
+        marks={marksOf(game, i + 1)}
       />
     ));
   const perSide = Math.floor(seats.length / 3);
@@ -59,6 +61,7 @@ export function GameTable({ game, cardSize, canDraw, onDraw }: GameTableProps) {
   const clockwise = game.direction === PlayDirection.Clockwise;
   const topCard = getTopDiscard(game);
   const color = game.currentColor;
+  const penalty = ruthlessIn(game)?.penalty;
 
   return (
     <View style={styles.table}>
@@ -93,7 +96,23 @@ export function GameTable({ game, cardSize, canDraw, onDraw }: GameTableProps) {
                 <View style={[styles.ring, { borderRadius: cardSize.width * 0.12 + 3 }]} />
               )}
             </Pressable>
-            {topCard && <CardFace card={topCard} size={cardSize} />}
+            {topCard && (
+              <View>
+                <CardFace card={topCard} size={cardSize} />
+                {penalty && (
+                  <View
+                    testID="penalty"
+                    accessible
+                    accessibilityLabel={`Penalty: ${cardCount(penalty.total)}`}
+                    style={styles.penalty}
+                  >
+                    <Text style={styles.penaltyText} maxFontSizeMultiplier={1.2}>
+                      +{penalty.total}
+                    </Text>
+                  </View>
+                )}
+              </View>
+            )}
           </View>
           {color && (
             <View
@@ -142,6 +161,20 @@ const styles = StyleSheet.create({
     borderWidth: 2,
     borderColor: PAPER,
   },
+  penalty: {
+    position: 'absolute',
+    top: -12,
+    right: -18,
+    minWidth: 36,
+    alignItems: 'center',
+    paddingHorizontal: 7,
+    paddingVertical: 3,
+    borderRadius: 14,
+    borderWidth: 2,
+    borderColor: INK,
+    backgroundColor: PAPER,
+  },
+  penaltyText: { color: INK, fontSize: 17, fontWeight: '700' },
   match: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   matchText: { color: MUTED, fontSize: 15 },
   color: { borderRadius: 10, paddingHorizontal: 10, paddingVertical: 2 },

@@ -7,6 +7,7 @@ import { Heading } from '../components/Heading';
 import type { ScreenProps } from '../navigation/types';
 import { cardSizeFor } from '../theme/cardSize';
 import { MUTED } from '../theme/colors';
+import { RUTHLESS } from '../theme/ruthless';
 
 export function HomeScreen({ navigation }: ScreenProps<'Home'>) {
   const { width, height } = useWindowDimensions();
@@ -25,7 +26,11 @@ export function HomeScreen({ navigation }: ScreenProps<'Home'>) {
               color={CARD_COLORS.BLUE}
               onPress={() => navigation.navigate('Setup')}
             />
-            <GameButton title="Huedown Ruthless" color={CARD_COLORS.RED} />
+            <GameButton
+              title="Huedown Ruthless"
+              color={CARD_COLORS.RED}
+              onPress={() => navigation.navigate('Setup', { game: RUTHLESS })}
+            />
             <GameButton
               title="Huedown Two-Face"
               color={CARD_COLORS.YELLOW}

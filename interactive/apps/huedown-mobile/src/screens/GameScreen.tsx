@@ -70,11 +70,15 @@ function useFading<T>(ms: number) {
 }
 
 /** What the person is told when draw cards are coming. */
-function penaltyWarning(cards: number, { draws, makesGhost, endsRound }: PenaltyPlan): string {
+function penaltyWarning(cards: number, plan: PenaltyPlan): string {
+  const { penalty, shield, blocks, draws, makesGhost, endsRound } = plan;
   if (endsRound) return `${cards} + ${draws} cards make you a ghost, and the round ends!`;
   if (makesGhost) return `${cards} + ${draws} cards make you a ghost!`;
+  const shieldName = shield && `Your ${shield.color!.toLowerCase()} ${shield.value}`;
+  if (shieldName && blocks === penalty.total) return `${shieldName} blocks all ${blocks}!`;
   if (draws === 0) return 'No cards for you!';
-  return `You have ${cards}. ${cardCount(draws)} coming!`;
+  const coming = `${cardCount(draws)} coming!`;
+  return shieldName ? `${shieldName} blocks ${blocks}. ${coming}` : `You have ${cards}. ${coming}`;
 }
 
 export function GameScreen({ navigation }: ScreenProps<'Game'>) {

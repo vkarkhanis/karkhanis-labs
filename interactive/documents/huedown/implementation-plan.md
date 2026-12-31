@@ -496,7 +496,7 @@ Approved on 2026-12-24. Built so far: navigation, the cards, the Home screen wit
 - **Computer players who forget**: `aiForgetChance` in the store is 0, and the app sets it to 0.2. The web game keeps 0, so its computer players always call Huedown
 - **Scores**: `getRoundResult` asks the engine for the points and the winner, and the score screens only show them. They contain no Classic rules, so Ruthless and Two-Face can use them
 - **Ruthless on screen**: `theme/ruthless.ts` works out what to show: each player's marks, what a penalty would cost, and why a round ended. The engine doesn't say what a move did, so `newsFrom` compares the game before and after it. In Classic all of these return nothing, so the same `GameScreen` runs both games
-- **A penalty**: `PenaltyPanel` takes the place of the person's row. Draw cards and Shields are tapped in the hand. The chosen Shield shows how many cards it blocks, and a second tap undoes it. The Shield and the tokens are only sent to the engine together, with the red button
+- **A penalty**: `PenaltyPanel` takes the place of the person's row. Draw cards and Shields are tapped in the hand. The chosen Shield and the yellow line show how many cards it blocks, and a second tap undoes it. The Shield and the tokens are only sent to the engine together, with the red button
 - **In the background**: the Huedown and Catch countdowns and the computer players pause (`pauseGame` and `resumeGame` in the store)
 - **Rotation**: portrait on phones, both directions on tablets
 - **Phones in a browser**: not supported by the web game, which is for desktop and tablet. Phones use the app

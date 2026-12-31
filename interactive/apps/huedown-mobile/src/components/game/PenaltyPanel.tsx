@@ -29,7 +29,7 @@ export function PenaltyPanel(props: PenaltyPanelProps) {
     : `you need ${penalty.size === 10 ? 'a +10' : `+${penalty.size} or bigger`}`;
 
   let shieldHint = `you need a ${colorName} number`;
-  if (shield) shieldHint = `${colorName} ${shield.value} blocks ${blocks}. Tap it again to undo`;
+  if (shield) shieldHint = `tap your ${colorName} ${shield.value} again to undo`;
   else if (canShield) shieldHint = `tap a ${colorName} number to block some`;
 
   let borrow = `1 token covers ${DEBT_COVERS} cards`;

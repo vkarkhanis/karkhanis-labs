@@ -10,7 +10,8 @@ name: Ruthless - block, borrow and draw for one penalty, or pass it on
 - takeScreenshot: penalty
 - tapOn: 'RED 6'
 - assertVisible: 'Draw 4 cards'
-- assertVisible: '.*red 6 blocks 6. Tap it again to undo'
+- assertVisible: 'Your red 6 blocks 6. 4 cards coming!'
+- assertVisible: '.*tap your red 6 again to undo'
 - tapOn: 'RED 6'
 - assertVisible: 'Draw 10 cards'
 - tapOn: 'RED 6'

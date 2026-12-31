@@ -1,3 +1,4 @@
+import { StyleSheet, Text, View } from 'react-native';
 import Svg, { Circle, Path } from 'react-native-svg';
 import { BOARD_COLORS, CARD_COLORS, INK, PAPER } from '@ki/huedown-theme';
 
@@ -35,27 +36,31 @@ export function Token({ size = 14 }: { size?: number }) {
   );
 }
 
-/** A shield, with a tick once it is chosen. */
-export function ShieldBadge({ chosen, size = 22 }: { chosen: boolean; size?: number }) {
+/** A shield. Once it is chosen, it is bigger and shows how many cards it blocks. */
+export function ShieldBadge({ blocks }: { blocks?: number }) {
+  const chosen = blocks !== undefined;
+  const size = chosen ? 30 : 22;
   return (
-    <Svg width={size} height={size} viewBox="0 0 22 22" testID="shield-badge">
-      <Path
-        d="M11,1.5 L19.5,4.5 V10.5 C19.5,15.5 15.5,19 11,20.5 C6.5,19 2.5,15.5 2.5,10.5 V4.5 Z"
-        fill={chosen ? CARD_COLORS.YELLOW : PAPER}
-        stroke={INK}
-        strokeWidth={1.8}
-        strokeLinejoin="round"
-      />
-      {chosen && (
+    <View style={styles.shield}>
+      <Svg width={size} height={size} viewBox="0 0 22 22" testID="shield-badge">
         <Path
-          d="M6.8,11 L10,14 L15.2,8"
-          fill="none"
+          d="M11,1.5 L19.5,4.5 V10.5 C19.5,15.5 15.5,19 11,20.5 C6.5,19 2.5,15.5 2.5,10.5 V4.5 Z"
+          fill={chosen ? CARD_COLORS.YELLOW : PAPER}
           stroke={INK}
-          strokeWidth={2.4}
-          strokeLinecap="round"
+          strokeWidth={chosen ? 1.4 : 1.8}
           strokeLinejoin="round"
         />
+      </Svg>
+      {chosen && (
+        <Text style={styles.blocks} allowFontScaling={false}>
+          {blocks > 0 ? `−${blocks}` : '0'}
+        </Text>
       )}
-    </Svg>
+    </View>
   );
 }
+
+const styles = StyleSheet.create({
+  shield: { alignItems: 'center', justifyContent: 'center' },
+  blocks: { position: 'absolute', color: INK, fontSize: 14, lineHeight: 18, fontWeight: '800' },
+});

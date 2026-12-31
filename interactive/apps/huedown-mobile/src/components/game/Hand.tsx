@@ -28,17 +28,21 @@ interface HandCardProps {
   playable: boolean;
   /** Whether it can be a Shield, and whether it is the one the person chose. */
   shield?: 'possible' | 'chosen';
+  /** How many cards the chosen Shield blocks. */
+  shieldBlocks: number;
   active: boolean;
   onPlay: () => void;
   onInvalid: () => void;
 }
 
-function HandCard({ card, size, playable, shield, active, onPlay, onInvalid }: HandCardProps) {
+function HandCard(props: HandCardProps) {
+  const { card, size, playable, shield, shieldBlocks, active, onPlay, onInvalid } = props;
   const shake = useRef(new Animated.Value(0)).current;
 
   const canTap = playable || shield !== undefined;
   let hint: string | undefined;
   if (playable) hint = 'You can play this card';
+  else if (shield === 'chosen') hint = 'This is your Shield. Tap again to undo';
   else if (shield) hint = 'You can use this card as a Shield';
 
   const press = () => {
@@ -79,7 +83,7 @@ function HandCard({ card, size, playable, shield, active, onPlay, onInvalid }: H
         )}
         {shield && (
           <View style={styles.badge}>
-            <ShieldBadge chosen={shield === 'chosen'} />
+            <ShieldBadge blocks={shield === 'chosen' ? shieldBlocks : undefined} />
           </View>
         )}
       </Animated.View>
@@ -94,6 +98,8 @@ interface HandProps {
   /** Cards that can be a Shield now, and the one the person chose. */
   shieldIds: Set<string>;
   chosenShieldId: string | null;
+  /** How many cards the chosen Shield blocks. */
+  shieldBlocks: number;
   /** Whether it is this player's turn. */
   active: boolean;
   cardSize: CardSize;
@@ -108,6 +114,7 @@ export function Hand({
   playableIds,
   shieldIds,
   chosenShieldId,
+  shieldBlocks,
   active,
   cardSize,
   width,
@@ -162,6 +169,7 @@ export function Hand({
             size={cardSize}
             playable={active && playableIds.has(card.id)}
             shield={shieldOf(card)}
+            shieldBlocks={shieldBlocks}
             active={active}
             onPlay={() => onPlay(card)}
             onInvalid={onInvalid}

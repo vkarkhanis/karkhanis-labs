@@ -92,7 +92,8 @@ describe('a penalty for the person', () => {
     await play([[red6, ...yellows('h', 4)], yellows('a', 5), yellows('b', 6)], penalty(10));
     await press('RED 6');
     expect(button('RED 6')).toBeSelected();
-    expect(panel().getByText(/your red 6 blocks 6/)).toBeOnTheScreen();
+    expect(panel().getByText(/red 6 blocks 6. Tap it again to undo/)).toBeOnTheScreen();
+    expect(screen.getByText('−6', { includeHiddenElements: true })).toBeOnTheScreen();
     expect(button('Draw 4 cards')).toBeOnTheScreen();
     expect(status()).toBe('You have 5. 4 cards coming!');
     await fireEvent.press(button('Borrow 1 more'));
@@ -112,6 +113,8 @@ describe('a penalty for the person', () => {
     await press('RED 6');
     await press('RED 6');
     expect(button('RED 6')).not.toBeSelected();
+    expect(screen.queryByText('−6', { includeHiddenElements: true })).toBeNull();
+    expect(panel().getByText(/tap a red number to block some/)).toBeOnTheScreen();
     await fireEvent.press(button('Borrow 1 more'));
     await fireEvent.press(button('Borrow 1 more'));
     expect(button('Draw 1 card')).toBeOnTheScreen();
@@ -132,6 +135,8 @@ describe('a penalty for the person', () => {
     await play([[red6, ...yellows('h', 2)], yellows('a', 5)], penalty(5));
     await press('RED 6');
     expect(panel().getByText(/no need, you blocked it all/)).toBeOnTheScreen();
+    // It shows what it really blocks, not the number on the card
+    expect(screen.getByText('−5', { includeHiddenElements: true })).toBeOnTheScreen();
     expect(screen.queryByRole('button', { name: 'Borrow 1 more' })).toBeNull();
     await press('Draw nothing');
     expect(handIds(0)).toEqual(['h1', 'h2']);

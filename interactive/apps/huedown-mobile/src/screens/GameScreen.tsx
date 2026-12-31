@@ -308,6 +308,7 @@ export function GameScreen({ navigation }: ScreenProps<'Game'>) {
         playableIds={playableIds}
         shieldIds={shieldIds}
         chosenShieldId={shieldId}
+        shieldBlocks={plan?.blocks ?? 0}
         active={myTurn || isMyBounty}
         cardSize={sizes.hand}
         width={width}
